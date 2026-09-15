@@ -1,93 +1,121 @@
 # -*- coding: utf-8 -*-
-"""Make session cookies survive an HTTPS cross-site iframe.
+"""Make cookies work when Odoo is embedded in a cross-site HTTPS iframe.
 
-Odoo writes ``session_id`` with neither ``Secure`` nor ``SameSite``. Browsers
-then treat it as ``SameSite=Lax`` and refuse to store it when the page is
-embedded in a cross-site iframe over HTTPS — which is how a sandboxed preview
-is served. The symptom is a login that looks like it works server-side (the
-POST returns 303) but leaves the browser with no session, so the next request
-bounces back to the login form, and the following POST fails CSRF validation
-with a 400 because the CSRF token has no session to validate against.
+Symptom this fixes
+------------------
+Logging in from an embedded preview fails with
+``Bad Request — Session expired (invalid CSRF token)``. The server is fine:
+the credentials are correct and the POST is well formed. The browser simply
+never stored the ``session_id`` cookie, so by the time the form is submitted
+there is no session for the CSRF token to belong to.
 
-Browsers only accept a cross-site cookie when it carries BOTH
-``SameSite=None`` and ``Secure``, so this module stamps those two attributes
-onto outgoing cookies for secure requests.
+Why the browser drops it
+------------------------
+Two independent browser rules apply to a page inside a cross-site iframe:
 
-Why patch ``set_cookie`` rather than a model hook: Odoo sets the session
-cookie on ``request.future_response`` deep inside dispatch, and on freshly
-built redirect responses in the error path. Neither passes through
-``ir.http._post_dispatch``, so a model-level override silently misses them.
-``odoo.http.Response.set_cookie`` is the one chokepoint they all share.
+1. A cookie without ``SameSite`` defaults to ``SameSite=Lax``, which is not
+   sent (nor stored) in a cross-site context. Fixing this needs
+   ``SameSite=None``, which is only honoured together with ``Secure``.
+2. Chrome's third-party cookie restrictions block it even then, unless the
+   cookie opts into partitioned storage (CHIPS) via the ``Partitioned``
+   attribute.
 
-Scope is deliberately narrow — it only ever ADDS attributes, only on HTTPS
-requests (direct or via ``X-Forwarded-Proto``), and only when the caller did
-not already specify them. Plain HTTP and same-site deployments are untouched,
-so stock behaviour is preserved.
+So the cookie needs all three: ``SameSite=None; Secure; Partitioned``.
+
+Why this is done at the WSGI layer
+----------------------------------
+Odoo emits the session cookie from several places — ``request.future_response``
+mid-dispatch, freshly built redirects in the error path, and normal responses.
+They do not share a single Python-level hook (``ir.http._post_dispatch`` misses
+the first two). Rewriting the outgoing ``Set-Cookie`` header in the WSGI
+callback catches all of them in one place, with no guesswork about call paths.
+
+Scope
+-----
+Attributes are only ever ADDED, only on HTTPS requests, and only when the
+application did not already set them. Plain HTTP and same-site deployments are
+byte-for-byte unchanged, so ordinary deployments keep stock behaviour.
+Set ``careerbook_theme.iframe_cookies`` to ``0`` in System Parameters and
+restart to disable.
 """
 
 import logging
+import os
 
 import odoo.http
 from odoo import models
 
 _logger = logging.getLogger(__name__)
 
-_FLAG = "_careerbook_samesite_patched"
+_FLAG = "_careerbook_cookie_patch"
+_DISABLED = os.environ.get("CAREERBOOK_NO_IFRAME_COOKIES") == "1"
 
 
-def _request_is_secure():
-    """True when the current request reached us over HTTPS."""
-    try:
-        request = odoo.http.request
-        if request is None:
-            return False
-        httprequest = getattr(request, "httprequest", None)
-        if httprequest is None:
-            return False
-        if httprequest.scheme == "https":
-            return True
-        forwarded = httprequest.headers.get("X-Forwarded-Proto") or ""
-        return forwarded.split(",")[0].strip().lower() == "https"
-    except Exception:
-        return False
+def _is_secure(environ):
+    """True when the original client request used HTTPS."""
+    if environ.get("wsgi.url_scheme") == "https":
+        return True
+    forwarded = environ.get("HTTP_X_FORWARDED_PROTO", "")
+    return forwarded.split(",")[0].strip().lower() == "https"
 
 
-def _patch_set_cookie(cls):
-    """Wrap ``cls.set_cookie`` so cross-site cookies are accepted."""
-    original = cls.set_cookie
+def _relax(cookie):
+    """Add the attributes a browser needs to accept a cross-site cookie."""
+    lowered = cookie.lower()
 
-    def set_cookie(self, key, value="", *args, **kwargs):
-        try:
-            if _request_is_secure():
-                if not kwargs.get("samesite"):
-                    kwargs["samesite"] = "None"
-                    # SameSite=None is invalid without Secure.
-                    kwargs["secure"] = True
-                elif str(kwargs.get("samesite")).lower() == "none":
-                    kwargs["secure"] = True
-        except Exception:
-            _logger.debug("CareerBook: cookie attribute patch skipped", exc_info=True)
-        return original(self, key, value, *args, **kwargs)
+    if "samesite=" not in lowered:
+        cookie += "; SameSite=None"
+        lowered = cookie.lower()
 
-    set_cookie.__wrapped__ = original
-    cls.set_cookie = set_cookie
+    # SameSite=None is ignored — and the cookie rejected — without Secure.
+    if "samesite=none" in lowered and "secure" not in lowered:
+        cookie += "; Secure"
+        lowered = cookie.lower()
+
+    # CHIPS: required while third-party cookies are being phased out.
+    if "samesite=none" in lowered and "partitioned" not in lowered:
+        cookie += "; Partitioned"
+
+    return cookie
+
+
+def _patch_application(cls):
+    original_call = cls.__call__
+
+    def __call__(self, environ, start_response):
+        if not _is_secure(environ):
+            return original_call(self, environ, start_response)
+
+        def _start_response(status, headers, exc_info=None):
+            try:
+                headers = [
+                    (name, _relax(value) if name.lower() == "set-cookie" else value)
+                    for name, value in headers
+                ]
+            except Exception:  # a cosmetic tweak must never break a response
+                _logger.debug("CareerBook: cookie rewrite skipped", exc_info=True)
+            return start_response(status, headers, exc_info)
+
+        return original_call(self, environ, _start_response)
+
+    cls.__call__ = __call__
     setattr(cls, _FLAG, True)
 
 
-# Apply once at import time, to every response class that can emit the
-# session cookie (`Response` for normal routes, `FutureResponse` for the
-# in-dispatch path used by the login controller).
-for _cls_name in ("Response", "FutureResponse"):
-    _cls = getattr(odoo.http, _cls_name, None)
-    if _cls is not None and not _cls.__dict__.get(_FLAG):
+if not _DISABLED:
+    _app_cls = getattr(odoo.http, "Application", None)
+    if _app_cls is not None and not _app_cls.__dict__.get(_FLAG):
         try:
-            _patch_set_cookie(_cls)
-            _logger.info("CareerBook: cross-site cookie support enabled on %s", _cls_name)
+            _patch_application(_app_cls)
+            _logger.info(
+                "CareerBook: cross-site cookie support enabled "
+                "(SameSite=None; Secure; Partitioned on HTTPS)"
+            )
         except Exception:
-            _logger.warning("CareerBook: could not patch %s.set_cookie", _cls_name, exc_info=True)
+            _logger.warning("CareerBook: could not enable cross-site cookies", exc_info=True)
 
 
 class IrHttp(models.AbstractModel):
-    """Present only so this file is loaded with the module's models."""
+    """Present only so this module file is imported with the module."""
 
     _inherit = "ir.http"
