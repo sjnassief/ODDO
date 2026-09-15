@@ -1,0 +1,271 @@
+///
+/// CareerBook Theme — Portal / public pages & login
+/// =================================================================
+/// Brand Book p.38 (color), p.54-55 (spacing & 1200px grid).
+///
+
+:root {
+    --cb-navy:      #{$cb-navy};
+    --cb-teal:      #{$cb-teal};
+    --cb-gray:      #{$cb-gray};
+    --cb-off-white: #{$cb-off-white};
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: $cb-navy;
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+
+a {
+    color: $cb-teal-800;
+
+    &:hover { color: $cb-teal-900; }
+}
+
+// Desktop container = 1200px max (Brand Book p.55)
+.container,
+.container-lg,
+.container-xl {
+    @media (min-width: 1200px) { max-width: 1200px; }
+}
+
+// =================================================================
+// Portal chrome
+// =================================================================
+// The `portal` module replaces the bare header image with a full navbar that
+// renders the company logo (navy artwork), so the band stays light and the
+// brand signal is carried by a teal rule + teal active states.
+#wrapwrap > header {
+    background-color: $o-white;
+    border-bottom: 2px solid $cb-teal;
+
+    .navbar {
+        background-color: transparent !important;
+        padding-block: 10px;
+    }
+
+    .navbar-brand.logo img {
+        max-height: 38px;
+        width: auto;
+    }
+
+    .nav-link {
+        color: rgba($cb-navy, .82);
+        font-weight: 500;
+
+        &:hover,
+        &:focus { color: $cb-teal-800; }
+
+        &.active { color: $cb-navy; font-weight: 600; }
+    }
+}
+
+#wrapwrap > footer,
+.o_footer {
+    background-color: $cb-navy !important;
+    color: rgba(255, 255, 255, .78);
+    border-top: 2px solid $cb-teal;
+
+    a { color: $cb-teal-300; }
+
+    .o_footer_copyright {
+        border-top: 1px solid rgba(255, 255, 255, .10);
+    }
+
+    .text-muted { color: rgba(255, 255, 255, .62) !important; }
+}
+
+.o_portal_navbar,
+.o_portal_wrap .breadcrumb {
+    .active { color: $cb-navy; font-weight: 600; }
+}
+
+// =================================================================
+// Login / auth screen — the brand's front door
+// =================================================================
+.o_cb_auth {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    position: relative;
+    overflow: hidden;
+
+    // Deep navy field with a soft teal aurora — calm, not loud.
+    background:
+        radial-gradient(1100px 620px at 12% -10%, rgba(0, 191, 165, .20), transparent 60%),
+        radial-gradient(900px 560px at 108% 112%, rgba(0, 191, 165, .13), transparent 62%),
+        linear-gradient(155deg, #001731 0%, #{$cb-navy} 48%, #033159 100%);
+
+    // Faint monogram watermark
+    &::after {
+        content: "";
+        position: absolute;
+        right: -90px;
+        bottom: -110px;
+        width: 520px;
+        height: 520px;
+        background: url('/careerbook_theme/static/src/img/cb_symbol.png') no-repeat center / contain;
+        opacity: .05;
+        pointer-events: none;
+    }
+
+    .o_cb_auth_inner {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 420px;
+    }
+
+    // --- Brand lockup above the card ----------------------------
+    .o_cb_auth_brand {
+        text-align: center;
+        margin-bottom: 24px;
+
+        img {
+            // Knockout variant: navy strokes -> white, teal strokes stay teal.
+            height: 44px;
+            width: auto;
+            max-width: 82%;
+        }
+    }
+
+    .o_cb_auth_tagline {
+        margin-top: 10px;
+        font-size: 13px;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, .62);
+    }
+
+    // --- Card ----------------------------------------------------
+    .card {
+        background-color: #fff;
+        border: 0 !important;
+        border-radius: 14px;
+        box-shadow: 0 24px 64px rgba(0, 10, 25, .42);
+        max-width: none !important;
+        overflow: hidden;
+
+        // Teal top rule
+        &::before {
+            content: "";
+            display: block;
+            height: 3px;
+            background: linear-gradient(90deg, #{$cb-teal} 0%, #{$cb-teal-700} 100%);
+        }
+    }
+
+    .card-body { padding: 32px 32px 24px; }
+
+    .o_cb_auth_heading {
+        margin: 0 0 4px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -.015em;
+        color: $cb-navy;
+    }
+
+    .o_cb_auth_sub {
+        margin-bottom: 24px;
+        font-size: 13px;
+        color: $cb-gray;
+    }
+
+    // --- Fields ---------------------------------------------------
+    .form-label,
+    .col-form-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $cb-gray;
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        height: 46px;
+        padding: 10px 14px;
+        border: 1px solid #E3E7EC;
+        border-radius: 8px;
+        background-color: #FAFAFA;
+        font-size: 14px;
+        color: $cb-navy;
+        transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+
+        &::placeholder { color: #A4AFBB; }
+
+        &:focus {
+            background-color: #fff;
+            border-color: $cb-teal-500;
+            box-shadow: 0 0 0 4px rgba(0, 191, 165, .16);
+        }
+    }
+
+    // --- Submit ---------------------------------------------------
+    .btn-primary {
+        height: 46px;
+        border-radius: 8px;
+        background: $cb-teal-700;
+        border-color: $cb-teal-700;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: .03em;
+        box-shadow: 0 2px 10px rgba(0, 191, 165, .28);
+
+        &:hover {
+            background: $cb-teal-800;
+            border-color: $cb-teal-800;
+        }
+
+        &:active { background: $cb-teal-900; }
+    }
+
+    .alert { border-radius: 8px; font-size: 13px; }
+
+    // --- Footer links --------------------------------------------
+    .card-body > .text-center.small {
+        border-top: 1px solid #EDF1F4 !important;
+        color: $cb-gray;
+
+        a {
+            color: $cb-teal-800;
+            text-decoration: none;
+
+            &:hover { text-decoration: underline; }
+        }
+    }
+
+    // --- Attribution under the card ------------------------------
+    .o_cb_auth_credit {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 12px;
+        letter-spacing: .02em;
+        color: rgba(255, 255, 255, .55);
+
+        strong { color: rgba(255, 255, 255, .88); font-weight: 600; }
+
+        a {
+            color: rgba(0, 191, 165, .95);
+            text-decoration: none;
+
+            &:hover { text-decoration: underline; }
+        }
+    }
+}
+
+// Database manager / selector pages ride the same treatment
+.o_database_list {
+    .list-group-item.active {
+        background-color: $cb-teal-700;
+        border-color: $cb-teal-700;
+    }
+}

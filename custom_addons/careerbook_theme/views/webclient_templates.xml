@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =====================================================================
+         Browser chrome: title, favicon, PWA theme color
+         ===================================================================== -->
+    <template id="cb_layout" inherit_id="web.layout" name="CareerBook: layout branding">
+        <!-- Default page title -->
+        <xpath expr="//title" position="replace">
+            <title t-esc="title or 'Odoo by CareerBook Co'"/>
+        </xpath>
+        <!-- Brand favicon (the C monogram) -->
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or '/careerbook_theme/static/src/img/cb_favicon.png'</attribute>
+            <attribute name="type">image/png</attribute>
+        </xpath>
+    </template>
+
+    <template id="cb_webclient_bootstrap" inherit_id="web.webclient_bootstrap"
+              name="CareerBook: webclient chrome">
+        <!-- Navy PWA / mobile browser chrome instead of Odoo purple -->
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="content">#002244</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="href">/careerbook_theme/static/src/img/cb_icon_192.png</attribute>
+        </xpath>
+    </template>
+
+    <!-- =====================================================================
+         Attribution — "Odoo developed by CareerBook Co"
+         Replaces the default "Powered by Odoo" brand promotion everywhere
+         it is rendered (portal footer, reports, etc.).
+         ===================================================================== -->
+    <template id="cb_brand_promotion_message" inherit_id="web.brand_promotion_message"
+              name="CareerBook: brand promotion message">
+        <xpath expr="//t[@t-set='odoo_logo']" position="replace">
+            <t t-set="odoo_logo">
+                <a target="_blank" href="https://www.careerbookpro.com"
+                   class="badge text-bg-light cb_credit">
+                    <img alt="CareerBook"
+                         src="/careerbook_theme/static/src/img/cb_wordmark.png"
+                         style="width: auto; height: 1.15em; vertical-align: baseline;"/>
+                </a>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-set='final_message']" position="replace">
+            <t t-set="final_message">Odoo developed by %s%s</t>
+        </xpath>
+    </template>
+
+</odoo>

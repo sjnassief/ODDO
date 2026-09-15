@@ -1,0 +1,280 @@
+///
+/// CareerBook Theme — Brand Variables
+/// =================================================================
+/// Career Book | Brand Book | Version 3.2 | 2026
+///
+/// This file is injected BEFORE `web/static/src/scss/primary_variables.scss`,
+/// so every `!default` declaration in Odoo core resolves to the values below.
+/// Nothing here may use `!default` itself — these are the brand's hard values.
+///
+
+// =================================================================
+// 01. COLOR SYSTEM  (Brand Book p.38)
+// =================================================================
+
+// --- Core palette ------------------------------------------------
+$cb-navy:        #002244; // Primary   | Pantone 296 C | RAL 5003
+$cb-teal:        #00BFA5; // Accent    | Pantone 3275 C | RAL 6027
+$cb-gray:        #757575; // Secondary | Pantone Cool Gray 8 C
+$cb-off-white:   #FAFAFA; // Surfaces  | Pantone 9160 C
+$cb-dark:        #001530; // Body copy (Brand Book p.39)
+
+// --- Navy ramp (tints/shades derived from the primary) -----------
+$cb-navy-900:    #000d1c;
+$cb-navy-800:    #001530;
+$cb-navy-700:    #002244; // = primary
+$cb-navy-600:    #033159;
+$cb-navy-500:    #0a4373;
+$cb-navy-400:    #1d5c92;
+$cb-navy-300:    #4a80ad;
+$cb-navy-200:    #9db9d0;
+$cb-navy-100:    #dce6ef;
+$cb-navy-50:     #eef3f8;
+
+// --- Teal ramp ---------------------------------------------------
+$cb-teal-900:    #00584c;
+$cb-teal-800:    #007566;
+$cb-teal-700:    #009683;
+$cb-teal-600:    #00a892;
+$cb-teal-500:    #00BFA5; // = accent
+$cb-teal-400:    #2fd3bc;
+$cb-teal-300:    #6ee1d1;
+$cb-teal-200:    #a8eee4;
+$cb-teal-100:    #d6f8f3;
+$cb-teal-50:     #eefcfa;
+
+// --- Neutral ramp (warmed toward navy, never pure gray) ----------
+$o-white:        #FFFFFF;
+$o-black:        #000000;
+
+$o-gray-100:     $cb-off-white;
+$o-gray-200:     #F1F3F5;
+$o-gray-300:     #E3E7EC;
+$o-gray-400:     #CBD3DB;
+$o-gray-500:     #A4AFBB;
+$o-gray-600:     $cb-gray;
+$o-gray-700:     #4A5560;
+$o-gray-800:     #2A3540;
+$o-gray-900:     $cb-navy-800;
+
+// --- Odoo brand hooks --------------------------------------------
+// Navy drives chrome (navbar, headings, footers); teal drives action.
+$o-community-color:          $cb-navy;
+$o-enterprise-color:         $cb-navy;
+$o-enterprise-action-color:  $cb-teal;
+
+$o-brand-odoo:               $cb-navy;
+$o-brand-primary:            $cb-navy;
+$o-brand-secondary:          $cb-gray;
+$o-brand-lightsecondary:     $cb-navy-50;
+
+// `$o-action` is Odoo's "do something" color: buttons, links, active states.
+// Brand Book p.38 — "Teal: CTAs, highlights, icons, underlines, active states."
+$o-action:                   $cb-teal-700;
+
+// --- Semantic colors (tuned to sit next to navy/teal) ------------
+$o-success:      #12B76A;
+$o-info:         $cb-navy-400;
+$o-warning:      #F2A413;
+$o-danger:       #E14337;
+
+$o-theme-text-colors: (
+    "success": #067647,
+    "info":    $cb-navy-500,
+    "warning": #8A5A00,
+    "danger":  #B42318,
+);
+
+// =================================================================
+// 02. TYPOGRAPHY  (Brand Book p.39-40)
+// =================================================================
+// English — Eurostile Round. `Saira` is the closest libre match
+// (square-round grotesque, same technical character) and is bundled.
+// Arabic  — KFGQPC Uthman Taha Naskh, with `Cairo` as the brand-approved
+// digital fallback. Both are self-hosted in ../fonts.
+
+$cb-font-display: ("Saira", "Eurostile Round", "Eurostile", "Cairo");
+$cb-font-arabic:  ("Cairo", "KFGQPC Uthman Taha Naskh");
+
+$o-system-fonts: (-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                  "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji",
+                  "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+
+$o-font-family-sans-serif: o-add-unicode-support-font(
+    join($cb-font-display, $o-system-fonts, $separator: comma)
+);
+$o-headings-font-family: o-add-unicode-support-font(
+    join($cb-font-display, $o-system-fonts, $separator: comma)
+);
+
+$o-font-size-base:         o-to-rem(14px);
+$o-font-size-base-touch:   o-to-rem(16px);
+$o-font-size-base-small:   o-to-rem(13px);
+$o-font-size-base-smaller: o-to-rem(12px);
+$o-line-height-base:       1.55;
+
+$o-font-weight-normal:     400;
+$o-font-weight-medium:     500;
+$o-font-weight-bold:       600;
+$o-font-weight-extrabold:  700;
+
+// --- Text colors -------------------------------------------------
+$o-main-text-color:      #3C4750;
+$o-main-headings-color:  $cb-navy;
+$o-main-bg-color:        $cb-off-white;
+$o-main-link-color:      $cb-teal-800;
+$o-main-favorite-color:  #F2B705;
+$o-main-code-color:      $cb-teal-900;
+
+// =================================================================
+// 03. SURFACES, COMPONENTS & SHAPE
+// =================================================================
+$o-view-background-color:  $o-white;
+$o-shadow-color:           $cb-navy;
+
+$o-component-active-color:   $cb-navy;
+$o-component-active-bg:      $cb-teal-100;
+$o-component-active-border:  $cb-teal-500;
+
+$o-form-lightsecondary:      $o-gray-300;
+$o-input-border-required:    $cb-teal-500;
+$o-input-hover-border-color: $cb-navy-200;
+
+$o-list-group-active-color:  $cb-navy;
+$o-list-group-active-bg:     $cb-teal-50;
+$o-list-footer-bg-color:     $cb-navy-50;
+
+$o-datepicker-week-color:    $o-gray-500;
+
+// --- Radius: modern, softly squared (mirrors the C-monogram) -----
+$o-border-radius:    o-to-rem(6px);
+$o-border-radius-sm: o-to-rem(4px);
+$o-border-radius-lg: o-to-rem(10px);
+
+// =================================================================
+// 04. SPACING & GRID  (Brand Book p.54-55 — 8px base, 1200px desktop)
+// =================================================================
+$o-spacer: 16px;
+
+$o-extra-grid-breakpoints: (
+    xs:   0,
+    vsm:  475px,
+    sm:   576px,
+    md:   768px,
+    lg:   992px,
+    xl:   1200px,
+    xxl:  1534px,
+);
+
+// =================================================================
+// 05. NAVBAR  (navy chrome + teal active rail)
+// =================================================================
+$o-navbar-height:              48px;
+$o-navbar-background:          $cb-navy;
+$o-navbar-border-bottom:       1px solid rgba($cb-teal, .32);
+$o-navbar-entry-color:         rgba($o-white, .82);
+$o-navbar-entry-color--hover:  $o-white;
+$o-navbar-entry-bg--hover:     rgba($cb-teal, .18);
+$o-navbar-entry-color--active: $o-white;
+$o-navbar-entry-bg--active:    rgba($cb-teal, .26);
+$o-navbar-entry-border-radius: o-to-rem(6px);
+$o-navbar-entry-padding-h:     .72em;
+$o-navbar-badge-bg:            $cb-teal-500;
+$o-navbar-badge-color:         $cb-navy-900;
+$o-navbar-badge-text-shadow:   none;
+$o-navbar-dropdown-menu-border-radius: 0 0 o-to-rem(10px) o-to-rem(10px);
+
+// =================================================================
+// 06. BUTTONS  (Brand Book: teal = CTA, navy = structural)
+// =================================================================
+$o-btns-bs-override: (
+    "primary": (
+        background:        $cb-teal-700,
+        border:            $cb-teal-700,
+        color:             $o-white,
+
+        hover-background:  $cb-teal-800,
+        hover-border:      $cb-teal-800,
+        hover-color:       $o-white,
+
+        active-background: $cb-teal-900,
+        active-border:     $cb-teal-900,
+        active-color:      $o-white,
+    ),
+    "secondary": (
+        background:        $o-white,
+        border:            $o-gray-400,
+        color:             $cb-navy,
+
+        hover-background:  $cb-navy-50,
+        hover-border:      $cb-navy-300,
+        hover-color:       $cb-navy,
+
+        active-background: $cb-navy-100,
+        active-border:     $cb-navy-400,
+        active-color:      $cb-navy,
+    ),
+    "light": (
+        background:        $o-white,
+        border:            $o-white,
+        color:             $cb-navy,
+
+        hover-background:  $cb-navy-50,
+        hover-border:      $cb-navy-50,
+        hover-color:       $cb-navy,
+
+        active-background: $cb-teal-100,
+        active-border:     $cb-teal-300,
+        active-color:      $cb-navy,
+    ),
+);
+
+$o-btns-bs-outline-override: (
+    "primary": (
+        background:        transparent,
+        border:            $cb-teal-700,
+        color:             $cb-teal-800,
+
+        hover-background:  $cb-teal-700,
+        hover-border:      $cb-teal-700,
+        hover-color:       $o-white,
+
+        active-background: $cb-teal-800,
+        active-border:     $cb-teal-800,
+        active-color:      $o-white,
+    ),
+    "secondary": (
+        background:        transparent,
+        border:            $o-gray-400,
+        color:             $cb-navy,
+
+        hover-background:  $cb-navy-50,
+        hover-border:      $cb-navy-300,
+        hover-color:       $cb-navy,
+
+        active-background: $cb-teal-100,
+        active-border:     $cb-teal-500,
+        active-color:      $cb-navy,
+    ),
+);
+
+// =================================================================
+// 07. CUSTOM COLOR UTILITIES
+// =================================================================
+$o-text-colors-custom: (
+    "action":    $o-action,
+    "favourite": $o-main-favorite-color,
+    "cb-navy":   $cb-navy,
+    "cb-teal":   $cb-teal-500,
+);
+
+$o-bg-colors-custom: (
+    "action":    $o-action,
+    "view":      $o-view-background-color,
+    "favourite": $o-main-favorite-color,
+    "cb-navy":   $cb-navy,
+    "cb-teal":   $cb-teal-500,
+);
+
+// Frontend/portal contrast floor.
+$o-frontend-min-contrast-ratio: 3.2;
