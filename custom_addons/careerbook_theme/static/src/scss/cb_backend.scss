@@ -1,0 +1,701 @@
+///
+/// CareerBook Theme — Backend UI
+/// =================================================================
+/// Career Book | Brand Book | Version 3.2 | 2026
+///
+/// Design intent (Brand Book p.16 "Brand Personality"):
+///   Strategic · Calm · Analytical · Confident — never loud.
+/// So: flat surfaces, one accent, generous 8px-scale spacing, crisp
+/// hairline borders, and teal reserved strictly for action & state.
+///
+
+// =================================================================
+// 00. Design tokens exposed to the whole app
+// =================================================================
+:root {
+    --cb-navy:        #{$cb-navy};
+    --cb-navy-800:    #{$cb-navy-800};
+    --cb-navy-600:    #{$cb-navy-600};
+    --cb-navy-100:    #{$cb-navy-100};
+    --cb-navy-50:     #{$cb-navy-50};
+    --cb-teal:        #{$cb-teal};
+    --cb-teal-800:    #{$cb-teal-800};
+    --cb-teal-100:    #{$cb-teal-100};
+    --cb-teal-50:     #{$cb-teal-50};
+    --cb-gray:        #{$cb-gray};
+    --cb-off-white:   #{$cb-off-white};
+
+    // 8px base spacing scale (Brand Book p.54)
+    --cb-space-micro: 4px;
+    --cb-space-xs:    8px;
+    --cb-space-sm:    16px;
+    --cb-space-md:    24px;
+    --cb-space-lg:    32px;
+    --cb-space-xl:    48px;
+    --cb-space-2xl:   64px;
+    --cb-space-3xl:   96px;
+
+    // Elevation — navy-tinted, never neutral black
+    --cb-shadow-sm: 0 1px 2px rgba(0, 34, 68, .06);
+    --cb-shadow-md: 0 2px 8px rgba(0, 34, 68, .08);
+    --cb-shadow-lg: 0 12px 32px rgba(0, 34, 68, .14);
+}
+
+// =================================================================
+// 01. Global type
+// =================================================================
+body {
+    font-feature-settings: "kern" 1, "liga" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    color: $cb-navy;
+    font-weight: 600;
+    letter-spacing: -.01em; // Brand Book p.39
+}
+
+h1, .h1 { letter-spacing: -.02em; }
+
+// =================================================================
+// 02. Web client shell
+// =================================================================
+.o_web_client {
+    background-color: $cb-off-white;
+}
+
+.o_action_manager {
+    background-color: $cb-off-white;
+}
+
+// =================================================================
+// 03. Main navbar — navy chrome with a teal active rail
+// =================================================================
+.o_main_navbar {
+    // A whisper of the brand gradient (navy -> deep navy), not a loud one.
+    background: linear-gradient(90deg, $cb-navy 0%, $cb-navy-600 100%);
+    border-bottom: 1px solid rgba($cb-teal, .30);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .12);
+
+    // --- Apps launcher ------------------------------------------
+    .o_navbar_apps_menu {
+        .dropdown-toggle {
+            padding-inline: 14px;
+            color: rgba($o-white, .92);
+
+            .oi-apps { font-size: 1.05em; }
+
+            &:hover,
+            &:focus {
+                background: rgba($cb-teal, .22);
+                color: $o-white;
+            }
+        }
+
+        &.show > .dropdown-toggle {
+            background: rgba($cb-teal, .28);
+        }
+    }
+
+    // --- Current app name ---------------------------------------
+    .o_menu_brand {
+        position: relative;
+        font-weight: 600;
+        letter-spacing: .005em;
+        color: $o-white;
+
+        // Teal underline = the brand's signature "active" mark (p.38).
+        &::after {
+            content: "";
+            position: absolute;
+            inset-inline: .72em;
+            bottom: 6px;
+            height: 2px;
+            border-radius: 2px;
+            background: $cb-teal;
+        }
+
+        &:hover { background: rgba($cb-teal, .18); }
+    }
+
+    // --- Section entries ----------------------------------------
+    .o_menu_sections {
+        gap: 2px;
+        padding-inline-start: 6px;
+
+        .o_nav_entry,
+        .dropdown-toggle {
+            border-radius: 6px;
+            font-weight: 400;
+
+            &:hover  { background: rgba($cb-teal, .18); }
+            &:focus  { background: rgba($cb-teal, .18); }
+            &:active { background: rgba($cb-teal, .26); }
+        }
+
+        .dropdown.show > .dropdown-toggle {
+            background: rgba($cb-teal, .26);
+            color: $o-white;
+        }
+    }
+
+    // --- Systray -------------------------------------------------
+    .o_menu_systray {
+        gap: 1px;
+        padding-inline-end: 6px;
+
+        > * > .dropdown-toggle,
+        > .dropdown > .dropdown-toggle,
+        .o_nav_entry {
+            border-radius: 6px;
+        }
+
+        .o_mail_systray_item,
+        .o_activity_systray_item {
+            &:hover { background: rgba($cb-teal, .18); }
+        }
+
+        // Counter badges in brand teal
+        .badge {
+            background-color: $cb-teal !important;
+            color: $cb-navy-900 !important;
+            font-weight: 600;
+            text-shadow: none;
+        }
+    }
+
+    // --- Avatar --------------------------------------------------
+    .o_user_avatar,
+    img.o_avatar {
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px rgba($cb-teal, .55);
+    }
+}
+
+// Navbar dropdowns
+.o_main_navbar + .dropdown-menu,
+.o_navbar_apps_menu .dropdown-menu {
+    border: 1px solid $o-gray-300;
+    box-shadow: var(--cb-shadow-lg);
+}
+
+// Apps launcher grid items
+.o_navbar_apps_menu .dropdown-menu .o_app {
+    border-radius: 6px;
+
+    &.focus,
+    &:hover {
+        background-color: $cb-teal-50;
+        color: $cb-navy;
+    }
+}
+
+// =================================================================
+// 04. Control panel
+// =================================================================
+.o_control_panel {
+    background-color: $o-white;
+    border-bottom: 1px solid $o-gray-300;
+    padding-block: 10px;
+
+    .o_breadcrumb,
+    .breadcrumb {
+        .active,
+        .o_last_breadcrumb_item {
+            color: $cb-navy;
+            font-weight: 600;
+            letter-spacing: -.005em;
+        }
+
+        a {
+            color: $cb-gray;
+
+            &:hover { color: $cb-teal-800; }
+        }
+    }
+
+    .o_cp_searchview {
+        border-radius: 6px;
+
+        &:focus-within {
+            border-color: $cb-teal-500;
+            box-shadow: 0 0 0 3px rgba($cb-teal, .16);
+        }
+    }
+
+    // Search facets carry the accent
+    .o_searchview_facet {
+        .o_searchview_facet_label {
+            background-color: $cb-teal-700;
+            color: $o-white;
+            border-radius: 4px 0 0 4px;
+        }
+    }
+}
+
+// View switcher — active view gets the teal treatment
+.o_cp_switch_buttons,
+.o_switch_view_buttons {
+    .btn.active,
+    .o_switch_view.active {
+        background-color: $cb-teal-100;
+        color: $cb-navy;
+        border-color: transparent;
+    }
+}
+
+// =================================================================
+// 05. Form view
+// =================================================================
+.o_form_view {
+    .o_form_sheet_bg {
+        background-color: $cb-off-white;
+    }
+
+    .o_form_sheet {
+        background-color: $o-white;
+        border: 1px solid $o-gray-300;
+        border-radius: 10px;
+        box-shadow: var(--cb-shadow-sm);
+    }
+
+    // Statusbar: teal = where you are now
+    .o_form_statusbar {
+        border-bottom: 1px solid $o-gray-300;
+
+        .o_statusbar_status {
+            > .btn.btn-secondary,
+            > .dropdown .btn.btn-secondary {
+                &.o_arrow_button_current,
+                &[aria-current="step"] {
+                    background-color: $cb-teal-700;
+                    color: $o-white;
+                    border-color: $cb-teal-700;
+                }
+            }
+        }
+    }
+
+    // Group titles
+    .o_horizontal_separator {
+        color: $cb-navy;
+        font-weight: 600;
+        letter-spacing: -.005em;
+        border-bottom: 1px solid $o-gray-300;
+        padding-bottom: 6px;
+    }
+
+    // Labels
+    .o_form_label {
+        color: $cb-gray;
+        font-weight: 500;
+    }
+
+    // Inputs
+    .o_input:focus,
+    .o_field_widget input:focus,
+    .o_field_widget textarea:focus {
+        border-color: $cb-teal-500;
+        box-shadow: 0 0 0 3px rgba($cb-teal, .15);
+    }
+
+    // Stat buttons
+    .oe_button_box .oe_stat_button {
+        border-radius: 8px;
+
+        &:hover {
+            background-color: $cb-teal-50;
+        }
+
+        .o_stat_value,
+        .o_stat_text {
+            color: $cb-navy;
+        }
+
+        .o_button_icon {
+            color: $cb-teal-700;
+        }
+    }
+}
+
+// =================================================================
+// 06. List view
+// =================================================================
+.o_list_view {
+    .o_list_table {
+        thead > tr > th {
+            background-color: $cb-navy-50;
+            color: $cb-navy;
+            font-weight: 600;
+            letter-spacing: .01em;
+            border-bottom: 2px solid $cb-navy-100;
+            text-transform: none;
+        }
+
+        tbody > tr.o_data_row {
+            &:hover > td {
+                background-color: $cb-teal-50;
+            }
+
+            &.o_data_row_selected > td,
+            &.table-info > td {
+                background-color: $cb-teal-100 !important;
+            }
+        }
+
+        tfoot {
+            background-color: $cb-navy-50;
+            color: $cb-navy;
+            font-weight: 600;
+            border-top: 2px solid $cb-navy-100;
+        }
+    }
+
+    .o_optional_columns_dropdown_toggle {
+        color: $cb-gray;
+    }
+}
+
+// =================================================================
+// 07. Kanban view
+// =================================================================
+.o_kanban_view {
+    background-color: $cb-off-white;
+
+    .o_kanban_record {
+        border: 1px solid $o-gray-300;
+        border-radius: 8px;
+        box-shadow: var(--cb-shadow-sm);
+        transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+
+        &:hover,
+        &:focus {
+            border-color: $cb-teal-300;
+            box-shadow: var(--cb-shadow-md);
+        }
+
+        &.o_selected,
+        &.o_record_selected {
+            border-color: $cb-teal-500;
+            box-shadow: 0 0 0 2px rgba($cb-teal, .28);
+        }
+    }
+
+    .o_kanban_header,
+    .o_column_title {
+        color: $cb-navy;
+        font-weight: 600;
+        letter-spacing: -.005em;
+    }
+
+    // Progress bars in brand tones
+    .o_kanban_counter .progress-bar.bg-success { background-color: $cb-teal-600 !important; }
+    .o_kanban_counter .progress-bar.bg-200     { background-color: $o-gray-300 !important; }
+
+    // "New" quick-create ghost
+    .o_kanban_quick_add,
+    .o-kanban-button-new {
+        color: $cb-teal-800;
+    }
+}
+
+// =================================================================
+// 08. Buttons — teal CTA, navy structure (Brand Book p.38)
+// =================================================================
+.btn {
+    font-weight: 500;
+    letter-spacing: .005em;
+    transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.btn-primary {
+    box-shadow: 0 1px 2px rgba(0, 34, 68, .10);
+
+    &:focus-visible,
+    &.focus {
+        box-shadow: 0 0 0 3px rgba($cb-teal, .32);
+    }
+}
+
+// Odoo's own "highlight" buttons in the control panel
+.o_control_panel .btn-primary,
+.o_cp_buttons .btn-primary {
+    background-color: $cb-teal-700;
+    border-color: $cb-teal-700;
+
+    &:hover {
+        background-color: $cb-teal-800;
+        border-color: $cb-teal-800;
+    }
+}
+
+.btn-link {
+    color: $cb-teal-800;
+
+    &:hover { color: $cb-teal-900; }
+}
+
+// =================================================================
+// 09. Notebook / tabs
+// =================================================================
+.o_notebook {
+    .nav-tabs {
+        border-bottom: 1px solid $o-gray-300;
+
+        .nav-link {
+            color: $cb-gray;
+            font-weight: 500;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+
+            &:hover {
+                color: $cb-navy;
+                border-bottom-color: $cb-teal-300;
+            }
+
+            &.active {
+                color: $cb-navy;
+                font-weight: 600;
+                background: transparent;
+                border-bottom-color: $cb-teal-500;
+            }
+        }
+    }
+}
+
+// =================================================================
+// 10. Chatter & activities
+// =================================================================
+.o-mail-Chatter,
+.o_Chatter {
+    background-color: $o-white;
+
+    .o-mail-Message:hover {
+        background-color: $cb-navy-50;
+    }
+}
+
+.o-mail-Composer-input:focus {
+    border-color: $cb-teal-500;
+    box-shadow: 0 0 0 3px rgba($cb-teal, .15);
+}
+
+// Discuss sidebar
+.o-mail-DiscussSidebar {
+    background-color: $cb-navy-50;
+
+    .o-active {
+        background-color: $cb-teal-100;
+        color: $cb-navy;
+    }
+}
+
+// =================================================================
+// 11. Dropdowns, modals, tooltips, popovers
+// =================================================================
+.dropdown-menu {
+    border: 1px solid $o-gray-300;
+    border-radius: 8px;
+    box-shadow: var(--cb-shadow-md);
+    padding-block: 6px;
+
+    .dropdown-item {
+        border-radius: 5px;
+        margin-inline: 6px;
+        width: auto;
+
+        &:hover,
+        &:focus {
+            background-color: $cb-teal-50;
+            color: $cb-navy;
+        }
+
+        &.selected,
+        &.active {
+            background-color: $cb-teal-100;
+            color: $cb-navy;
+        }
+    }
+}
+
+.modal-content {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: var(--cb-shadow-lg);
+    overflow: hidden;
+}
+
+.modal-header {
+    background-color: $cb-navy;
+    color: $o-white;
+    border-bottom: 2px solid $cb-teal;
+
+    .modal-title { color: $o-white; font-weight: 600; }
+
+    .btn-close {
+        filter: invert(1) grayscale(1) brightness(2);
+        opacity: .8;
+
+        &:hover { opacity: 1; }
+    }
+}
+
+.tooltip .tooltip-inner {
+    background-color: $cb-navy;
+    border-radius: 6px;
+    font-size: 12px;
+}
+.tooltip .tooltip-arrow::before { border-top-color: $cb-navy; }
+
+.popover {
+    border: 1px solid $o-gray-300;
+    border-radius: 8px;
+    box-shadow: var(--cb-shadow-md);
+
+    .popover-header {
+        background-color: $cb-navy-50;
+        color: $cb-navy;
+        font-weight: 600;
+    }
+}
+
+// =================================================================
+// 12. Badges, tags, progress
+// =================================================================
+.o_field_tags .o_tag,
+.o_tag {
+    border-radius: 999px;
+    font-weight: 500;
+}
+
+.badge.text-bg-primary {
+    background-color: $cb-teal-700 !important;
+    color: $o-white !important;
+}
+
+.progress-bar {
+    background-color: $cb-teal-600;
+}
+
+// =================================================================
+// 13. Settings / Apps
+// =================================================================
+.o_base_settings {
+    .o_setting_box .o_form_label { color: $cb-navy; }
+
+    .settings_tab,
+    .o_settings_container .o_setting_left_pane .form-check-input:checked {
+        background-color: $cb-teal-700;
+        border-color: $cb-teal-700;
+    }
+
+    .selected {
+        background-color: $cb-teal-50;
+        border-inline-start: 3px solid $cb-teal-500;
+    }
+}
+
+// Switches
+.form-check-input:checked {
+    background-color: $cb-teal-700;
+    border-color: $cb-teal-700;
+}
+
+.form-check-input:focus {
+    border-color: $cb-teal-400;
+    box-shadow: 0 0 0 3px rgba($cb-teal, .18);
+}
+
+// =================================================================
+// 14. Calendar
+// =================================================================
+.o_calendar_view {
+    .fc-today,
+    .fc-day-today {
+        background-color: $cb-teal-50 !important;
+    }
+
+    .fc-col-header-cell {
+        background-color: $cb-navy-50;
+        color: $cb-navy;
+        font-weight: 600;
+    }
+}
+
+// =================================================================
+// 15. Scrollbars — subtle, brand-tinted
+// =================================================================
+* {
+    scrollbar-width: thin;
+    scrollbar-color: $o-gray-400 transparent;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background-color: $o-gray-400;
+    border: 2px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+
+    &:hover { background-color: $cb-navy-300; }
+}
+
+// =================================================================
+// 16. Selection & focus
+// =================================================================
+::selection {
+    background-color: rgba($cb-teal, .28);
+    color: $cb-navy-900;
+}
+
+:focus-visible {
+    outline: 2px solid rgba($cb-teal, .65);
+    outline-offset: 1px;
+}
+
+// =================================================================
+// 17. Loading indicator
+// =================================================================
+.o_loading_indicator {
+    background-color: $cb-navy;
+    color: $o-white;
+    border-radius: 999px;
+    box-shadow: var(--cb-shadow-md);
+}
+
+// =================================================================
+// 18. "Developed by CareerBook Co" attribution
+// =================================================================
+.cb_credit {
+    font-size: 12px;
+    color: $cb-gray;
+    letter-spacing: .01em;
+
+    strong,
+    .cb_credit_name {
+        color: $cb-navy;
+        font-weight: 600;
+    }
+
+    a {
+        color: $cb-teal-800;
+        text-decoration: none;
+
+        &:hover { text-decoration: underline; }
+    }
+}
+
+// Empty-state / no-content helper illustrations
+.o_view_nocontent {
+    .o_nocontent_help {
+        color: $cb-gray;
+
+        h1, h2, h3, p:first-child {
+            color: $cb-navy;
+        }
+    }
+}

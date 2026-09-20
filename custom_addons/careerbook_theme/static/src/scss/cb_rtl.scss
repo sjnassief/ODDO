@@ -1,0 +1,74 @@
+///
+/// CareerBook Theme — Arabic / RTL rules
+/// =================================================================
+/// Brand Book p.40:
+///   * Font        — KFGQPC Uthman Taha Naskh (fallback: Cairo)
+///   * Line-height — 1.9-2.0x (Naskh has deep descenders)
+///   * Letterspace — always exactly 0, never adjust Arabic tracking
+///   * Direction   — RTL always
+///   * Alignment   — right-aligned always for Arabic body copy
+///   * Min size    — 10pt minimum, 11pt recommended
+///
+
+// Apply to any Arabic-language document, LTR or RTL markup.
+:lang(ar),
+[dir="rtl"] {
+    font-family: "Cairo", "KFGQPC Uthman Taha Naskh", #{$o-system-fonts};
+
+    // Naskh needs the air.
+    line-height: 1.9;
+
+    // Never track Arabic.
+    letter-spacing: 0 !important;
+
+    h1, h2, h3, h4, h5, h6,
+    .h1, .h2, .h3, .h4, .h5, .h6 {
+        font-family: "Cairo", "KFGQPC Uthman Taha Naskh", #{$o-system-fonts};
+        letter-spacing: 0 !important;
+        line-height: 1.55;
+    }
+
+    // 11pt-equivalent floor for comfortable reading.
+    body,
+    .o_form_view .o_field_widget,
+    .o_list_table td {
+        font-size: 14.5px;
+    }
+}
+
+[dir="rtl"] {
+    // Right-align Arabic body copy (p.40).
+    .o_form_view .o_field_widget textarea,
+    .o-mail-Message-body,
+    .o_view_nocontent .o_nocontent_help {
+        text-align: right;
+    }
+
+    // Mirror the navbar's teal active underline.
+    .o_main_navbar .o_menu_brand::after {
+        inset-inline: .72em;
+    }
+
+    // Keep numeric/monetary fields LTR so digits read correctly.
+    .o_field_monetary input,
+    .o_field_float input,
+    .o_field_integer input,
+    .o_field_monetary span,
+    .o_field_float span,
+    .o_field_integer span {
+        direction: ltr;
+        unicode-bidi: plaintext;
+        text-align: right;
+    }
+
+    // Settings active rail flips side.
+    .o_base_settings .selected {
+        border-inline-start: 3px solid $cb-teal-500;
+    }
+}
+
+// Latin runs inside Arabic text keep the display face.
+:lang(ar) .o_cb_latin,
+[dir="rtl"] .o_cb_latin {
+    font-family: "Saira", "Eurostile Round", #{$o-system-fonts};
+}

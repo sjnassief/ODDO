@@ -1,0 +1,24 @@
+///
+/// CareerBook Theme — Bootstrap overrides for the public/portal layer
+/// =================================================================
+/// Prepended to `web._assets_frontend_helpers` so portal pages inherit the
+/// same navy/teal system as the backend.
+///
+
+$body-bg:    $o-white;
+$body-color: $o-main-text-color;
+
+$headings-color:      $cb-navy;
+$headings-font-weight: 600;
+
+$link-color:            $cb-teal-800;
+$link-hover-color:      $cb-teal-900;
+$link-decoration:       none;
+$link-hover-decoration: underline;
+
+$border-color:  $o-gray-300;
+$border-radius: o-to-rem(6px);
+
+$navbar-light-color:        rgba($cb-navy, .78);
+$navbar-light-hover-color:  $cb-navy;
+$navbar-light-active-color: $cb-teal-800;
