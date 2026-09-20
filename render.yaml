@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Render Blueprint — Odoo 17 (CareerBook) + PostgreSQL + persistent filestore
+# Deploy: Render Dashboard -> New -> Blueprint -> pick this repo
+# ---------------------------------------------------------------------------
+databases:
+  - name: oddo-db
+    databaseName: odoo
+    user: odoo
+    plan: basic-256mb        # change to `free` for a trial DB (expires in 30 days)
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: oddo
+    runtime: docker
+    plan: standard           # Odoo needs ~2GB RAM; `starter` (512MB) will OOM
+    region: frankfurt        # oregon | frankfurt | singapore | ohio | virginia
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /web/login
+    autoDeploy: true
+    disk:
+      name: odoo-filestore
+      mountPath: /var/lib/odoo
+      sizeGB: 10
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: oddo-db
+          property: connectionString
+      - key: ODOO_DATA_DIR
+        value: /var/lib/odoo
+      - key: ODOO_INIT_MODULES
+        value: base,web,careerbook_theme
+      - key: ODOO_WITHOUT_DEMO
+        value: all
+      - key: ODOO_WORKERS
+        value: "2"
+      - key: ODOO_ADMIN_PASSWD
+        generateValue: true   # Render generates the master password for you
+      # Set this manually after the first deploy to update modules on each push,
+      # e.g. "careerbook_theme". Leave empty to skip updates.
+      - key: ODOO_UPDATE_MODULES
+        value: ""
