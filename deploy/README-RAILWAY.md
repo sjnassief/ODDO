@@ -73,7 +73,8 @@ Railway بيمسح ملفات الحاوية مع كل نشر جديد. يعني
 | `--without-demo=all` | من غير بيانات تجريبية |
 
 ### عايز تضيف تطبيقات؟
-افتح `deploy/lean-addons.txt` وشيل علامة `#` من اللي عايزه:
+افتح `deploy/lean-addons.txt` وضيف اسم الموديول سطر لوحده، أو شيل `#` من قدام
+موديول موجود:
 
 ```
 crm
@@ -84,7 +85,56 @@ account
 المتطلبات بتتحل تلقائياً — مش محتاج تكتب `mail` أو `web`.
 كل تطبيق بتضيفه بيزود الرام شوية.
 
-**عايز كل الـ ٥٧٦ موديول؟** حط المتغير `ODOO_LEAN=0`.
+**عايز كل الموديولات؟** حط المتغير `ODOO_LEAN=0`.
+
+### التطبيقات المفعّلة دلوقتي (كلها اختيارية من Settings → Apps)
+
+القايمة الحالية في `deploy/lean-addons.txt` فيها كل التطبيقات اللي اتطلبت،
+كلها **مضافة للـ path بس** — يعني ظاهرة في Apps وتقدر تتحكم في تسطيبها/شيلها
+بنفسك من غير ما تلمس الكود:
+
+| التطبيق | الموديول التقني | ملاحظة |
+|---|---|---|
+| المخازن | `stock` | |
+| الحسابات / الفواتير | `account` | |
+| المشتريات | `purchase` | |
+| نقاط البيع | `point_of_sale` | |
+| CRM | `crm` | |
+| المبيعات | `sale_management` | |
+| الموارد البشرية | `hr` | |
+| Timesheet | `hr_timesheet` | |
+| المصاريف | `hr_expense` | |
+| الإجازات | `hr_holidays` | |
+| المشاريع | `project` | |
+| التصنيع (MRP) | `mrp` | يغطي BoMs وأوامر التصنيع ومراكز العمل — هو نفسه MRP II في Community |
+| الصيانة | `maintenance` | |
+| الإصلاحات | `repair` | |
+| المكافآت (Gamification) | `gamification` | تحديات ونقاط وميداليات للموظفين |
+| برامج الولاء | `loyalty` | كوبونات ونقاط عملاء |
+| التسويق (Email Marketing) | `mass_mailing` | بديل الـ Community لموديول Marketing Automation الخاص بـ Enterprise |
+| الموقع الإلكتروني | `website` | |
+| **Help Desk** | `helpdesk_mgmt` | من مجتمع OCA (مجاني ومفتوح المصدر بالكامل)، بديل Enterprise Helpdesk |
+| **Field Service** | `fieldservice` + `fieldservice_stock/sale/account/maintenance` + `base_territory` | من مجتمع OCA، بديل Enterprise Field Service |
+
+**ملحوظة عن Odoo Studio:** مفيش بديل حقيقي له — Studio تطبيق مملوك لـ Odoo
+Enterprise فقط ومربوط بأصول Enterprise الداخلية، ومفيش موديول مجتمعي (OCA)
+بيعمل نفس الوظيفة (بناء شاشات/حقول بالسحب والإفلات من غير كود). لو محتاج تخصيص
+شبيه، الطريق البديل في Community هو موديولات مخصصة زي `careerbook_theme` —
+قوللي أي تخصيص عايزه وهعمله كموديول جاهز.
+
+**ملحوظة عن Marketing Automation:** نفس الموضوع — Enterprise فقط. الموديول
+البديل المتاح في Community هو `mass_mailing` (Email Marketing) اللي مفعّل
+فعلاً، وبيغطي حملات الإيميل والـ UTM tracking. لو محتاج "رحلة عميل" آلية
+بخطوات (trigger → wait → action) فعلاً زي Marketing Automation، محتاجين إما
+Enterprise أو نبني موديول مخصص فوق `mail`/`mass_mailing` — قوللي لو عايز
+كده وهبدأ فيه.
+
+⚠️ **تنبيه استهلاك الرام:** كل موديول إضافي بياخد رام وقت التسطيب والتشغيل.
+القايمة الحالية (~٥٠ موديول) أكبر بكتير من الـ ٧ الأصليين، فمرجّح إنك
+هتحتاج خطة Railway أعلى من الـ Free/Hobby الأساسية (على الأقل ١-٢ جيجا رام)
+عشان التسطيب الأول (`ODOO_INIT_MODULES`) يخلص من غير ما يتقتل بـ
+Out of memory. لو حابب تقلل الاستهلاك، امسح من `deploy/lean-addons.txt` أي
+تطبيق مش هتستخدمه دلوقتي.
 
 ### لو عايز توفر أكتر
 حط قاعدة البيانات على **Neon** بدل Railway (مجانية دائماً، من غير بطاقة):

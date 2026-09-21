@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # LEAN addon list — only these get symlinked into /opt/odoo/lean_addons.
 #
-# WHY: the repo ships 576 addons. Odoo scans every folder on the addons path
+# WHY: the repo ships 576+ addons. Odoo scans every folder on the addons path
 # at boot and holds the manifest registry in memory, so trimming the path is
 # the single biggest RAM saving available (roughly 700MB -> 400-450MB).
 #
@@ -9,7 +9,14 @@
 # Dependencies are resolved automatically by build-lean-addons.sh, so you do
 # NOT need to list things like `mail` or `web` yourself.
 #
-# TO DISABLE LEAN MODE ENTIRELY: set env var ODOO_LEAN=0 (uses all 576).
+# TO DISABLE LEAN MODE ENTIRELY: set env var ODOO_LEAN=0 (uses all addons).
+#
+# NOTE ON INSTALLING APPS: adding a module here only puts it on the addons
+# PATH (so Odoo can see and load it). It still needs to be INSTALLED in the
+# database — either add it to ODOO_INIT_MODULES for a brand-new database, or
+# install/uninstall it anytime from Settings > Apps in the UI (every app
+# below is a normal, independently installable/uninstallable Odoo app —
+# nothing here is forced on).
 # ---------------------------------------------------------------------------
 
 # --- required core ---
@@ -21,12 +28,75 @@ contacts
 # --- the CareerBook brand theme (lives in custom_addons/) ---
 # careerbook_theme is always on the path; no need to list it here.
 
-# --- common business apps — uncomment what you need ---
-# crm
-# sale_management
-# purchase
-# stock
-# account
-# project
-# hr
-# website
+# IMPORTANT: web_editor supplies the Bootstrap "$gray-*" bridge that every
+# frontend/portal SCSS bundle (web.assets_frontend) needs to compile. Keep it
+# on the path even in lean mode, or the CSS bundle fails silently (see
+# custom_addons/careerbook_theme/static/src/scss/cb_bootstrap_overridden.scss
+# for the full story + the defensive fix now baked into the theme itself).
+web_editor
+portal
+
+# --- CareerBook business apps -----------------------------------------------
+# All of these are standard, independently toggleable Odoo Community apps.
+# They are ON THE PATH here so they show up in Settings > Apps; whether they
+# are actually INSTALLED is controlled from the Apps screen (or
+# ODOO_INIT_MODULES on first boot) — nothing below is forced into the
+# database just by being listed here.
+
+# Sales & CRM
+crm
+sale_management
+point_of_sale
+
+# Purchasing & Inventory
+purchase
+stock
+
+# Manufacturing (MRP II: BoMs, work orders, work centers, PO/MRP scheduling)
+mrp
+maintenance
+repair
+
+# Accounting / Invoicing
+account
+
+# Human Resources
+hr
+hr_timesheet
+hr_expense
+hr_holidays
+
+# Project & Services
+project
+
+# Rewards / engagement ("Mekafat")
+gamification
+loyalty
+
+# Marketing (Community substitute for the Enterprise-only Marketing
+# Automation app: Email Marketing + campaign/UTM tooling)
+mass_mailing
+
+# Website (public site + portal chrome the theme skins)
+website
+
+# --- OCA community apps (free, MIT/AGPL, live in custom_addons/) -----------
+# Help Desk — OCA/helpdesk's helpdesk_mgmt (Enterprise Helpdesk substitute)
+helpdesk_mgmt
+
+# Field Service — OCA/field-service (Enterprise Field Service substitute)
+base_territory
+fieldservice
+fieldservice_stock
+fieldservice_sale
+fieldservice_account
+fieldservice_maintenance
+
+# --- NOT included (Enterprise-only, no Community equivalent) ---------------
+# - Odoo Studio: proprietary low-code app builder, Enterprise-only, tightly
+#   coupled to Enterprise assets. No OCA substitute exists. If you need
+#   Studio-like customization, this repo's own custom_addons/* modules (or
+#   new ones you ask me to scaffold) are the Community-edition path.
+# - Marketing Automation (visual multi-step campaigns): Enterprise-only.
+#   mass_mailing (Email Marketing) above covers the Community equivalent;
+#   see the deploy notes for OCA options if true automation is needed.
