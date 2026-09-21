@@ -1,0 +1,32 @@
+# ---------------------------------------------------------------------------
+# LEAN addon list — only these get symlinked into /opt/odoo/lean_addons.
+#
+# WHY: the repo ships 576 addons. Odoo scans every folder on the addons path
+# at boot and holds the manifest registry in memory, so trimming the path is
+# the single biggest RAM saving available (roughly 700MB -> 400-450MB).
+#
+# TO ADD AN APP: put its technical name on its own line and redeploy.
+# Dependencies are resolved automatically by build-lean-addons.sh, so you do
+# NOT need to list things like `mail` or `web` yourself.
+#
+# TO DISABLE LEAN MODE ENTIRELY: set env var ODOO_LEAN=0 (uses all 576).
+# ---------------------------------------------------------------------------
+
+# --- required core ---
+base_setup
+web
+mail
+contacts
+
+# --- the CareerBook brand theme (lives in custom_addons/) ---
+# careerbook_theme is always on the path; no need to list it here.
+
+# --- common business apps — uncomment what you need ---
+# crm
+# sale_management
+# purchase
+# stock
+# account
+# project
+# hr
+# website

@@ -5,7 +5,7 @@
 | الملف | وظيفته |
 |---|---|
 | `Dockerfile` | بيبني صورة فيها Python 3.11 + wkhtmltopdf + rtlcss + مكتبات Odoo |
-| `deploy/render-entrypoint.sh` | بيقرأ `PORT` و `DATABASE_URL` بتوع Render ويشغّل Odoo، وأول مرة بيعمل init للداتابيز |
+| `deploy/entrypoint.sh` | بيقرأ `PORT` و `DATABASE_URL` بتوع Render ويشغّل Odoo، وأول مرة بيعمل init للداتابيز |
 | `render.yaml` | Blueprint: ويب سيرفيس + PostgreSQL + Disk دائم للـ filestore |
 | `.dockerignore` | بيصغّر الـ build context (شايل BrandBook.pdf و .git) |
 

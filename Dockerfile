@@ -35,9 +35,18 @@ RUN pip install --upgrade pip wheel setuptools \
 COPY . /opt/odoo
 
 RUN mkdir -p /var/lib/odoo/filestore /var/lib/odoo/sessions \
-    && chmod +x /opt/odoo/odoo-bin /opt/odoo/deploy/render-entrypoint.sh
+    && chmod +x /opt/odoo/odoo-bin /opt/odoo/deploy/*.sh
 
-ENV ODOO_DATA_DIR=/var/lib/odoo
+# --- lean addon tree (big RAM saving) ---------------------------------------
+# Symlinks only the modules in deploy/lean-addons.txt + their dependencies.
+# Odoo scans every folder on the addons path at boot, so 576 -> ~40 folders
+# meaningfully shrinks the in-memory registry.
+RUN /opt/odoo/deploy/build-lean-addons.sh
+
+ENV ODOO_DATA_DIR=/var/lib/odoo \
+    ODOO_LEAN=1 \
+    ODOO_WORKERS=0
+
 EXPOSE 8069
 
-CMD ["/opt/odoo/deploy/render-entrypoint.sh"]
+CMD ["/opt/odoo/deploy/entrypoint.sh"]
