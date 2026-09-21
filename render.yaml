@@ -17,7 +17,7 @@ services:
     region: frankfurt        # oregon | frankfurt | singapore | ohio | virginia
     branch: main
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /web/login
+    healthCheckPath: /web/health
     autoDeploy: true
     disk:
       name: odoo-filestore

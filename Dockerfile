@@ -27,7 +27,11 @@ WORKDIR /opt/odoo
 
 # --- Python deps (cached layer) ---------------------------------------------
 COPY requirements.txt /opt/odoo/requirements.txt
-RUN pip install --upgrade pip wheel setuptools \
+# NB: Odoo 17 imports pkg_resources, which setuptools >= 81 (Nov 2025+) removed.
+# An unpinned `--upgrade setuptools` therefore bricks the app at boot with
+# "ModuleNotFoundError: No module named 'pkg_resources'" -> crash loop -> 502.
+# Keep setuptools below 81 until Odoo drops the pkg_resources import.
+RUN pip install --upgrade pip wheel "setuptools<81" \
     && pip install -r /opt/odoo/requirements.txt \
     && pip install psycopg2-binary
 
@@ -45,7 +49,8 @@ RUN /opt/odoo/deploy/build-lean-addons.sh
 
 ENV ODOO_DATA_DIR=/var/lib/odoo \
     ODOO_LEAN=1 \
-    ODOO_WORKERS=0
+    ODOO_WORKERS=0 \
+    MALLOC_ARENA_MAX=2
 
 EXPOSE 8069
 
