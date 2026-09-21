@@ -179,6 +179,14 @@ unset PGUSER PGPASSWORD PGDATABASE PGHOST PGPORT
 # happily serves a half-initialised database (crash loop). Instead we compare
 # every requested module against its actual state and install only the ones
 # that are not 'installed' yet — an interrupted install simply resumes.
+#
+# This default is intentionally MINIMAL: adding a module to
+# deploy/lean-addons.txt only puts it on the addons PATH (visible in
+# Settings > Apps) — it does NOT install it. To bulk-install extra apps on a
+# brand-new database, set ODOO_INIT_MODULES to a comma list, e.g.:
+#   ODOO_INIT_MODULES=base,web,careerbook_theme,crm,sale_management,account,stock,mrp,hr,hr_timesheet,helpdesk_mgmt,fieldservice
+# Otherwise, install/uninstall any app anytime from Settings > Apps in the UI
+# — every app on the lean path is a normal toggleable Odoo app.
 INIT_MODULES="${ODOO_INIT_MODULES:-base,web,careerbook_theme}"
 
 psql_odoo() {

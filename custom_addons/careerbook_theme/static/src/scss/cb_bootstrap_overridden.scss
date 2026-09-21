@@ -4,7 +4,40 @@
 /// Prepended to `web._assets_frontend_helpers` so portal pages inherit the
 /// same navy/teal system as the backend.
 ///
+/// IMPORTANT — why this file also defines the bare `$gray-*`/`$white`/`$black`
+/// Bootstrap variables:
+/// ---------------------------------------------------------------------
+/// `web/static/src/scss/bootstrap_overridden_frontend.scss` (loaded right
+/// after this file in the `web.assets_frontend` bundle) reads the BARE
+/// Bootstrap variables `$gray-200`, `$gray-400`, `$white`, etc. Normally
+/// `web_editor`'s `bootstrap_overridden.scss` runs earlier in the bundle and
+/// bridges Odoo's `$o-gray-*` palette onto those bare BS names — but on a
+/// LEAN/trimmed addons path (see deploy/lean-addons.txt) `web_editor` is not
+/// installed, so nothing defines that bridge and the whole
+/// `web.assets_frontend` SCSS bundle fails to compile with
+/// "Undefined variable: $gray-200", producing an empty/near-empty
+/// web.assets_frontend.min.css and an unstyled site.
+///
+/// Defining the bridge here makes this theme self-sufficient: it compiles
+/// correctly whether or not web_editor/portal/website happen to be on the
+/// addons path. Every value is declared with `!default` so a fuller install
+/// (where web_editor/website *are* present) is free to override it exactly
+/// as before — this file never fights with core.
 
+// --- Bare Bootstrap gray + mono bridge (defensive; see note above) --------
+$white:      $o-white !default;
+$black:      $o-black !default;
+$gray-100:   $o-gray-100 !default;
+$gray-200:   $o-gray-200 !default;
+$gray-300:   $o-gray-300 !default;
+$gray-400:   $o-gray-400 !default;
+$gray-500:   $o-gray-500 !default;
+$gray-600:   $o-gray-600 !default;
+$gray-700:   $o-gray-700 !default;
+$gray-800:   $o-gray-800 !default;
+$gray-900:   $o-gray-900 !default;
+
+// --- CareerBook brand overrides --------------------------------------------
 $body-bg:    $o-white;
 $body-color: $o-main-text-color;
 

@@ -96,6 +96,34 @@ natively — rather than being patched afterwards with `!important` overrides.
 Verified: the compiled bundles contain **zero** occurrences of Odoo's stock
 brand colors (`#71639e`, `#714B67`, `#017e84`).
 
+### Known pitfall (fixed): frontend bundle failing on a lean/trimmed addons path
+
+`web/static/src/scss/bootstrap_overridden_frontend.scss` (part of core Odoo,
+loaded right after this theme's `cb_bootstrap_overridden.scss` in the
+`web.assets_frontend` bundle) reads BARE Bootstrap variables such as
+`$gray-200`/`$gray-400`/`$white`/`$black` — not the `$o-gray-*` prefixed ones
+this theme defines. In a full Odoo install, `web_editor`'s
+`bootstrap_overridden.scss` runs earlier in the same bundle and silently
+bridges Odoo's `$o-gray-*` palette onto those bare BS names. On a **lean /
+trimmed addons path** (see `deploy/lean-addons.txt`) that doesn't happen to
+include `web_editor`, nothing defines that bridge, and the whole
+`web.assets_frontend` SCSS bundle fails to compile with
+`Error: Undefined variable: "$gray-200"` — producing an empty/near-empty
+`web.assets_frontend.min.css` (a few KB instead of hundreds) and an unstyled
+frontend/portal/login page, even though the backend looks fine (it uses a
+different bundle, `web.assets_backend`, which doesn't have this dependency).
+
+Fixed two ways, belt-and-braces:
+1. `cb_bootstrap_overridden.scss` now defines the bare `$white`/`$black`/
+   `$gray-100`...`$gray-900` bridge itself (all `!default`, so a fuller
+   install with `web_editor` present is unaffected and simply overrides
+   them first, as before). This makes the theme self-sufficient regardless
+   of which other modules are on the addons path.
+2. `deploy/lean-addons.txt` now also keeps `web_editor` (and `portal`) on the
+   addons path unconditionally, since several of the CareerBook business
+   apps (Point of Sale, Mass Mailing, Website, Help Desk) depend on it
+   anyway.
+
 ## Files
 
 ```

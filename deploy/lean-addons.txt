@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # LEAN addon list — only these get symlinked into /opt/odoo/lean_addons.
 #
-# WHY: the repo ships 576 addons. Odoo scans every folder on the addons path
+# WHY: the repo ships 576+ addons. Odoo scans every folder on the addons path
 # at boot and holds the manifest registry in memory, so trimming the path is
 # the single biggest RAM saving available (roughly 700MB -> 400-450MB).
 #
@@ -9,7 +9,14 @@
 # Dependencies are resolved automatically by build-lean-addons.sh, so you do
 # NOT need to list things like `mail` or `web` yourself.
 #
-# TO DISABLE LEAN MODE ENTIRELY: set env var ODOO_LEAN=0 (uses all 576).
+# TO DISABLE LEAN MODE ENTIRELY: set env var ODOO_LEAN=0 (uses all addons).
+#
+# NOTE ON INSTALLING APPS: adding a module here only puts it on the addons
+# PATH (so Odoo can see and load it). It still needs to be INSTALLED in the
+# database — either add it to ODOO_INIT_MODULES for a brand-new database, or
+# install/uninstall it anytime from Settings > Apps in the UI (every app
+# below is a normal, independently installable/uninstallable Odoo app —
+# nothing here is forced on).
 # ---------------------------------------------------------------------------
 
 # --- required core ---
@@ -21,12 +28,149 @@ contacts
 # --- the CareerBook brand theme (lives in custom_addons/) ---
 # careerbook_theme is always on the path; no need to list it here.
 
-# --- common business apps — uncomment what you need ---
-# crm
-# sale_management
-# purchase
-# stock
-# account
-# project
-# hr
-# website
+# IMPORTANT: web_editor supplies the Bootstrap "$gray-*" bridge that every
+# frontend/portal SCSS bundle (web.assets_frontend) needs to compile. Keep it
+# on the path even in lean mode, or the CSS bundle fails silently (see
+# custom_addons/careerbook_theme/static/src/scss/cb_bootstrap_overridden.scss
+# for the full story + the defensive fix now baked into the theme itself).
+#
+# web_editor's controllers/main.py does `from odoo.addons.iap.tools import
+# iap_tools` at IMPORT TIME but does NOT declare `iap` in its manifest
+# `depends` — Odoo core's own dependency metadata is incomplete here. In a
+# full addons path this is invisible (iap's folder is always on disk), but
+# on a lean/trimmed path iap isn't symlinked in unless something else pulls
+# it, so web_editor raises `ModuleNotFoundError: No module named
+# 'odoo.addons.iap'` and the whole registry fails to load. List it
+# explicitly so build-lean-addons.sh always includes it.
+iap
+web_editor
+portal
+
+# resource's models/resource_calendar.py does `from
+# odoo.addons.hr_work_entry_contract.models.hr_work_intervals import
+# WorkIntervals` at IMPORT TIME, but resource's manifest `depends` is only
+# ['base', 'web'] — hr_work_entry_contract is never declared. resource is a
+# dependency of hr (and therefore of hr_timesheet/hr_expense/hr_holidays
+# below), so this crashes the whole registry with `ModuleNotFoundError: No
+# module named 'odoo.addons.hr_work_entry_contract'` the moment any HR app is
+# on a lean path. Same class of bug as the iap one above — list it
+# explicitly so build-lean-addons.sh always includes it.
+hr_work_entry_contract
+
+# mass_mailing/models/mailing.py does `from odoo.addons.base_import.models.
+# base_import import ImportValidationError` at IMPORT TIME, but
+# mass_mailing's manifest `depends` never lists base_import. Same class of
+# bug again — list it explicitly.
+base_import
+
+# `payment` (pulled in transitively by sale -> account_payment, which
+# sale_management/fieldservice_sale need) ships a DATA file,
+# data/payment_provider_data.xml, that loads icon images with
+# file_open("payment_adyen/static/description/icon.png") etc. — i.e. it
+# reads files out of a dozen+ separate payment_* PROVIDER addon folders at
+# module-install time, even though none of those provider modules are
+# actual Python/manifest dependencies of `payment` (they're optional,
+# separately-installable integrations). On a full addons path this is
+# invisible; on a lean path it crashes with `FileNotFoundError` the moment
+# `payment` is installed. These are tiny (a few hundred KB each, ~8MB
+# total) — list them all so their static/description/icon.png files are
+# resolvable, without installing any of them.
+payment_adyen
+payment_aps
+payment_asiapay
+payment_authorize
+payment_buckaroo
+payment_custom
+payment_demo
+payment_flutterwave
+payment_mercado_pago
+payment_mollie
+payment_paypal
+payment_razorpay
+payment_sips
+payment_stripe
+payment_xendit
+
+# `website`'s data/website_data.xml (the "configurator" feature-picker
+# wizard shown when you set up a new site) has records like
+# <field name="module_id" ref="base.module_website_blog"/>. The
+# `base.module_*` external ID for a module is only auto-created by Odoo's
+# module-discovery scan when that module is PHYSICALLY PRESENT on the
+# addons path (installed or not) — so on a lean path missing these,
+# installing `website` crashes with `ValueError: External ID not found in
+# the system: base.module_website_blog`. These do NOT need to be installed,
+# only listed here so module-discovery finds them and creates the ir.model.
+# data record website's own data file references.
+website_blog
+website_event
+website_forum
+website_google_map
+website_hr_recruitment
+website_livechat
+website_sale
+website_slides
+
+# --- CareerBook business apps -----------------------------------------------
+# All of these are standard, independently toggleable Odoo Community apps.
+# They are ON THE PATH here so they show up in Settings > Apps; whether they
+# are actually INSTALLED is controlled from the Apps screen (or
+# ODOO_INIT_MODULES on first boot) — nothing below is forced into the
+# database just by being listed here.
+
+# Sales & CRM
+crm
+sale_management
+point_of_sale
+
+# Purchasing & Inventory
+purchase
+stock
+
+# Manufacturing (MRP II: BoMs, work orders, work centers, PO/MRP scheduling)
+mrp
+maintenance
+repair
+
+# Accounting / Invoicing
+account
+
+# Human Resources
+hr
+hr_timesheet
+hr_expense
+hr_holidays
+
+# Project & Services
+project
+
+# Rewards / engagement ("Mekafat")
+gamification
+loyalty
+
+# Marketing (Community substitute for the Enterprise-only Marketing
+# Automation app: Email Marketing + campaign/UTM tooling)
+mass_mailing
+
+# Website (public site + portal chrome the theme skins)
+website
+
+# --- OCA community apps (free, MIT/AGPL, live in custom_addons/) -----------
+# Help Desk — OCA/helpdesk's helpdesk_mgmt (Enterprise Helpdesk substitute)
+helpdesk_mgmt
+
+# Field Service — OCA/field-service (Enterprise Field Service substitute)
+base_territory
+fieldservice
+fieldservice_stock
+fieldservice_sale
+fieldservice_account
+fieldservice_maintenance
+
+# --- NOT included (Enterprise-only, no Community equivalent) ---------------
+# - Odoo Studio: proprietary low-code app builder, Enterprise-only, tightly
+#   coupled to Enterprise assets. No OCA substitute exists. If you need
+#   Studio-like customization, this repo's own custom_addons/* modules (or
+#   new ones you ask me to scaffold) are the Community-edition path.
+# - Marketing Automation (visual multi-step campaigns): Enterprise-only.
+#   mass_mailing (Email Marketing) above covers the Community equivalent;
+#   see the deploy notes for OCA options if true automation is needed.
