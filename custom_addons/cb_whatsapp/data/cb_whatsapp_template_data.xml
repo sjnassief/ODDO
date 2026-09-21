@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- =================================================================
+             Starter templates. `noupdate="1"` so a module upgrade never
+             overwrites wording the customer has edited.
+
+             Arabic versions are provided alongside English because the
+             template is chosen by the CUSTOMER's language, not the user's —
+             an Egyptian client should get Arabic even when the salesperson
+             works in English.
+             ================================================================= -->
+
+        <!-- ===== Generic ===== -->
+        <record id="tmpl_generic_en" model="cb.whatsapp.template">
+            <field name="name">General — Follow up (EN)</field>
+            <field name="sequence">10</field>
+            <field name="body">Hello {{ customer_name }},
+
+This is {{ user_name }} from {{ company_name }}.
+
+I wanted to follow up with you. Please let me know if you have any questions.
+
+Best regards</field>
+        </record>
+
+        <record id="tmpl_generic_ar" model="cb.whatsapp.template">
+            <field name="name">عام — متابعة (AR)</field>
+            <field name="sequence">11</field>
+            <field name="lang">ar_001</field>
+            <field name="body">أهلاً {{ customer_name }}،
+
+معك {{ user_name }} من {{ company_name }}.
+
+حابب أتابع معك بخصوص طلبك. لو عندك أي استفسار أنا تحت أمرك.
+
+تحياتي</field>
+        </record>
+
+        <!-- ===== Introduction ===== -->
+        <record id="tmpl_intro_en" model="cb.whatsapp.template">
+            <field name="name">General — First contact (EN)</field>
+            <field name="sequence">20</field>
+            <field name="body">Hello {{ customer_name }},
+
+This is {{ user_name }} from {{ company_name }}. Thank you for your interest.
+
+Is now a good time for a quick call to understand what you need?
+
+Best regards</field>
+        </record>
+
+        <record id="tmpl_intro_ar" model="cb.whatsapp.template">
+            <field name="name">عام — أول تواصل (AR)</field>
+            <field name="sequence">21</field>
+            <field name="lang">ar_001</field>
+            <field name="body">أهلاً {{ customer_name }}،
+
+معك {{ user_name }} من {{ company_name }}. شكراً لاهتمامك بنا.
+
+ينفع نتكلم دلوقتي مكالمة سريعة عشان أفهم احتياجك بالظبط؟
+
+تحياتي</field>
+        </record>
+
+        <!-- ===== Thanks / closing ===== -->
+        <record id="tmpl_thanks_en" model="cb.whatsapp.template">
+            <field name="name">General — Thank you (EN)</field>
+            <field name="sequence">30</field>
+            <field name="body">Hello {{ customer_name }},
+
+Thank you for choosing {{ company_name }}. It was a pleasure working with you.
+
+If you need anything at all, just reply to this message.
+
+Best regards,
+{{ user_name }}</field>
+        </record>
+
+        <record id="tmpl_thanks_ar" model="cb.whatsapp.template">
+            <field name="name">عام — شكراً (AR)</field>
+            <field name="sequence">31</field>
+            <field name="lang">ar_001</field>
+            <field name="body">أهلاً {{ customer_name }}،
+
+شكراً لاختيارك {{ company_name }}. سعدنا بالتعامل معك.
+
+لو احتجت أي حاجة، رد على الرسالة دي على طول.
+
+تحياتي،
+{{ user_name }}</field>
+        </record>
+
+    </data>
+</odoo>

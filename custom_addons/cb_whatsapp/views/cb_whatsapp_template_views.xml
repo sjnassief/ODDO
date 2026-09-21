@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="cb_whatsapp_template_view_tree" model="ir.ui.view">
+        <field name="name">cb.whatsapp.template.tree</field>
+        <field name="model">cb.whatsapp.template</field>
+        <field name="arch" type="xml">
+            <tree string="WhatsApp Templates">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="lang"/>
+                <field name="note" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="cb_whatsapp_template_view_form" model="ir.ui.view">
+        <field name="name">cb.whatsapp.template.form</field>
+        <field name="model">cb.whatsapp.template</field>
+        <field name="arch" type="xml">
+            <form string="WhatsApp Template">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived"
+                            bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Quotation follow-up"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="model_id"
+                                   options="{'no_create': True}"
+                                   placeholder="Any model"/>
+                            <field name="lang" placeholder="Any language"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                            <field name="note" placeholder="What is this for?"/>
+                        </group>
+                    </group>
+
+                    <separator string="Message"/>
+                    <field name="body" nolabel="1" style="min-height:180px;"
+                           placeholder="Hello {{ customer_name }}, …"/>
+
+                    <div class="alert alert-info mt-3" role="status">
+                        <b>Placeholders</b> — these are replaced automatically:
+                        <br/>
+                        <code>{{ customer_name }}</code>
+                        <code>{{ record_name }}</code>
+                        <code>{{ user_name }}</code>
+                        <code>{{ company_name }}</code>
+                        <code>{{ opportunity }}</code>
+                        <code>{{ expected_revenue }}</code>
+                        <code>{{ order_name }}</code>
+                        <code>{{ amount }}</code>
+                        <code>{{ amount_due }}</code>
+                        <code>{{ due_date }}</code>
+                        <code>{{ ticket_name }}</code>
+                        <code>{{ ticket_number }}</code>
+                        <br/>
+                        <span class="text-muted">
+                            A placeholder that does not apply to the current
+                            record is left as-is, so a typo is visible rather
+                            than silently blank.
+                        </span>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cb_whatsapp_template_view_search" model="ir.ui.view">
+        <field name="name">cb.whatsapp.template.search</field>
+        <field name="model">cb.whatsapp.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="body"/>
+                <field name="model_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_model" string="Model"
+                            context="{'group_by': 'model_id'}"/>
+                    <filter name="group_lang" string="Language"
+                            context="{'group_by': 'lang'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cb_whatsapp_template" model="ir.actions.act_window">
+        <field name="name">WhatsApp Templates</field>
+        <field name="res_model">cb.whatsapp.template</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a message template</p>
+            <p>
+                Templates pre-fill the WhatsApp message with the customer's
+                name, the order reference and other details, so staff send a
+                consistent message in one click.
+            </p>
+        </field>
+    </record>
+
+    <!-- ===== Cloud API account ===== -->
+    <record id="cb_whatsapp_account_view_form" model="ir.ui.view">
+        <field name="name">cb.whatsapp.account.form</field>
+        <field name="model">cb.whatsapp.account</field>
+        <field name="arch" type="xml">
+            <form string="WhatsApp Cloud API">
+                <header>
+                    <button name="action_test_connection" type="object"
+                            string="Test Connection" class="btn-primary"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert">
+                        <b>Not required for normal use.</b> The WhatsApp and
+                        Call buttons already work without any of this, using
+                        WhatsApp deep links.
+                        <br/><br/>
+                        Fill this in only if you want messages sent and
+                        received <b>inside</b> Odoo. That needs a verified
+                        Meta Business account, a phone number registered to
+                        WhatsApp Business (it cannot be in use on the regular
+                        WhatsApp app), and message templates approved by Meta.
+                        Meta charges per conversation.
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Meta Credentials">
+                            <field name="phone_number_id"/>
+                            <field name="business_account_id"/>
+                            <field name="access_token" password="True"/>
+                            <field name="webhook_verify_token" password="True"/>
+                            <field name="api_version"/>
+                        </group>
+                        <group string="Status">
+                            <field name="active"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="last_error" readonly="1"
+                                   invisible="not last_error"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cb_whatsapp_account" model="ir.actions.act_window">
+        <field name="name">Cloud API Account</field>
+        <field name="res_model">cb.whatsapp.account</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="cb_whatsapp_account_view_tree" model="ir.ui.view">
+        <field name="name">cb.whatsapp.account.tree</field>
+        <field name="model">cb.whatsapp.account</field>
+        <field name="arch" type="xml">
+            <tree string="WhatsApp Accounts">
+                <field name="name"/>
+                <field name="phone_number_id"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'ready'"
+                       decoration-danger="state == 'error'"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+</odoo>

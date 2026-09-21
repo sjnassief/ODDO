@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Lives under Settings > Technical rather than as its own app: this is
+         configuration, not a daily-use application. The buttons themselves
+         appear on the business records. -->
+    <menuitem id="menu_cb_whatsapp_root"
+              name="WhatsApp"
+              parent="base.menu_administration"
+              groups="cb_whatsapp.group_cb_whatsapp_admin"
+              sequence="90"/>
+
+    <menuitem id="menu_cb_whatsapp_template"
+              name="Message Templates"
+              parent="menu_cb_whatsapp_root"
+              action="action_cb_whatsapp_template"
+              sequence="10"/>
+
+    <menuitem id="menu_cb_whatsapp_message"
+              name="WhatsApp &amp; Call Log"
+              parent="menu_cb_whatsapp_root"
+              action="action_cb_whatsapp_message"
+              sequence="20"/>
+
+    <menuitem id="menu_cb_whatsapp_account"
+              name="Cloud API Account"
+              parent="menu_cb_whatsapp_root"
+              action="action_cb_whatsapp_account"
+              sequence="30"/>
+
+</odoo>

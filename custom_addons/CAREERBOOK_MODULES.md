@@ -183,3 +183,45 @@ back to broad inherited rules in the theme:
 
 If any specific page still looks wrong, send a screenshot — these were the
 systemic causes, but a one-off view may need its own rule.
+
+---
+
+## `cb_whatsapp` — WhatsApp & click-to-call
+
+Adds a **WhatsApp** button and a **Call** button wherever there is a phone
+number, and logs every touchpoint in the record's chatter.
+
+Three modules:
+
+| Module | Covers | Installs |
+|---|---|---|
+| `cb_whatsapp` | Contacts, engine, templates, log, settings | manually |
+| `cb_whatsapp_sales` | CRM leads, sales orders, customer invoices | auto, with CRM/Sales/Accounting |
+| `cb_whatsapp_helpdesk` | Helpdesk tickets | auto, with Helpdesk |
+
+Clicking WhatsApp opens a small dialog pre-filled with the customer's number
+and a message built from a template that knows the record (opportunity name,
+order number, amount due). The template follows the **customer's** language,
+so an Egyptian client gets Arabic even when the rep works in English. After
+review, WhatsApp opens in a new tab with the text ready to send, and the
+message is written to the chatter as an internal note plus the
+**WhatsApp & Call Log** for reporting.
+
+**WhatsApp Web cannot be embedded inside Odoo.** Meta sends
+`X-Frame-Options: DENY`, so every browser refuses to render it in an iframe.
+No module can work around this. Typing inside Odoo requires the Meta Cloud
+API (verified Business account, dedicated number, approved templates, per
+conversation fees). The scaffolding for that is shipped under
+**Settings → WhatsApp → Cloud API Account** but is deliberately inert — its
+send method raises a clear error rather than pretending to work.
+
+A number with no country code is ambiguous, so the WhatsApp button is
+**hidden rather than guessing** — guessing would mean messaging a stranger.
+`mobile` is preferred over `phone`, since WhatsApp only works on mobiles.
+
+Templates use plain `{{ placeholder }}` substitution, not QWeb: QWeb executes
+Python expressions and these templates are edited by sales staff. Arabic and
+English starters are included and marked `noupdate`, so upgrades never
+overwrite edited wording.
+
+Full details in `custom_addons/cb_whatsapp/README.md`.

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="tmpl_ticket_update_en" model="cb.whatsapp.template">
+            <field name="name">Helpdesk — Ticket update (EN)</field>
+            <field name="sequence">5</field>
+            <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
+            <field name="body">Hello {{ customer_name }},
+
+This is {{ user_name }} from {{ company_name }} support, about your ticket {{ ticket_number }} — "{{ ticket_name }}".
+
+We are working on it and I will update you as soon as there is news.
+
+Best regards</field>
+        </record>
+
+        <record id="tmpl_ticket_update_ar" model="cb.whatsapp.template">
+            <field name="name">الدعم — تحديث التذكرة (AR)</field>
+            <field name="sequence">6</field>
+            <field name="lang">ar_001</field>
+            <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
+            <field name="body">أهلاً {{ customer_name }}،
+
+معك {{ user_name }} من دعم {{ company_name }}، بخصوص التذكرة رقم {{ ticket_number }} — "{{ ticket_name }}".
+
+إحنا بنشتغل عليها دلوقتي وهبلغك أول ما يكون في جديد.
+
+تحياتي</field>
+        </record>
+
+        <record id="tmpl_ticket_resolved_en" model="cb.whatsapp.template">
+            <field name="name">Helpdesk — Ticket resolved (EN)</field>
+            <field name="sequence">7</field>
+            <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
+            <field name="body">Hello {{ customer_name }},
+
+Your ticket {{ ticket_number }} — "{{ ticket_name }}" has been resolved.
+
+Please let us know if everything is working as expected, or reply here if the issue comes back.
+
+Best regards,
+{{ user_name }} — {{ company_name }}</field>
+        </record>
+
+        <record id="tmpl_ticket_resolved_ar" model="cb.whatsapp.template">
+            <field name="name">الدعم — تم حل التذكرة (AR)</field>
+            <field name="sequence">8</field>
+            <field name="lang">ar_001</field>
+            <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
+            <field name="body">أهلاً {{ customer_name }}،
+
+تم حل التذكرة رقم {{ ticket_number }} — "{{ ticket_name }}".
+
+ياريت تطمّنا إن كل حاجة شغالة تمام، ولو المشكلة رجعت تاني رد على الرسالة دي.
+
+تحياتي،
+{{ user_name }} — {{ company_name }}</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- =================================================================
+             Model-specific templates. These rank above the generic ones in
+             the compose dialog because they match the record's model.
+             ================================================================= -->
+
+        <!-- ===== CRM ===== -->
+        <record id="tmpl_crm_followup_en" model="cb.whatsapp.template">
+            <field name="name">CRM — Opportunity follow-up (EN)</field>
+            <field name="sequence">5</field>
+            <field name="model_id" ref="crm.model_crm_lead"/>
+            <field name="body">Hello {{ customer_name }},
+
+This is {{ user_name }} from {{ company_name }}, following up on "{{ opportunity }}".
+
+Have you had a chance to review our proposal? I am happy to go through any details with you.
+
+Best regards</field>
+        </record>
+
+        <record id="tmpl_crm_followup_ar" model="cb.whatsapp.template">
+            <field name="name">CRM — متابعة الفرصة (AR)</field>
+            <field name="sequence">6</field>
+            <field name="lang">ar_001</field>
+            <field name="model_id" ref="crm.model_crm_lead"/>
+            <field name="body">أهلاً {{ customer_name }}،
+
+معك {{ user_name }} من {{ company_name }}، بتابع معك بخصوص "{{ opportunity }}".
+
+كان لك فرصة تراجع العرض؟ أنا تحت أمرك لو حابب نراجع أي تفاصيل سوا.
+
+تحياتي</field>
+        </record>
+
+        <!-- ===== Sales ===== -->
+        <record id="tmpl_sale_confirm_en" model="cb.whatsapp.template">
+            <field name="name">Sales — Order confirmation (EN)</field>
+            <field name="sequence">5</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="body">Hello {{ customer_name }},
+
+Thank you for your order {{ order_name }} with a total of {{ amount }}.
+
+We are preparing it now and will keep you updated on the delivery.
+
+Best regards,
+{{ user_name }} — {{ company_name }}</field>
+        </record>
+
+        <record id="tmpl_sale_confirm_ar" model="cb.whatsapp.template">
+            <field name="name">المبيعات — تأكيد الطلب (AR)</field>
+            <field name="sequence">6</field>
+            <field name="lang">ar_001</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="body">أهلاً {{ customer_name }}،
+
+شكراً لطلبك رقم {{ order_name }} بإجمالي {{ amount }}.
+
+بنجهّز الطلب دلوقتي وهنبلغك أول بأول بخصوص التسليم.
+
+تحياتي،
+{{ user_name }} — {{ company_name }}</field>
+        </record>
+
+        <record id="tmpl_sale_quote_en" model="cb.whatsapp.template">
+            <field name="name">Sales — Quotation sent (EN)</field>
+            <field name="sequence">7</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="body">Hello {{ customer_name }},
+
+I have sent you quotation {{ order_name }} for {{ amount }}.
+
+Please let me know if you would like any changes, or if you are ready for us to proceed.
+
+Best regards,
+{{ user_name }}</field>
+        </record>
+
+        <!-- ===== Invoicing — payment chasing ===== -->
+        <record id="tmpl_invoice_reminder_en" model="cb.whatsapp.template">
+            <field name="name">Invoice — Payment reminder (EN)</field>
+            <field name="sequence">5</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="body">Hello {{ customer_name }},
+
+This is a friendly reminder about invoice {{ order_name }}.
+
+Amount still due: {{ amount_due }}
+Due date: {{ due_date }}
+
+If you have already sent the payment, please ignore this message.
+
+Best regards,
+{{ user_name }} — {{ company_name }}</field>
+        </record>
+
+        <record id="tmpl_invoice_reminder_ar" model="cb.whatsapp.template">
+            <field name="name">الفواتير — تذكير بالسداد (AR)</field>
+            <field name="sequence">6</field>
+            <field name="lang">ar_001</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="body">أهلاً {{ customer_name }}،
+
+تذكير بخصوص الفاتورة رقم {{ order_name }}.
+
+المبلغ المستحق: {{ amount_due }}
+تاريخ الاستحقاق: {{ due_date }}
+
+لو حضرتك سددت بالفعل،ياريت تتجاهل الرسالة دي.
+
+تحياتي،
+{{ user_name }} — {{ company_name }}</field>
+        </record>
+
+    </data>
+</odoo>

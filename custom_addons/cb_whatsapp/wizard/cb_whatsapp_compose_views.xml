@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="cb_whatsapp_compose_view_form" model="ir.ui.view">
+        <field name="name">cb.whatsapp.compose.form</field>
+        <field name="model">cb.whatsapp.compose</field>
+        <field name="arch" type="xml">
+            <form string="Send WhatsApp">
+                <field name="res_model" invisible="1"/>
+                <field name="res_id" invisible="1"/>
+                <field name="available_template_ids" invisible="1"/>
+
+                <div class="alert alert-warning" role="alert"
+                     invisible="not number_warning">
+                    <field name="number_warning" nolabel="1" readonly="1"/>
+                </div>
+
+                <group>
+                    <group>
+                        <field name="record_name" string="Record"/>
+                        <field name="partner_id"/>
+                    </group>
+                    <group>
+                        <field name="number" widget="phone"
+                               placeholder="+20 100 123 4567"/>
+                        <field name="template_id"
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </group>
+
+                <field name="body" nolabel="1"
+                       placeholder="Type your message…"
+                       style="min-height:150px;"/>
+
+                <field name="token_help" nolabel="1" readonly="1"/>
+
+                <div class="alert alert-info mt-2 mb-0" role="status">
+                    WhatsApp opens in a new tab — Meta does not allow WhatsApp
+                    Web to run inside another application. This record stays
+                    open behind it, and the message is logged in its chatter.
+                </div>
+
+                <footer>
+                    <button name="action_open_whatsapp" type="object"
+                            string="Open WhatsApp" class="btn-primary"
+                            icon="fa-whatsapp"/>
+                    <button name="action_call" type="object"
+                            string="Call Instead" class="btn-secondary"
+                            icon="fa-phone"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
