@@ -174,3 +174,20 @@ fieldservice_maintenance
 # - Marketing Automation (visual multi-step campaigns): Enterprise-only.
 #   mass_mailing (Email Marketing) above covers the Community equivalent;
 #   see the deploy notes for OCA options if true automation is needed.
+
+# --- CareerBook modules (authored for this project, in custom_addons/) -----
+# NB: everything in custom_addons/ is already put on the path automatically
+# by build-lean-addons.sh, so these lines are documentation rather than a
+# requirement. Listed explicitly so the set is visible in one place.
+#
+#   cb_dashboard      Home dashboard shown after login
+#   cb_landing        Public landing page served at "/"
+#   cb_backup         Scheduled database + filestore backups
+#   cb_stock_guard    Blocks overselling as quantities are typed
+#   cb_stock_guard_pos  (auto-installs with point_of_sale)
+#   cb_pos_offline    Keeps the POS selling through an outage
+#
+# REMINDER: listing a module here only makes it VISIBLE in Settings > Apps.
+# To have it INSTALLED on a fresh database it must also appear in the
+# ODOO_INIT_MODULES environment variable (see render.yaml), or be installed
+# by hand from the Apps screen.

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_cb_backup_root"
+              name="Backups"
+              web_icon="cb_backup,static/description/icon.png"
+              groups="cb_backup.group_cb_backup_manager"
+              sequence="105"/>
+
+    <menuitem id="menu_cb_backup_dest"
+              name="Destinations"
+              parent="menu_cb_backup_root"
+              action="action_cb_backup_dest"
+              sequence="10"/>
+
+    <menuitem id="menu_cb_backup_log"
+              name="History"
+              parent="menu_cb_backup_root"
+              action="action_cb_backup_log"
+              sequence="20"/>
+
+</odoo>

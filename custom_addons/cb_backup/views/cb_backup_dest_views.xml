@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="cb_backup_dest_view_tree" model="ir.ui.view">
+        <field name="name">cb.backup.dest.tree</field>
+        <field name="model">cb.backup.dest</field>
+        <field name="arch" type="xml">
+            <tree string="Backup Destinations">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="db_name"/>
+                <field name="folder"/>
+                <field name="backup_format"/>
+                <field name="interval_number"/>
+                <field name="interval_unit"/>
+                <field name="last_run"/>
+                <field name="next_run"/>
+                <field name="total_size" string="Disk (MB)"/>
+                <field name="last_status" widget="badge"
+                       decoration-success="last_status == 'success'"
+                       decoration-danger="last_status == 'failed'"/>
+                <button name="action_backup_now" type="object"
+                        string="Backup Now" icon="fa-play" class="text-primary"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="cb_backup_dest_view_form" model="ir.ui.view">
+        <field name="name">cb.backup.dest.form</field>
+        <field name="model">cb.backup.dest</field>
+        <field name="arch" type="xml">
+            <form string="Backup Destination">
+                <header>
+                    <button name="action_backup_now" type="object"
+                            string="Backup Now" class="btn-primary"
+                            confirm="Run a full backup now? Large databases can take several minutes."/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_logs" type="object"
+                                class="oe_stat_button" icon="fa-history">
+                            <field name="log_count" widget="statinfo" string="Backups"/>
+                        </button>
+                    </div>
+
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Daily Local Backup"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="What &amp; Where">
+                            <field name="db_name"/>
+                            <field name="folder"/>
+                            <field name="backup_format"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Schedule">
+                            <label for="interval_number" string="Run Every"/>
+                            <div class="o_row">
+                                <field name="interval_number" class="oe_inline"/>
+                                <field name="interval_unit" class="oe_inline"/>
+                            </div>
+                            <field name="last_run"/>
+                            <field name="next_run"/>
+                        </group>
+                        <group string="Retention">
+                            <field name="keep_count"/>
+                            <field name="keep_days"/>
+                            <div class="text-muted" colspan="2">
+                                Both limits apply. The most recent backup is never
+                                deleted, whatever the settings say.
+                            </div>
+                        </group>
+                        <group string="Alerts">
+                            <field name="notify_on_failure"/>
+                            <field name="notify_emails"
+                                   placeholder="ops@example.com, cto@example.com"
+                                   invisible="not notify_on_failure"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-info" role="status">
+                        <strong>Persistence:</strong> on a container host (Render,
+                        Railway, Docker) the folder must sit inside the mounted
+                        volume — typically under <code>/var/lib/odoo</code>. Files
+                        written anywhere else disappear on the next deploy.
+                        <br/>
+                        <strong>Restoring</strong> is deliberately manual: use
+                        <code>/web/database/manager</code> with a ZIP backup, or
+                        <code>pg_restore</code> for a pg_dump file.
+                    </div>
+
+                    <notebook>
+                        <page string="History" name="history">
+                            <field name="log_ids" readonly="1">
+                                <tree decoration-success="state == 'success'"
+                                      decoration-danger="state == 'failed'"
+                                      decoration-muted="file_pruned">
+                                    <field name="started_at"/>
+                                    <field name="filename"/>
+                                    <field name="size_human"/>
+                                    <field name="duration" string="Duration (s)"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="file_pruned" string="Rotated"/>
+                                    <field name="error" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cb_backup_dest_view_search" model="ir.ui.view">
+        <field name="name">cb.backup.dest.search</field>
+        <field name="model">cb.backup.dest</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="db_name"/>
+                <field name="folder"/>
+                <filter name="filter_active" string="Active" domain="[('active','=',True)]"/>
+                <filter name="filter_archived" string="Archived" domain="[('active','=',False)]"/>
+                <separator/>
+                <filter name="filter_failed" string="Last Run Failed"
+                        domain="[('last_status','=','failed')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cb_backup_dest" model="ir.actions.act_window">
+        <field name="name">Backup Destinations</field>
+        <field name="res_model">cb.backup.dest</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Set up your first backup</p>
+            <p>
+                A destination defines where the dumps go, how often they run and
+                how many are kept. A ready-made daily one ships archived — open
+                the Archived filter to enable it.
+            </p>
+        </field>
+    </record>
+
+</odoo>

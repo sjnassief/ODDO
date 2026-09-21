@@ -1,0 +1,185 @@
+# CareerBook modules
+
+Modules authored for this project (everything under `custom_addons/` whose
+name starts with `cb_`, plus `careerbook_theme`).
+
+---
+
+## Important: "on the path" ≠ "installed"
+
+This trips people up constantly, and is almost certainly why installed
+modules were not appearing in the menu.
+
+There are **three** separate states a module can be in:
+
+| State | Means | Controlled by |
+|---|---|---|
+| **On disk** | The folder exists in the repo | git |
+| **On the addons path** | Odoo can *see* it — it appears in Settings → Apps | `deploy/lean-addons.txt` (everything in `custom_addons/` is included automatically) |
+| **Installed** | It actually runs, and its menus appear | `ODOO_INIT_MODULES` env var, **or** clicking *Install* in Settings → Apps |
+
+A module can be on disk and on the path and still show **no menu at all**,
+because it was never installed into the database.
+
+### To make an app appear in the menu
+
+**Existing database** — Settings → Apps → *Update Apps List* → search →
+**Install**. (Developer mode may be needed to see the *Update Apps List*
+button.)
+
+**New database** — add the technical name to `ODOO_INIT_MODULES` in
+`render.yaml`, which currently reads:
+
+```
+base,web,careerbook_theme,cb_dashboard,cb_landing,cb_backup,cb_stock_guard,cb_pos_offline
+```
+
+**Already-deployed database that needs a module updated** — set
+`ODOO_UPDATE_MODULES` to a comma list and redeploy.
+
+> Note: the standard business apps — **Accounting** (`account`),
+> **Marketing** (`mass_mailing`), **POS** (`point_of_sale`), CRM, Sales,
+> Inventory, HR, Manufacturing and so on — are **already in this repo** and
+> already on the addons path. They do not need to be written; they need to
+> be *installed* from the Apps screen.
+
+---
+
+## `cb_stock_guard` — no overselling
+
+Blocks a quantity larger than available stock **as it is typed**, not after
+the fact.
+
+* **Covers** Sales Orders, Customer Invoices, Delivery Orders, and the POS
+  keypad (via the auto-installing `cb_stock_guard_pos` bridge).
+* **Two layers** — an `@api.onchange` that clamps the value live and warns,
+  plus an `@api.constrains` backstop for imports and API writes that never
+  fire an onchange.
+* **Same-document awareness** — splitting one product across several lines
+  cannot slip past the limit.
+* **UoM-correct** — a line in "Dozens" is converted before comparison, so a
+  12× oversell cannot pass.
+
+**Settings** → Inventory → *CareerBook Stock Guard*: enforcement level
+(Block / Warn), quantity basis (Free To Use / On Hand), and per-app toggles.
+
+**Exemptions** — tick *Allow Overselling* on a product or a product
+category, for drop-shipped or made-to-order goods.
+
+Only **storable** products are ever checked; services and consumables are
+untouched.
+
+---
+
+## `cb_pos_offline` — POS that survives an outage
+
+Stock Odoo buffers orders but loses the session on reload and waits for a
+human to retry. This closes those gaps.
+
+* **Service worker** caches the POS shell, so reloading mid-outage still
+  opens a working till. *Requires HTTPS.*
+* **Automatic resync** with exponential backoff, plus an instant reaction to
+  the browser's `online` event.
+* **Unmissable banner** showing pending order count and retry state.
+* **Blocks session close** while orders are unsynced.
+
+**Settings** → Point of Sale → *Offline Mode* (per till).
+
+**Limits, stated honestly:** offline orders live in **one browser**. Clearing
+site data loses them, two offline tills cannot see each other's stock, and
+integrated payment terminals need their own connection (cash and manual card
+entry keep working).
+
+---
+
+## `cb_backup` — scheduled full backups
+
+Database **and** filestore, on a schedule, with no master password.
+
+* **Destinations** with independent folder, format, cadence and retention.
+* **Formats** — `zip` (DB + filestore, restorable via Odoo's own database
+  manager) or `pg_dump -Fc` (DB only, smaller).
+* **Rotation** — keep last *N* and/or *N* days; the most recent backup is
+  never deleted regardless of settings.
+* **Audit trail** — every attempt logged with size, duration and error text.
+* **Email alert** on failure.
+* **Atomic writes** — dumps land in a temp file and are moved into place, so
+  a crash can never leave a truncated file masquerading as a good backup.
+
+Menu: **Backups**. A daily destination ships **archived** — enable it after
+reviewing the folder.
+
+> **Persistence:** on Render/Railway the folder must be inside the mounted
+> disk (e.g. `/var/lib/odoo/backups`) or the files vanish on redeploy.
+>
+> **Restores are deliberately manual** — overwriting a live database should
+> involve a human. Use `/web/database/manager`, and always restore into a
+> *new* database name first.
+
+---
+
+## `cb_dashboard` — home dashboard
+
+The screen users land on after login.
+
+* Every app the user may open, **grouped by business area** instead of one
+  flat alphabetical grid.
+* **Live counters** (open quotations, unpaid invoices, deliveries due, my
+  tasks), each degrading silently if the module is absent.
+* **Search** across apps *and* their sub-menus.
+* **Pinned favourites** per user.
+* **Quick actions** — New Quotation, New Invoice, Open POS, etc.
+
+Wired via `res.users.action_id` (Home Action), set by a post-install hook and
+cleanly reverted on uninstall. Users can still change it themselves.
+
+Access is derived entirely from the user's own menu tree, so the dashboard
+grants **no** additional access.
+
+---
+
+## `cb_landing` — public landing page
+
+Served at `/` in front of the login screen; also at `/careerbook`.
+
+Sections: hero, about CareerBook, capabilities, a **CareerBook vs. standard
+Odoo** comparison, audience, benefits, final CTA, footer. Sticky nav with a
+persistent **Sign In** CTA.
+
+* **Logged-in users skip it** and go straight to their workspace.
+* The **Request Access** button is intentionally inert — it opens a
+  placeholder modal explaining the flow is not wired yet. Hook it up when
+  the endpoint is decided (`js-cb-request` in
+  `static/src/js/landing.js`).
+* Does **not** load `web.assets_frontend` — a deliberately tiny bundle for a
+  static page.
+
+**Turn it off** without uninstalling: set system parameter
+`cb_landing.enabled = 0`.
+
+---
+
+## `careerbook_theme` — layout corrections
+
+Added `static/src/scss/cb_fixes.scss`, loaded last in the backend bundle. It
+fixes the "lines through text and things overlapping" symptom, which traced
+back to broad inherited rules in the theme:
+
+1. **`line-height: 1.9` on `[dir="rtl"]`/`:lang(ar)`** — right for Naskh body
+   copy, but it inherited into every fixed-height widget (list rows, badges,
+   buttons, inputs, navbar, statusbar), making text boxes taller than their
+   containers. Now reset on those components and kept only for real body
+   copy.
+2. **`letter-spacing: 0 !important`** bleeding into Font Awesome / Odoo icon
+   fonts, which position glyphs using tracking — icons drifted off-centre.
+   Icons are now exempt.
+3. **Stray separator rules** drawing a hairline across labels.
+4. **`.o_menu_brand::after`** teal underline overrunning short/Arabic app
+   names into the adjacent menu item.
+5. **`.modal-content { overflow: hidden }`** clipping autocomplete and date
+   pickers near a dialog edge.
+6. Sticky list headers overlapping the first row; settings rails overlapping
+   labels; staggered kanban cards.
+
+If any specific page still looks wrong, send a screenshot — these were the
+systemic causes, but a one-off view may need its own rule.

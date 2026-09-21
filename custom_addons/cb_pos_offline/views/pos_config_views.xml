@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_cb_pos_offline" model="ir.ui.view">
+        <field name="name">res.config.settings.form.cb.pos.offline</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//block[@id='pos_interface_section']" position="before">
+                <block title="Offline Mode" id="cb_pos_offline_section">
+
+                    <setting id="cb_pos_offline_enabled_setting"
+                             string="Keep Selling Offline"
+                             help="Orders taken during an internet outage are stored in the browser and uploaded automatically when the connection returns.">
+                        <field name="pos_cb_offline_enabled"/>
+                        <div class="content-group" invisible="not pos_cb_offline_enabled">
+
+                            <div class="mt16">
+                                <field name="pos_cb_offline_cache_shell" class="oe_inline"/>
+                                <label for="pos_cb_offline_cache_shell" class="o_light_label"/>
+                                <div class="text-muted">
+                                    Lets the till survive a page reload while offline.
+                                    Requires HTTPS.
+                                </div>
+                            </div>
+
+                            <div class="mt16">
+                                <field name="pos_cb_offline_autosync" class="oe_inline"/>
+                                <label for="pos_cb_offline_autosync" class="o_light_label"/>
+                            </div>
+
+                            <div class="mt8" invisible="not pos_cb_offline_autosync">
+                                <label for="pos_cb_offline_retry_seconds"
+                                       string="Retry Every" class="o_light_label"/>
+                                <field name="pos_cb_offline_retry_seconds" class="oe_inline"/>
+                                <span class="ms-1">seconds</span>
+                                <div class="text-muted">
+                                    Backs off automatically up to 5 minutes during a
+                                    long outage.
+                                </div>
+                            </div>
+
+                            <div class="mt16">
+                                <field name="pos_cb_offline_block_close" class="oe_inline"/>
+                                <label for="pos_cb_offline_block_close" class="o_light_label"/>
+                                <div class="text-muted">
+                                    Strongly recommended — closing a session with
+                                    queued orders strands that revenue.
+                                </div>
+                            </div>
+
+                            <div class="alert alert-warning mt16 mb0" role="status">
+                                Offline orders live in <b>this browser only</b>. Do not
+                                clear site data, and do not switch device, until the
+                                banner reports everything synced. Integrated payment
+                                terminals need their own connection and will not work
+                                offline; cash and manual card entry will.
+                            </div>
+
+                        </div>
+                    </setting>
+
+                </block>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

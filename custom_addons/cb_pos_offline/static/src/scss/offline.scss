@@ -1,0 +1,101 @@
+///
+/// CareerBook POS — offline banner
+/// =================================================================
+/// Brand Book p.38: navy = structure, teal = action, amber reserved for
+/// "attention, not failure". An outage is not an error — the till keeps
+/// working — so the bar is amber, never red.
+///
+
+.cb-offline-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    width: 100%;
+    flex: 0 0 auto;
+    font-size: 14px;
+    line-height: 1.35;
+    color: #fff;
+    // Sits above the navbar's own stacking context so it can never be
+    // covered by a screen that raises itself.
+    position: relative;
+    z-index: 1001;
+
+    &--down {
+        background: linear-gradient(90deg, #8a5a00 0%, #a06a00 100%);
+        border-bottom: 2px solid #F2A413;
+    }
+
+    &--recovering {
+        background: linear-gradient(90deg, #00584c 0%, #007566 100%);
+        border-bottom: 2px solid #00BFA5;
+    }
+
+    &__icon {
+        font-size: 20px;
+        flex: 0 0 auto;
+        opacity: .95;
+    }
+
+    &__text {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__headline {
+        font-weight: 600;
+        letter-spacing: -.005em;
+    }
+
+    &__detail {
+        font-size: 12.5px;
+        color: rgba(255, 255, 255, .82);
+        // Long sentence must not push the retry button off a narrow till.
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, .22);
+    }
+
+    &__count {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    &__badge-label {
+        font-size: 12px;
+        color: rgba(255, 255, 255, .85);
+    }
+
+    &__retry {
+        flex: 0 0 auto;
+        background: rgba(255, 255, 255, .95);
+        color: #002244;
+        font-weight: 600;
+        font-size: 13px;
+        border: 0;
+        border-radius: 6px;
+        padding: 7px 16px;
+
+        &:hover:not(:disabled) { background: #fff; }
+        &:disabled { opacity: .6; cursor: not-allowed; }
+    }
+
+    // --- Small tills (10" and under) --------------------------------
+    @media (max-width: 768px) {
+        gap: 10px;
+        padding: 8px 12px;
+
+        &__detail { display: none; }        // headline carries the message
+        &__badge-label { display: none; }   // the number alone is enough
+    }
+}

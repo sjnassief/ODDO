@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="cb_pos_offline.OfflineBanner">
+        <div t-if="visible"
+             t-attf-class="cb-offline-banner {{ state.online ? 'cb-offline-banner--recovering' : 'cb-offline-banner--down' }}"
+             role="status" aria-live="polite">
+
+            <div class="cb-offline-banner__icon">
+                <i t-if="!state.online" class="fa fa-plug" aria-hidden="true"/>
+                <i t-elif="isSyncing" class="fa fa-refresh fa-spin" aria-hidden="true"/>
+                <i t-else="" class="fa fa-check-circle" aria-hidden="true"/>
+            </div>
+
+            <div class="cb-offline-banner__text">
+                <div class="cb-offline-banner__headline" t-esc="headline"/>
+                <div class="cb-offline-banner__detail" t-esc="detail"/>
+            </div>
+
+            <div t-if="state.pending" class="cb-offline-banner__badge">
+                <span class="cb-offline-banner__count" t-esc="state.pending"/>
+                <span class="cb-offline-banner__badge-label" t-esc="pendingLabel"/>
+            </div>
+
+            <button class="cb-offline-banner__retry btn"
+                    t-on-click="onRetry"
+                    t-att-disabled="isSyncing">
+                <t t-if="isSyncing">Syncing…</t>
+                <t t-else="">Retry now</t>
+            </button>
+        </div>
+    </t>
+
+    <!-- Mount the banner at the very top of the POS chrome, above the
+         navbar, so it is visible on every screen without overlapping the
+         product grid or the payment keypad. -->
+    <t t-name="cb_pos_offline.NavbarInherit" t-inherit="point_of_sale.Navbar"
+       t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('pos-topheader')]" position="before">
+            <CbOfflineBanner/>
+        </xpath>
+    </t>
+
+</templates>

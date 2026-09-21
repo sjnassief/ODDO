@@ -52,6 +52,10 @@ Implements
             'careerbook_theme/static/src/scss/cb_fonts.scss',
             'careerbook_theme/static/src/scss/cb_backend.scss',
             'careerbook_theme/static/src/scss/cb_rtl.scss',
+            # Loaded last: corrects layout side effects of the rules above
+            # (inherited Arabic line-height breaking fixed-height widgets,
+            # stray separator rules, clipped dropdowns). See the file header.
+            'careerbook_theme/static/src/scss/cb_fixes.scss',
         ],
         'web.assets_frontend': [
             'careerbook_theme/static/src/scss/cb_fonts.scss',

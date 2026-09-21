@@ -30,8 +30,15 @@ services:
           property: connectionString
       - key: ODOO_DATA_DIR
         value: /var/lib/odoo
+      # Modules INSTALLED on a brand-new database. Being on the addons path
+      # (deploy/lean-addons.txt) only makes a module *visible* in Apps — it
+      # is this list that actually installs it, which is why apps that were
+      # "in the repo" previously never showed up in the menu.
+      # Business apps (crm, sale_management, account, stock, point_of_sale,
+      # mass_mailing, ...) stay installable from Settings > Apps; add them
+      # here to have them ready on first boot instead.
       - key: ODOO_INIT_MODULES
-        value: base,web,careerbook_theme
+        value: base,web,careerbook_theme,cb_dashboard,cb_landing,cb_backup,cb_stock_guard,cb_pos_offline
       - key: ODOO_WITHOUT_DEMO
         value: all
       - key: ODOO_WORKERS
