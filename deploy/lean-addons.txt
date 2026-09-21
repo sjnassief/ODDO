@@ -33,8 +33,82 @@ contacts
 # on the path even in lean mode, or the CSS bundle fails silently (see
 # custom_addons/careerbook_theme/static/src/scss/cb_bootstrap_overridden.scss
 # for the full story + the defensive fix now baked into the theme itself).
+#
+# web_editor's controllers/main.py does `from odoo.addons.iap.tools import
+# iap_tools` at IMPORT TIME but does NOT declare `iap` in its manifest
+# `depends` — Odoo core's own dependency metadata is incomplete here. In a
+# full addons path this is invisible (iap's folder is always on disk), but
+# on a lean/trimmed path iap isn't symlinked in unless something else pulls
+# it, so web_editor raises `ModuleNotFoundError: No module named
+# 'odoo.addons.iap'` and the whole registry fails to load. List it
+# explicitly so build-lean-addons.sh always includes it.
+iap
 web_editor
 portal
+
+# resource's models/resource_calendar.py does `from
+# odoo.addons.hr_work_entry_contract.models.hr_work_intervals import
+# WorkIntervals` at IMPORT TIME, but resource's manifest `depends` is only
+# ['base', 'web'] — hr_work_entry_contract is never declared. resource is a
+# dependency of hr (and therefore of hr_timesheet/hr_expense/hr_holidays
+# below), so this crashes the whole registry with `ModuleNotFoundError: No
+# module named 'odoo.addons.hr_work_entry_contract'` the moment any HR app is
+# on a lean path. Same class of bug as the iap one above — list it
+# explicitly so build-lean-addons.sh always includes it.
+hr_work_entry_contract
+
+# mass_mailing/models/mailing.py does `from odoo.addons.base_import.models.
+# base_import import ImportValidationError` at IMPORT TIME, but
+# mass_mailing's manifest `depends` never lists base_import. Same class of
+# bug again — list it explicitly.
+base_import
+
+# `payment` (pulled in transitively by sale -> account_payment, which
+# sale_management/fieldservice_sale need) ships a DATA file,
+# data/payment_provider_data.xml, that loads icon images with
+# file_open("payment_adyen/static/description/icon.png") etc. — i.e. it
+# reads files out of a dozen+ separate payment_* PROVIDER addon folders at
+# module-install time, even though none of those provider modules are
+# actual Python/manifest dependencies of `payment` (they're optional,
+# separately-installable integrations). On a full addons path this is
+# invisible; on a lean path it crashes with `FileNotFoundError` the moment
+# `payment` is installed. These are tiny (a few hundred KB each, ~8MB
+# total) — list them all so their static/description/icon.png files are
+# resolvable, without installing any of them.
+payment_adyen
+payment_aps
+payment_asiapay
+payment_authorize
+payment_buckaroo
+payment_custom
+payment_demo
+payment_flutterwave
+payment_mercado_pago
+payment_mollie
+payment_paypal
+payment_razorpay
+payment_sips
+payment_stripe
+payment_xendit
+
+# `website`'s data/website_data.xml (the "configurator" feature-picker
+# wizard shown when you set up a new site) has records like
+# <field name="module_id" ref="base.module_website_blog"/>. The
+# `base.module_*` external ID for a module is only auto-created by Odoo's
+# module-discovery scan when that module is PHYSICALLY PRESENT on the
+# addons path (installed or not) — so on a lean path missing these,
+# installing `website` crashes with `ValueError: External ID not found in
+# the system: base.module_website_blog`. These do NOT need to be installed,
+# only listed here so module-discovery finds them and creates the ir.model.
+# data record website's own data file references.
+website_blog
+website_event
+website_forum
+website_google_map
+website_hr_recruitment
+website_livechat
+website_sale
+website_slides
 
 # --- CareerBook business apps -----------------------------------------------
 # All of these are standard, independently toggleable Odoo Community apps.
