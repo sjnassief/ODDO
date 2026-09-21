@@ -4,11 +4,19 @@
 #
 # Reads the platform's PORT + DATABASE_URL and translates them into Odoo flags.
 # Tuned for LOW MEMORY so it fits the smallest possible plan.
+#
+# Boot sequence (each step survives an OOM kill / restart):
+#   0. a tiny placeholder web server grabs $PORT immediately, so the platform
+#      healthcheck passes from second one (no 502 / "crashed" while we work)
+#   1. wait for Postgres, fix the db role if the platform gave us 'postgres'
+#   2. install the MISSING modules to completion (no HTTP) — resumable
+#   3. release $PORT and exec the real Odoo server on it
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
 PORT="${PORT:-8069}"
 DATA_DIR="${ODOO_DATA_DIR:-/var/lib/odoo}"
+PLACEHOLDER_PID=""
 
 # --- addons path ------------------------------------------------------------
 # LEAN mode keeps only the modules we actually need on the addons path.
@@ -48,6 +56,30 @@ else
 fi
 
 mkdir -p "$DATA_DIR/filestore" "$DATA_DIR/sessions"
+
+# --- placeholder web server (closes the 502 window) -------------------------
+# The platform healthchecks $PORT from the moment the container starts, but
+# Odoo only binds it after the (possibly long) module install. Until then this
+# stand-in serves a friendly "starting…" page on every path — including the
+# healthcheck path — so the deployment is never marked crashed and the install
+# is never interrupted half-way through.
+start_placeholder() {
+  if [[ -n "$PLACEHOLDER_PID" ]]; then return; fi
+  python3 /opt/odoo/deploy/installing_placeholder.py "$PORT" &
+  PLACEHOLDER_PID=$!
+  echo ">> placeholder 'starting' page is holding port ${PORT} (pid ${PLACEHOLDER_PID})"
+}
+stop_placeholder() {
+  if [[ -n "${PLACEHOLDER_PID:-}" ]]; then
+    kill "$PLACEHOLDER_PID" 2>/dev/null || true
+    wait "$PLACEHOLDER_PID" 2>/dev/null || true
+    PLACEHOLDER_PID=""
+    sleep 1   # let the socket fully release before Odoo binds it
+  fi
+}
+trap stop_placeholder EXIT
+
+start_placeholder
 
 echo ">> Odoo starting | port=${PORT} | db=${DB_NAME}@${DB_HOST}:${DB_PORT}"
 
@@ -141,17 +173,59 @@ fi
 # Everything Odoo needs is passed explicitly on the command line.
 unset PGUSER PGPASSWORD PGDATABASE PGHOST PGPORT
 
-# --- first boot: install modules automatically ------------------------------
-INIT_FLAGS=()
-TABLE_COUNT="$(PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" \
-  -d "$DB_NAME" -tAc "select count(*) from information_schema.tables where table_name='ir_module_module'" 2>/dev/null || echo 0)"
+# --- which modules still need installing? -----------------------------------
+# The naive "does ir_module_module exist?" check breaks when the container is
+# killed mid-install: the table exists, so the next boot skips the install and
+# happily serves a half-initialised database (crash loop). Instead we compare
+# every requested module against its actual state and install only the ones
+# that are not 'installed' yet — an interrupted install simply resumes.
+INIT_MODULES="${ODOO_INIT_MODULES:-base,web,careerbook_theme}"
 
-if [[ "$TABLE_COUNT" == "0" ]]; then
-  echo ">> Empty database -> installing: ${ODOO_INIT_MODULES:-base,web,careerbook_theme}"
-  INIT_FLAGS+=(-i "${ODOO_INIT_MODULES:-base,web,careerbook_theme}" --without-demo="${ODOO_WITHOUT_DEMO:-all}")
+psql_odoo() {
+  PGPASSWORD="$DB_PASSWORD" psql -X -q -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" "$@"
+}
+
+MODULE_SQL_LIST="$(python3 - "$INIT_MODULES" <<'PY'
+import sys
+mods = [m.strip() for m in sys.argv[1].split(',') if m.strip()]
+print(','.join("'%s'" % m.replace("'", "''") for m in mods))
+PY
+)"
+
+INSTALLED_CSV=""
+for attempt in 1 2 3; do
+  if INSTALLED_CSV="$(psql_odoo -tAc \
+    "SELECT COALESCE(string_agg(name, ',' ORDER BY name), '') FROM ir_module_module WHERE name IN (${MODULE_SQL_LIST}) AND state = 'installed'" \
+    2>/dev/null)"; then
+    break
+  fi
+  # Distinguish "table missing" (fresh db -> install right away) from
+  # "db unreachable" (transient -> worth retrying).
+  if psql_odoo -tAc "SELECT 1" >/dev/null 2>&1; then
+    echo ">> fresh database (no module table yet)."
+    INSTALLED_CSV=""
+    break
+  fi
+  INSTALLED_CSV=""
+  echo ">> database not reachable yet (attempt ${attempt}/3)..."
+  sleep 5
+done
+
+MISSING_MODULES="$(python3 - "$INIT_MODULES" "${INSTALLED_CSV:-}" <<'PY'
+import sys
+wanted = [m.strip() for m in sys.argv[1].split(',') if m.strip()]
+have = {m.strip() for m in sys.argv[2].split(',') if m.strip()}
+print(','.join(m for m in wanted if m not in have))
+PY
+)"
+
+INIT_FLAGS=()
+if [[ -n "$MISSING_MODULES" ]]; then
+  echo ">> database needs modules: ${MISSING_MODULES}"
+  INIT_FLAGS+=(-i "$MISSING_MODULES" --without-demo="${ODOO_WITHOUT_DEMO:-all}")
 elif [[ -n "${ODOO_UPDATE_MODULES:-}" ]]; then
   echo ">> Updating modules: ${ODOO_UPDATE_MODULES}"
-  INIT_FLAGS+=(-u "${ODOO_UPDATE_MODULES}")
+  INIT_FLAGS+=(-u "$ODOO_UPDATE_MODULES")
 fi
 
 # --- config file (admin_passwd has no CLI flag) -----------------------------
@@ -183,26 +257,28 @@ COMMON_FLAGS=(
 )
 
 # --- pass 1: install / update modules, then exit ----------------------------
-# Installing base+web+theme takes several minutes during which the HTTP port
-# would never answer. Doing it in the same process that serves traffic means
-# the platform healthcheck kills the container mid-install, and the next boot
-# starts over from an empty database -> infinite crash loop.
-# So: run the install to completion in a separate, short-lived process
-# (no HTTP listener, no cron), and only then start the real server.
+# Installing base+web+theme takes several minutes during which the placeholder
+# answers the platform healthcheck (see above). It runs without an HTTP
+# listener and is wrapped in a timeout, so even if it is killed half-way the
+# next boot resumes exactly where it left off.
 if [[ ${#INIT_FLAGS[@]} -gt 0 ]]; then
-  echo ">> Pass 1/2: running module install/update to completion (no HTTP yet)..."
-  python3 /opt/odoo/odoo-bin \
-    "${COMMON_FLAGS[@]}" \
-    --no-http \
-    --max-cron-threads=0 \
-    --stop-after-init \
-    "${INIT_FLAGS[@]}"
+  echo ">> Pass 1/2: installing modules to completion (no real HTTP yet)..."
+  if ! timeout -k 30 "${ODOO_INIT_TIMEOUT:-2700}" python3 /opt/odoo/odoo-bin \
+      "${COMMON_FLAGS[@]}" \
+      --no-http \
+      --max-cron-threads=0 \
+      --stop-after-init \
+      "${INIT_FLAGS[@]}"; then
+    echo ">> Pass 1/2 FAILED - exiting so the platform restarts and retries the install."
+    exit 1
+  fi
   echo ">> Pass 1/2 finished OK."
 else
   echo ">> Database already initialised -> skipping install pass."
 fi
 
 # --- pass 2: serve ----------------------------------------------------------
+stop_placeholder   # free $PORT for the real server
 echo ">> Pass 2/2: starting Odoo HTTP server on 0.0.0.0:${PORT}"
 exec python3 /opt/odoo/odoo-bin \
   "${COMMON_FLAGS[@]}" \
