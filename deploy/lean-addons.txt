@@ -192,6 +192,9 @@ fieldservice_maintenance
 #   cb_whatsapp       WhatsApp + click-to-call buttons on records
 #   cb_whatsapp_sales     (auto-installs with crm / sale / account)
 #   cb_whatsapp_helpdesk  (auto-installs with helpdesk_mgmt)
+#   cb_dev_guard      Password gate for app install/remove and developer
+#                     mode — auto-installs with web. The gate password is
+#                     the database password (DB_PASSWORD on the platform).
 #
 # REMINDER: listing a module here only makes it VISIBLE in Settings > Apps.
 # To have it INSTALLED on a fresh database it must also appear in the

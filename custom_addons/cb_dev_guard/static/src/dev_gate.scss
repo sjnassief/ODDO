@@ -1,0 +1,20 @@
+// CareerBook developer gate — systray lock button
+.o_cb_dev_gate {
+    color: inherit;
+    background: transparent;
+    border: 0;
+    opacity: 0.75;
+
+    &:hover,
+    &:focus {
+        opacity: 1;
+    }
+
+    .fa-lock {
+        color: #b4690e;
+    }
+
+    .fa-lock-open {
+        color: #2c7d55;
+    }
+}
