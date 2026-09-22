@@ -319,3 +319,91 @@ a.o_doc_link {
 a.o_expense_mobile_app {
     display: none !important;
 }
+
+// =================================================================
+// 13. Onboarding panel ("Company Data → Documents Layout → …")
+// =================================================================
+// Reported symptom: the connector line is drawn *through* the step titles
+// and the titles themselves wrap into an unreadable stack.
+//
+// Cause: the panel positions its horizontal connector at a fixed
+// `top: 32px` (half of the 64px step icon) and relies on the icon
+// occupying that space. When a step ships no image — or the image fails
+// to load — the <img> collapses to its alt text ("Onboarding Company
+// Data"), the whole column slides up, and the title lands exactly on the
+// connector line. The alt text also renders as a second, broken-looking
+// heading above the real one.
+//
+// Fix: reserve the icon's box unconditionally, suppress alt-text
+// rendering, and keep the line behind the content in every case.
+.o_onboarding_main {
+
+    .o_onboarding_step {
+        // Reserve the icon row whatever the image does.
+        .o_onboarding_step_side {
+            height: $o-onboarding-image-size;
+            min-height: $o-onboarding-image-size;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            // Kills the alt-text fallback of a missing/broken icon,
+            // which is what was rendering as clipped "Onboardir…" text.
+            font-size: 0;
+            line-height: 0;
+
+            img {
+                width: $o-onboarding-image-size;
+                height: $o-onboarding-image-size;
+                object-fit: contain;
+                font-size: 0;
+                color: transparent;
+            }
+        }
+
+        // The connector belongs underneath everything else, always.
+        .o_onboarding_line {
+            z-index: 0;
+            background: linear-gradient(
+                to right,
+                rgba($cb-teal, .55) 0%,
+                rgba($cb-navy, .55) 100%
+            );
+        }
+
+        .o_onboarding_step_content,
+        .o_onboarding_step_side {
+            position: relative;
+            z-index: 1;
+        }
+
+        // Titles/descriptions must never inherit the Arabic body leading
+        // here: the panel sizes its columns in fixed pixels.
+        .o_onboarding_step_title,
+        .o_onboarding_step_content_info p,
+        .o_onboarding_step_action,
+        .o_onboarding_step_action__done {
+            line-height: normal;
+        }
+
+        .o_onboarding_step_title {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+        }
+
+        // Brand the action buttons instead of the stock Odoo blue.
+        .o_onboarding_step_action {
+            border-color: $cb-navy;
+            color: $cb-navy;
+
+            &:hover {
+                background-color: $cb-navy;
+                color: #fff;
+            }
+        }
+
+        .o_onboarding_step_action__done i {
+            background-color: $cb-teal;
+        }
+    }
+}
