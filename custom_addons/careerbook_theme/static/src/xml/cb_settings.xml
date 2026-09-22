@@ -11,7 +11,12 @@
          pages, modules that re-add it) the Odoo edition string comes back.
          Patching the Owl template in "extension" mode removes it everywhere.
          ===================================================================== -->
-    <t t-inherit="res_config_edition" t-inherit-mode="extension" owl="1">
+    <!-- Static Owl template names are module-qualified by Odoo's asset
+         loader.  An unqualified t-inherit in this add-on is therefore
+         interpreted as `careerbook_theme.res_config_edition`, which does not
+         exist and makes the entire backend JavaScript bundle return 404.
+         That leaves /web as a white screen immediately after login. -->
+    <t t-inherit="web.res_config_edition" t-inherit-mode="extension" owl="1">
         <xpath expr="//h3" position="replace">
             <h3 class="px-0">Odoo Platform — Powered by CareerBook</h3>
         </xpath>
