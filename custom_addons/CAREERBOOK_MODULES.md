@@ -154,6 +154,13 @@ persistent **Sign In** CTA.
 * Does **not** load `web.assets_frontend` — a deliberately tiny bundle for a
   static page.
 
+* Depends on `website` and is the **single** owner of `/`. The old
+  `cb_landing_website` bridge module has been removed and folded into
+  `cb_landing`: having two modules declare `/` made the winner depend on
+  module import order, which is why the landing page stopped appearing
+  after both were activated. If a database still has `cb_landing_website`
+  installed, uninstall it and update `cb_landing`.
+
 **Turn it off** without uninstalling: set system parameter
 `cb_landing.enabled = 0`.
 

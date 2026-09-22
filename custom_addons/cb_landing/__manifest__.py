@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Landing Page',
-    'version': '17.0.1.1.0',
+    'version': '17.0.2.0.0',
     'summary': 'A branded public landing page served at "/", in front of the '
                'login screen.',
     'description': """
@@ -35,6 +35,13 @@ Behaviour
   it never gets in the way of daily work.
 * **Fully bilingual layout** — RTL-correct for Arabic.
 
+Single owner of "/"
+-------------------
+The former ``cb_landing_website`` bridge has been removed and merged in
+here. One module, one controller, one declaration of ``/`` — no more
+order-dependent flip-flopping between the landing page and the Website
+homepage.
+
 Opting out
 ----------
 Set the system parameter ``cb_landing.enabled`` to ``0`` to restore Odoo's
@@ -44,7 +51,13 @@ default behaviour at ``/`` without uninstalling.
     'website': 'https://www.careerbookpro.com',
     'category': 'Website',
     'license': 'LGPL-3',
-    'depends': ['web'],
+    # 'website' is a hard dependency on purpose: the single Home controller
+    # inherits both web.Home and website.Website so that exactly one leaf
+    # controller declares "/". The previous split (cb_landing +
+    # cb_landing_website bridge) let two modules declare "/", and the winner
+    # depended on module import order — which is what stopped the landing
+    # page from showing.
+    'depends': ['web', 'website'],
     # NB: in Odoo 17 bundle contents come from the manifest 'assets' dict
     # (or ir.asset records) — NOT from <link>/<script> children of a
     # <template id="assets_...">. The old XML style is silently ignored,
