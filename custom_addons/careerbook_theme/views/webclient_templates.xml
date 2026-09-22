@@ -7,7 +7,7 @@
     <template id="cb_layout" inherit_id="web.layout" name="CareerBook: layout branding">
         <!-- Default page title -->
         <xpath expr="//title" position="replace">
-            <title t-esc="title or 'Odoo by CareerBook Co'"/>
+            <title t-esc="title or 'CareerBook'"/>
         </xpath>
         <!-- Brand favicon (the C monogram) -->
         <xpath expr="//link[@rel='shortcut icon']" position="attributes">
@@ -45,7 +45,7 @@
             </t>
         </xpath>
         <xpath expr="//t[@t-set='final_message']" position="replace">
-            <t t-set="final_message">Odoo developed by %s%s</t>
+            <t t-set="final_message">Developed by %s%s</t>
         </xpath>
     </template>
 

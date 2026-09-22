@@ -3,14 +3,14 @@
 
     <template id="landing_page" name="CareerBook Landing Page">
         <!-- Set before the t-call so web.layout's <title> (replaced by
-             careerbook_theme with <title t-esc="title or 'Odoo by CareerBook Co'"/>)
+             careerbook_theme with <title t-esc="title or 'CareerBook'"/>)
              renders it instead of the generic default. -->
         <t t-set="title">CareerBook — Business Software That Fits How You Actually Work</t>
         <t t-call="web.layout">
             <t t-set="html_data" t-value="{'class': 'cb-landing-html'}"/>
             <t t-set="head">
                 <meta name="description"
-                      content="CareerBook Co delivers an Odoo platform rebuilt for real operations: Arabic-first, offline-capable point of sale, stock protection that prevents overselling, automated backups and a unified home dashboard."/>
+                      content="CareerBook Co delivers a business platform rebuilt for real operations: Arabic-first, offline-capable point of sale, stock protection that prevents overselling, automated backups and a unified home dashboard."/>
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <link rel="icon" type="image/png"
                       href="/careerbook_theme/static/src/img/cb_favicon.png"/>
@@ -76,7 +76,7 @@
 
                     <div class="cb-hero__inner">
                         <p class="cb-eyebrow cb-eyebrow--light">
-                            <span class="cb-dot"/> Odoo, developed by CareerBook Co
+                            <span class="cb-dot"/> Built and hardened by CareerBook Co
                         </p>
 
                         <h1 class="cb-hero__title">
@@ -137,8 +137,8 @@
                                     or absorb — a heavyweight enterprise system.
                                 </p>
                                 <p class="cb-body">
-                                    We took Odoo, the world's most capable open-source
-                                    business platform, and did the work that usually
+                                    We built on the world's most capable open-source
+                                    business platform and did the work that usually
                                     gets skipped: made it genuinely Arabic-first,
                                     hardened it for real shop-floor conditions, and
                                     closed the gaps that cost money on an ordinary
@@ -154,8 +154,8 @@
                             <div class="cb-split__panel">
                                 <div class="cb-panel">
                                     <div class="cb-panel__row">
-                                        <span class="cb-panel__k">Built on</span>
-                                        <span class="cb-panel__v">Odoo 17 Community</span>
+                                        <span class="cb-panel__k">Platform</span>
+                                        <span class="cb-panel__v">CareerBook 17 — open-source core</span>
                                     </div>
                                     <div class="cb-panel__row">
                                         <span class="cb-panel__k">Licensing</span>
@@ -293,20 +293,20 @@
                         <div class="cb-section__head">
                             <p class="cb-eyebrow cb-eyebrow--light">The difference</p>
                             <h2 class="cb-h2 cb-h2--light">
-                                What CareerBook adds to standard Odoo
+                                What CareerBook adds to the standard platform
                             </h2>
                             <p class="cb-lead cb-lead--light">
-                                Standard Odoo is excellent software with real gaps for
-                                a business operating in Arabic, on imperfect internet,
-                                with stock that must never be oversold. Each item below
-                                is a gap we closed.
+                                The standard platform is excellent software with real
+                                gaps for a business operating in Arabic, on imperfect
+                                internet, with stock that must never be oversold. Each
+                                item below is a gap we closed.
                             </p>
                         </div>
 
                         <div class="cb-compare">
                             <div class="cb-compare__head">
                                 <div class="cb-compare__col cb-compare__col--feature">Capability</div>
-                                <div class="cb-compare__col">Standard Odoo</div>
+                                <div class="cb-compare__col">Standard platform</div>
                                 <div class="cb-compare__col cb-compare__col--cb">
                                     <span class="cb-compare__badge">CareerBook</span>
                                 </div>
@@ -389,10 +389,10 @@
                             <div class="cb-compare__row">
                                 <div class="cb-compare__col cb-compare__col--feature">
                                     <strong>Help Desk &amp; Field Service</strong>
-                                    <span>Enterprise-only in stock Odoo</span>
+                                    <span>Enterprise-only elsewhere</span>
                                 </div>
                                 <div class="cb-compare__col cb-compare__col--no">
-                                    Requires a paid Enterprise subscription
+                                    Requires a paid subscription
                                 </div>
                                 <div class="cb-compare__col cb-compare__col--yes">
                                     Included, using mature open-source equivalents —
@@ -578,7 +578,7 @@
                         <div class="cb-container cb-footer__bar-inner">
                             <span>© <t t-esc="year"/> CareerBook Co. All rights reserved.</span>
                             <span>
-                                Odoo developed by
+                                Platform developed by
                                 <a href="https://www.careerbookpro.com" target="_blank"
                                    rel="noopener"><strong>CareerBook Co</strong></a>
                             </span>
