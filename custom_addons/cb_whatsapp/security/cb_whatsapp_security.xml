@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- =================================================================
+             The Cloud API access token is a credential that can send messages
+             billed to the company, so it is restricted to a dedicated admin
+             group rather than being readable by anyone who can open Settings.
+             ================================================================= -->
+        <record id="group_cb_whatsapp_admin" model="res.groups">
+            <field name="name">WhatsApp Administrator</field>
+            <field name="category_id" ref="base.module_category_administration"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">
+                Can configure WhatsApp templates and Cloud API credentials.
+                The access token allows sending messages billed to the
+                company — assign sparingly.
+            </field>
+        </record>
+
+    </data>
+</odoo>

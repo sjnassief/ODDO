@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="cb_whatsapp_message_view_tree" model="ir.ui.view">
+        <field name="name">cb.whatsapp.message.tree</field>
+        <field name="model">cb.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <tree string="WhatsApp &amp; Call Log" create="false"
+                  decoration-danger="state == 'failed'"
+                  decoration-muted="kind == 'call'">
+                <field name="create_date" string="When"/>
+                <field name="kind" widget="badge"
+                       decoration-success="kind == 'whatsapp'"
+                       decoration-info="kind == 'call'"/>
+                <field name="partner_id"/>
+                <field name="number" widget="phone"/>
+                <field name="res_model" optional="hide"/>
+                <field name="body" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="channel" optional="hide"/>
+                <field name="state" widget="badge" optional="hide"/>
+                <button name="action_open_record" type="object"
+                        icon="fa-external-link" string="Open record"
+                        class="text-primary"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="cb_whatsapp_message_view_form" model="ir.ui.view">
+        <field name="name">cb.whatsapp.message.form</field>
+        <field name="model">cb.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <form string="Log Entry" create="false" edit="false">
+                <header>
+                    <button name="action_open_record" type="object"
+                            string="Open Record" class="btn-primary"
+                            invisible="not res_model"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="partner_id"/>
+                            <field name="number" widget="phone"/>
+                            <field name="resource_ref"/>
+                        </group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="create_date" string="Sent At"/>
+                            <field name="channel"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <separator string="Message" invisible="not body"/>
+                    <field name="body" nolabel="1" readonly="1"
+                           invisible="not body"/>
+
+                    <separator string="Error" invisible="not error"/>
+                    <field name="error" nolabel="1" readonly="1"
+                           invisible="not error"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cb_whatsapp_message_view_search" model="ir.ui.view">
+        <field name="name">cb.whatsapp.message.search</field>
+        <field name="model">cb.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="number"/>
+                <field name="body"/>
+                <field name="user_id"/>
+                <filter name="filter_whatsapp" string="WhatsApp"
+                        domain="[('kind','=','whatsapp')]"/>
+                <filter name="filter_calls" string="Calls"
+                        domain="[('kind','=','call')]"/>
+                <separator/>
+                <filter name="filter_mine" string="Mine"
+                        domain="[('user_id','=',uid)]"/>
+                <filter name="filter_today" string="Today"
+                        domain="[('create_date','>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_kind" string="Type"
+                            context="{'group_by': 'kind'}"/>
+                    <filter name="group_partner" string="Customer"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_user" string="Sent By"
+                            context="{'group_by': 'user_id'}"/>
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cb_whatsapp_message" model="ir.actions.act_window">
+        <field name="name">WhatsApp &amp; Call Log</field>
+        <field name="res_model">cb.whatsapp.message</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No messages yet</p>
+            <p>
+                Every WhatsApp message opened and every call started from a
+                record is logged here, so you can see who is following up and
+                how often.
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="mail_template_backup_failed" model="mail.template">
+            <field name="name">CareerBook: Backup Failed</field>
+            <field name="model_id" ref="model_cb_backup_log"/>
+            <field name="subject">[Backup FAILED] {{ object.db_name or 'Odoo' }} — {{ object.dest_id.name }}</field>
+            <field name="email_from">{{ (object.create_uid.email_formatted or user.email_formatted) }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+                <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#001530;">
+                    <div style="background:#002244;color:#ffffff;padding:16px 24px;border-bottom:3px solid #00BFA5;">
+                        <strong style="font-size:16px;">Backup Failed</strong>
+                    </div>
+                    <div style="padding:24px;">
+                        <p>
+                            The scheduled backup
+                            <strong t-out="object.dest_id.name or ''"/>
+                            did not complete.
+                        </p>
+                        <table style="border-collapse:collapse;margin:16px 0;">
+                            <tr>
+                                <td style="padding:4px 12px 4px 0;color:#757575;">Database</td>
+                                <td style="padding:4px 0;"><t t-out="object.db_name or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding:4px 12px 4px 0;color:#757575;">Started</td>
+                                <td style="padding:4px 0;"><t t-out="object.started_at or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding:4px 12px 4px 0;color:#757575;">Destination</td>
+                                <td style="padding:4px 0;"><t t-out="object.dest_id.folder or ''"/></td>
+                            </tr>
+                        </table>
+                        <p style="color:#757575;margin-bottom:4px;">Error</p>
+                        <pre style="background:#FAFAFA;border:1px solid #E3E7EC;border-radius:4px;padding:12px;white-space:pre-wrap;font-size:12px;"><t t-out="object.error or ''"/></pre>
+                        <p style="color:#757575;font-size:12px;margin-top:24px;">
+                            The most common causes are a full disk, a missing
+                            <code>pg_dump</code> binary, or the backup folder not
+                            being writable by the Odoo process.
+                        </p>
+                    </div>
+                </div>
+            </field>
+        </record>
+
+    </data>
+</odoo>

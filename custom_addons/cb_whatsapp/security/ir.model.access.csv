@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cb_whatsapp_template_user,cb.whatsapp.template user,model_cb_whatsapp_template,base.group_user,1,0,0,0
+access_cb_whatsapp_template_admin,cb.whatsapp.template admin,model_cb_whatsapp_template,group_cb_whatsapp_admin,1,1,1,1
+access_cb_whatsapp_message_user,cb.whatsapp.message user,model_cb_whatsapp_message,base.group_user,1,0,1,0
+access_cb_whatsapp_message_admin,cb.whatsapp.message admin,model_cb_whatsapp_message,group_cb_whatsapp_admin,1,1,1,1
+access_cb_whatsapp_account_admin,cb.whatsapp.account admin,model_cb_whatsapp_account,group_cb_whatsapp_admin,1,1,1,1
+access_cb_whatsapp_compose_user,cb.whatsapp.compose user,model_cb_whatsapp_compose,base.group_user,1,1,1,1

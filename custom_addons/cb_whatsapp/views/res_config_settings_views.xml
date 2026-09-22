@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_cb_whatsapp" model="ir.ui.view">
+        <field name="name">res.config.settings.form.cb.whatsapp</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//block[@name='integration']" position="after">
+                <block title="CareerBook WhatsApp &amp; Calls"
+                       id="cb_whatsapp_block">
+
+                    <setting id="cb_whatsapp_logging_setting"
+                             string="Activity Logging"
+                             help="Keep the follow-up history complete even though the conversation itself happens outside Odoo.">
+                        <div class="content-group">
+                            <div class="mt8">
+                                <field name="cb_whatsapp_log_chatter" class="oe_inline"/>
+                                <label for="cb_whatsapp_log_chatter" class="o_light_label"/>
+                            </div>
+                            <div>
+                                <field name="cb_whatsapp_log_calls" class="oe_inline"/>
+                                <label for="cb_whatsapp_log_calls" class="o_light_label"/>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting id="cb_whatsapp_open_setting"
+                             string="How WhatsApp Opens">
+                        <field name="cb_whatsapp_open_mode"/>
+                        <div class="text-muted mt4">
+                            WhatsApp Web cannot be displayed inside Odoo —
+                            Meta blocks embedding with
+                            <code>X-Frame-Options: DENY</code>. A new tab
+                            keeps your record open behind it.
+                        </div>
+                    </setting>
+
+                    <setting id="cb_whatsapp_api_setting"
+                             string="Cloud API (optional)"
+                             help="Advanced: send and receive messages inside Odoo instead of opening WhatsApp. Requires a verified Meta Business account.">
+                        <field name="cb_whatsapp_account_id"
+                               options="{'no_create': True}"/>
+                        <div class="text-muted mt4">
+                            Leave empty to use WhatsApp deep links, which need
+                            no Meta account and no per-message fees.
+                        </div>
+                    </setting>
+
+                </block>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

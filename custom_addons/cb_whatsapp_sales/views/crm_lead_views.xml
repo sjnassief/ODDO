@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =====================================================================
+         Opportunity / lead form.
+
+         `crm.crm_lead_view_form` serves both leads and opportunities (the
+         two are the same model, switched by `type`), so one inherit covers
+         both cases.
+         ===================================================================== -->
+    <record id="crm_lead_view_form_cb_whatsapp" model="ir.ui.view">
+        <field name="name">crm.lead.form.cb.whatsapp</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Header actions, placed after the stage bar so they sit with
+                 the other record actions rather than competing with Won/Lost. -->
+            <xpath expr="//header/field[@name='stage_id']" position="before">
+                <button name="action_cb_whatsapp" type="object"
+                        string="WhatsApp" icon="fa-whatsapp"
+                        class="cb_wa_header_btn"
+                        invisible="not cb_has_phone"/>
+                <button name="action_cb_call" type="object"
+                        string="Call" icon="fa-phone"
+                        class="cb_call_header_btn"
+                        invisible="not cb_has_phone"/>
+            </xpath>
+
+            <!-- Technical fields driving the buttons' visibility. -->
+            <xpath expr="//field[@name='phone']" position="before">
+                <field name="cb_has_phone" invisible="1"/>
+                <field name="cb_phone_e164" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="widget">cb_phone</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='mobile']" position="attributes">
+                <attribute name="widget">cb_phone</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- =====================================================================
+         Opportunity list — buttons appear on row hover (see whatsapp.scss),
+         so a rep can work down a call list without opening each record.
+         ===================================================================== -->
+    <record id="crm_lead_view_tree_cb_whatsapp" model="ir.ui.view">
+        <field name="name">crm.lead.tree.cb.whatsapp</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="widget">cb_phone</attribute>
+            </xpath>
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="mobile" widget="cb_phone" optional="show"
+                       class="o_force_ltr"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

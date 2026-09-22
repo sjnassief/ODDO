@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =====================================================================
+         Per-product opt-out.
+         Anchored on `group_lots_and_weight` (the Inventory-tab group that
+         stock.view_template_property_form itself extends) rather than on a
+         page name, so it survives the Inventory tab being restructured.
+         ===================================================================== -->
+    <record id="product_template_form_view_cb_guard" model="ir.ui.view">
+        <field name="name">product.template.form.cb.stock.guard</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="stock.view_template_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_lots_and_weight']" position="after">
+                <group string="CareerBook Stock Guard" name="cb_stock_guard"
+                       invisible="type != 'product'">
+                    <field name="cb_allow_negative_stock"/>
+                    <div class="text-muted" colspan="2">
+                        Tick this for drop-shipped or made-to-order goods that may
+                        legitimately be sold before they physically exist. All other
+                        storable products are blocked from overselling.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Category-level opt-out, so a whole range can be exempted at once. -->
+    <record id="product_category_form_view_cb_guard" model="ir.ui.view">
+        <field name="name">product.category.form.cb.stock.guard</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='parent_id']" position="after">
+                <field name="cb_allow_negative_stock"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

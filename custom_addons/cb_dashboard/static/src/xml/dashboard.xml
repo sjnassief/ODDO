@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="cb_dashboard.Dashboard">
+        <div class="cb-dash o_action_manager">
+
+            <!-- ===== Loading ===== -->
+            <div t-if="state.loading" class="cb-dash__loading">
+                <div class="cb-dash__spinner"/>
+                <span>Loading your workspace…</span>
+            </div>
+
+            <!-- ===== Error ===== -->
+            <div t-elif="state.error" class="cb-dash__error">
+                <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+                <h3 t-esc="state.error"/>
+                <p class="text-muted">
+                    Your applications are still available from the apps menu.
+                </p>
+                <div class="cb-dash__error-actions">
+                    <button class="btn btn-primary" t-on-click="() => this.loadData()">
+                        Try again
+                    </button>
+                    <button class="btn btn-secondary" t-on-click="openAppsMenu">
+                        Open apps menu
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== Dashboard ===== -->
+            <div t-else="" class="cb-dash__scroll">
+
+                <!-- ========== Hero ========== -->
+                <header class="cb-dash__hero">
+                    <div class="cb-dash__hero-inner">
+                        <div class="cb-dash__hero-text">
+                            <p class="cb-dash__eyebrow">
+                                <t t-esc="data.user.company"/>
+                            </p>
+                            <h1 class="cb-dash__title">
+                                <t t-esc="greeting"/>, <t t-esc="data.user.name"/>
+                            </h1>
+                            <p class="cb-dash__subtitle">
+                                Everything your business runs on, in one place.
+                            </p>
+                        </div>
+
+                        <div class="cb-dash__search">
+                            <i class="fa fa-search cb-dash__search-icon" aria-hidden="true"/>
+                            <input type="text" t-ref="search"
+                                   class="cb-dash__search-input"
+                                   placeholder="Search apps and features…"
+                                   t-att-value="state.query"
+                                   t-on-input="onSearchInput"
+                                   t-on-keydown="onSearchKeydown"/>
+                            <button t-if="state.query" class="cb-dash__search-clear"
+                                    t-on-click="clearSearch" aria-label="Clear">
+                                <i class="fa fa-times" aria-hidden="true"/>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="cb-dash__body">
+
+                    <!-- ========== Search results ========== -->
+                    <section t-if="isSearching" class="cb-dash__section">
+                        <h2 class="cb-dash__section-title">
+                            Results for “<t t-esc="state.query"/>”
+                        </h2>
+
+                        <div t-if="!searchResults.length" class="cb-dash__empty">
+                            <i class="fa fa-search" aria-hidden="true"/>
+                            <p>Nothing matched that search.</p>
+                        </div>
+
+                        <div t-else="" class="cb-dash__results">
+                            <button t-foreach="searchResults" t-as="result"
+                                    t-key="result.id"
+                                    class="cb-dash__result"
+                                    t-on-click="() => this.openResult(result)">
+                                <span class="cb-dash__result-icon">
+                                    <img t-if="iconSrc(result.app)"
+                                         t-att-src="iconSrc(result.app)" alt=""/>
+                                    <span t-else="" class="cb-dash__mono"
+                                          t-esc="initials(result.app.name)"/>
+                                </span>
+                                <span class="cb-dash__result-text">
+                                    <span class="cb-dash__result-label" t-esc="result.label"/>
+                                    <span class="cb-dash__result-sub" t-esc="result.sublabel"/>
+                                </span>
+                                <i class="fa fa-angle-right" aria-hidden="true"/>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- ========== Normal view ========== -->
+                    <t t-else="">
+
+                        <!-- Stats -->
+                        <section t-if="data.stats.length" class="cb-dash__stats">
+                            <button t-foreach="data.stats" t-as="stat" t-key="stat.key"
+                                    class="cb-dash__stat"
+                                    t-att-class="{ 'cb-dash__stat--clickable': stat.action_id }"
+                                    t-on-click="() => this.openStat(stat)">
+                                <i t-attf-class="fa {{ stat.icon }} cb-dash__stat-icon"
+                                   aria-hidden="true"/>
+                                <span class="cb-dash__stat-value" t-esc="stat.value"/>
+                                <span class="cb-dash__stat-label" t-esc="stat.label"/>
+                            </button>
+                        </section>
+
+                        <!-- Quick actions -->
+                        <section t-if="data.quick_actions.length" class="cb-dash__section">
+                            <h2 class="cb-dash__section-title">Quick actions</h2>
+                            <div class="cb-dash__quick">
+                                <button t-foreach="data.quick_actions" t-as="quick"
+                                        t-key="quick.key"
+                                        class="cb-dash__quick-btn"
+                                        t-on-click="() => this.openQuickAction(quick)">
+                                    <i t-attf-class="fa {{ quick.icon }}" aria-hidden="true"/>
+                                    <span t-esc="quick.label"/>
+                                </button>
+                            </div>
+                        </section>
+
+                        <!-- Favourites -->
+                        <section t-if="favoriteApps.length" class="cb-dash__section">
+                            <h2 class="cb-dash__section-title">
+                                <i class="fa fa-star cb-dash__fav-icon" aria-hidden="true"/>
+                                Your pinned apps
+                            </h2>
+                            <div class="cb-dash__grid">
+                                <t t-foreach="favoriteApps" t-as="app" t-key="'fav-' + app.id">
+                                    <t t-call="cb_dashboard.AppCard"/>
+                                </t>
+                            </div>
+                        </section>
+
+                        <!-- All apps, grouped -->
+                        <section t-foreach="groups" t-as="group" t-key="group.key"
+                                 class="cb-dash__section">
+                            <h2 class="cb-dash__section-title">
+                                <i t-attf-class="fa {{ group.icon }} cb-dash__group-icon"
+                                   aria-hidden="true"/>
+                                <t t-esc="group.name"/>
+                                <span class="cb-dash__count" t-esc="group.apps.length"/>
+                            </h2>
+                            <div class="cb-dash__grid">
+                                <t t-foreach="group.apps" t-as="app" t-key="app.id">
+                                    <t t-call="cb_dashboard.AppCard"/>
+                                </t>
+                            </div>
+                        </section>
+
+                        <!-- No apps at all -->
+                        <div t-if="!groups.length" class="cb-dash__empty">
+                            <i class="fa fa-th-large" aria-hidden="true"/>
+                            <h3>No applications installed yet</h3>
+                            <p t-if="data.user.is_admin">
+                                Head to <b>Apps</b> to install the modules your
+                                business needs.
+                            </p>
+                            <p t-else="">
+                                Ask your administrator to give you access to the
+                                applications you need.
+                            </p>
+                        </div>
+
+                    </t>
+                </div>
+
+                <footer class="cb-dash__footer">
+                    Odoo developed by
+                    <a href="https://www.careerbookpro.com" target="_blank"
+                       rel="noopener"><strong>CareerBook Co</strong></a>
+                </footer>
+            </div>
+        </div>
+    </t>
+
+    <!-- =====================================================================
+         One app tile. Kept as its own template so the favourites row and the
+         grouped grid render identically — one place to change the card.
+         ===================================================================== -->
+    <t t-name="cb_dashboard.AppCard">
+        <div class="cb-dash__card" t-on-click="() => this.openApp(app)"
+             tabindex="0" role="button"
+             t-att-aria-label="app.name"
+             t-on-keydown="(ev) => ev.key === 'Enter' &amp;&amp; this.openApp(app)">
+
+            <button class="cb-dash__pin"
+                    t-att-class="{ 'cb-dash__pin--on': isFavorite(app) }"
+                    t-on-click="(ev) => this.toggleFavorite(app, ev)"
+                    t-att-title="isFavorite(app) ? 'Unpin' : 'Pin to top'"
+                    t-att-aria-label="isFavorite(app) ? 'Unpin' : 'Pin to top'">
+                <i class="fa fa-star" aria-hidden="true"/>
+            </button>
+
+            <div class="cb-dash__card-icon">
+                <img t-if="iconSrc(app)" t-att-src="iconSrc(app)" t-att-alt="app.name"/>
+                <span t-else="" class="cb-dash__mono" t-esc="initials(app.name)"/>
+            </div>
+
+            <div class="cb-dash__card-name" t-esc="app.name"/>
+        </div>
+    </t>
+
+</templates>

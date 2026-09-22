@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_cb_guard" model="ir.ui.view">
+        <field name="name">res.config.settings.form.cb.stock.guard</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//block[@id='operations_setting_container']" position="before">
+                <block title="CareerBook Stock Guard" name="cb_stock_guard_block">
+
+                    <setting id="cb_guard_enabled_setting"
+                             string="Prevent Overselling"
+                             help="Refuse quantities larger than the stock actually available, at the moment they are typed — in Sales, Invoicing, Delivery Orders and the Point of Sale.">
+                        <field name="cb_guard_enabled"/>
+                        <div class="content-group" invisible="not cb_guard_enabled">
+
+                            <div class="mt16">
+                                <label for="cb_guard_level" string="Enforcement" class="o_light_label"/>
+                                <field name="cb_guard_level" class="o_light_label"/>
+                            </div>
+
+                            <div class="mt16">
+                                <label for="cb_guard_basis" string="Quantity Basis" class="o_light_label"/>
+                                <field name="cb_guard_basis" class="o_light_label"/>
+                                <div class="text-muted">
+                                    “Free To Use” excludes stock already reserved for other orders.
+                                </div>
+                            </div>
+
+                            <div class="mt16">
+                                <span class="o_form_label">Apply to</span>
+                                <div class="mt8">
+                                    <field name="cb_guard_check_sale" class="oe_inline"/>
+                                    <label for="cb_guard_check_sale" class="o_light_label"/>
+                                </div>
+                                <div>
+                                    <field name="cb_guard_check_invoice" class="oe_inline"/>
+                                    <label for="cb_guard_check_invoice" class="o_light_label"/>
+                                </div>
+                                <div>
+                                    <field name="cb_guard_check_stock" class="oe_inline"/>
+                                    <label for="cb_guard_check_stock" class="o_light_label"/>
+                                </div>
+                                <div>
+                                    <field name="cb_guard_check_pos" class="oe_inline"/>
+                                    <label for="cb_guard_check_pos" class="o_light_label"/>
+                                </div>
+                            </div>
+
+                            <div class="mt16 text-muted">
+                                Individual products and product categories can opt out via
+                                the <b>Allow Overselling</b> flag on their form.
+                            </div>
+
+                        </div>
+                    </setting>
+
+                </block>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

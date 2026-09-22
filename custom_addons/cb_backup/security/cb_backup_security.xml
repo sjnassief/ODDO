@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- =================================================================
+             Backups contain the ENTIRE database in clear text — customers,
+             payroll, credentials. Access is therefore restricted to a
+             dedicated group rather than being folded into Settings access.
+             ================================================================= -->
+        <record id="group_cb_backup_manager" model="res.groups">
+            <field name="name">Backup Manager</field>
+            <field name="category_id" ref="base.module_category_administration"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">
+                Can configure backup destinations, run backups on demand and
+                download backup files. This grants access to a full copy of
+                the database — assign sparingly.
+            </field>
+        </record>
+
+    </data>
+</odoo>

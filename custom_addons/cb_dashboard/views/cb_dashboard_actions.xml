@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The client action the JS component is bound to. Referenced by
+         hooks.py, which sets it as every internal user's Home Action. -->
+    <record id="action_cb_dashboard" model="ir.actions.client">
+        <field name="name">Home</field>
+        <field name="tag">cb_dashboard</field>
+        <field name="target">main</field>
+    </record>
+
+    <!-- A menu entry as well, so the dashboard stays reachable for anyone
+         who changes their Home Action to something else. -->
+    <menuitem id="menu_cb_dashboard_root"
+              name="Home"
+              action="action_cb_dashboard"
+              web_icon="cb_dashboard,static/src/img/icon.png"
+              sequence="1"/>
+
+</odoo>

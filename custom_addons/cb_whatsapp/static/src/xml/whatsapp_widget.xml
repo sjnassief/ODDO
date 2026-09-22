@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- =====================================================================
+         Phone field with WhatsApp + Call actions.
+
+         In readonly the number itself stays a tel: link (matching the stock
+         widget, so muscle memory is preserved) and the WhatsApp button sits
+         beside it. In edit mode the input keeps full width and the actions
+         move to the right, so typing a number is not cramped.
+         ===================================================================== -->
+    <t t-name="cb_whatsapp.CbPhoneField">
+        <div class="o_phone_content cb_phone_field d-inline-flex align-items-center w-100">
+
+            <t t-if="props.readonly">
+                <a t-if="rawValue" class="o_form_uri" t-att-href="phoneHref"
+                   t-esc="rawValue"/>
+            </t>
+            <t t-else="">
+                <input class="o_input" t-att-id="props.id" type="tel"
+                       autocomplete="off" t-att-placeholder="props.placeholder"
+                       t-ref="input"/>
+            </t>
+
+            <span t-if="rawValue" class="cb_phone_actions ms-2 d-inline-flex align-items-center">
+
+                <!-- WhatsApp. `target=_blank` is required: Meta sends
+                     X-Frame-Options: DENY, so it can never render inside
+                     Odoo. -->
+                <a t-if="showWhatsapp"
+                   class="cb_wa_btn"
+                   t-att-href="'https://wa.me/' + whatsappDigits"
+                   target="_blank" rel="noopener"
+                   t-att-title="whatsappTitle"
+                   t-on-click="onWhatsappClick">
+                    <i class="fa fa-whatsapp" aria-hidden="true"/>
+                </a>
+
+                <a class="cb_call_btn ms-1"
+                   t-att-href="phoneHref"
+                   t-att-title="callTitle"
+                   t-on-click="onCallClick">
+                    <i class="fa fa-phone" aria-hidden="true"/>
+                </a>
+            </span>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,258 @@
+///
+/// CareerBook Theme — Layout corrections
+/// =================================================================
+/// Loaded LAST in web.assets_backend so it can correct side effects of the
+/// theme's own earlier rules.
+///
+/// Every block below fixes a specific reported symptom: "lines through the
+/// text and things overlapping each other" on pages inside the app. The
+/// causes were all the same shape — a broad, inherited declaration in the
+/// theme colliding with a component Odoo sizes precisely.
+///
+
+// =================================================================
+// 01. The main offender: a global RTL/Arabic line-height
+// =================================================================
+// cb_rtl.scss sets `line-height: 1.9` on `[dir="rtl"]` and `:lang(ar)`.
+// That is correct for Naskh *body copy*, but it inherits into every
+// component Odoo gives a fixed pixel height — list rows, badges, buttons,
+// inputs, chips, the navbar — so the text box grows taller than its
+// container and visibly collides with neighbouring elements.
+//
+// The rule is therefore narrowed to the places that actually want it, and
+// explicitly reset on the components that size themselves.
+:lang(ar),
+[dir="rtl"] {
+
+    // Components with a computed or fixed height must keep a normal metric.
+    .o_main_navbar,
+    .o_main_navbar *,
+    .o_control_panel,
+    .o_control_panel *,
+    .o_list_table th,
+    .o_list_table td,
+    .o_data_cell,
+    .o_field_widget input,
+    .o_field_widget select,
+    .o_input,
+    input.o_input,
+    textarea.o_input,
+    .btn,
+    .badge,
+    .o_searchview_facet,
+    .o_searchview input,
+    .dropdown-item,
+    .nav-link,
+    .o_statusbar_status .btn,
+    .o_kanban_record .o_dropdown_kanban,
+    .o_cp_switch_buttons .btn,
+    .breadcrumb,
+    .breadcrumb * ,
+    .o_form_statusbar,
+    .o_form_statusbar *,
+    .o_notebook .nav-link,
+    .modal-title,
+    .o_pager,
+    .o_pager * {
+        line-height: normal;
+    }
+
+    // Body copy keeps the generous Naskh leading it was meant for.
+    .o_form_view .o_field_text,
+    .o_form_view .o_field_html,
+    .o-mail-Message-body,
+    .o_view_nocontent .o_nocontent_help,
+    .oe_kanban_details p,
+    .o_field_widget textarea {
+        line-height: 1.9;
+    }
+}
+
+// =================================================================
+// 02. `letter-spacing: 0 !important` bleeding into icon fonts
+// =================================================================
+// The same RTL block forces `letter-spacing: 0 !important` globally. Font
+// Awesome and Odoo's own icon font position glyphs using tracking, so the
+// override nudges icons off-centre inside buttons — reading as "things
+// overlapping". Icons are not text and must be exempt.
+:lang(ar) .fa,
+[dir="rtl"] .fa,
+:lang(ar) .oi,
+[dir="rtl"] .oi,
+:lang(ar) [class^="fa-"],
+[dir="rtl"] [class^="fa-"],
+:lang(ar) [class*=" fa-"],
+[dir="rtl"] [class*=" fa-"] {
+    letter-spacing: normal !important;
+    line-height: 1;
+}
+
+// =================================================================
+// 03. "Lines through the text"
+// =================================================================
+// Two separate sources produce a stroke across a label:
+//
+// (a) Odoo marks archived/cancelled records with `text-decoration:
+//     line-through`. That is intended — but the theme's link rule re-adds
+//     `text-decoration` on hover, so a struck-out row gained a second,
+//     misaligned rule. Underline is scoped to real anchors only.
+.o_list_table,
+.o_kanban_view,
+.o_form_view {
+    .o_field_widget:not(a):hover,
+    .o_data_cell:hover,
+    span:hover {
+        text-decoration: inherit;
+    }
+}
+
+// (b) Form separators. Odoo draws group separators with a border; the theme
+//     also styles `<separator>` and some `::after` rules, which on a page
+//     with nested groups renders a hairline straight across a label.
+.o_form_view {
+    .o_horizontal_separator {
+        // Give the separator its own band so the rule can never sit on top
+        // of adjacent text.
+        display: block;
+        margin-block: 12px 6px;
+        padding-bottom: 6px;
+        line-height: 1.4;
+    }
+
+    // A separator that is empty should not draw a stray rule.
+    .o_horizontal_separator:empty {
+        display: none;
+    }
+}
+
+// =================================================================
+// 04. Overlapping: the navbar's teal underline
+// =================================================================
+// `.o_menu_brand::after` is absolutely positioned at `bottom: 6px` with
+// `inset-inline: .72em`. When the app name is short (or Arabic, which is
+// narrower) the rule extends past the text and under the adjacent menu
+// item. Constraining it to the element's own box fixes the collision.
+.o_main_navbar .o_menu_brand {
+    display: inline-flex;
+    align-items: center;
+
+    &::after {
+        inset-inline: .72em;
+        max-width: calc(100% - 1.44em);
+    }
+}
+
+// =================================================================
+// 05. Form sheet: rounded corners clipping field content
+// =================================================================
+// `.o_form_sheet` gets `border-radius: 10px`, and `.modal-content` gets
+// `overflow: hidden`. Together they clip dropdowns (many2one autocomplete,
+// date pickers) opened near the edge of a dialog, which reads as a control
+// being cut in half.
+.modal-content {
+    // Keep the rounded corners, but let overlays escape the box.
+    overflow: visible;
+
+    // The header still needs clipping for its own rounded top corners.
+    > .modal-header {
+        border-start-start-radius: 12px;
+        border-start-end-radius: 12px;
+    }
+    > .modal-footer {
+        border-end-start-radius: 12px;
+        border-end-end-radius: 12px;
+    }
+}
+
+// Autocomplete and picker overlays must always win the stacking contest.
+.o-autocomplete--dropdown-menu,
+.o_datetime_picker,
+.ui-autocomplete {
+    z-index: 1060;
+}
+
+// =================================================================
+// 06. List view: cramped rows
+// =================================================================
+// `padding-block: 10px` on the control panel plus the inherited RTL leading
+// pushed list rows past the height Odoo reserves for them, so sticky
+// headers overlapped the first row on scroll.
+.o_list_view {
+    .o_list_table {
+        thead th {
+            // Sticky headers need an opaque background or rows show through.
+            background-color: $o-white;
+            z-index: 2;
+        }
+
+        td, th {
+            vertical-align: middle;
+        }
+    }
+
+    // Optional-column dropdown sits at the end of the header row; without a
+    // stacking context it slides under the sticky header.
+    .o_optional_columns_dropdown {
+        z-index: 3;
+    }
+}
+
+// =================================================================
+// 07. Settings page rails
+// =================================================================
+// `.o_base_settings .selected` gets a 3px inline-start border in RTL. The
+// element has no compensating padding, so the border overlaps the label.
+.o_base_settings {
+    .selected {
+        padding-inline-start: 9px;
+    }
+
+    // Long setting descriptions wrapped under their own checkbox.
+    .o_setting_box .text-muted {
+        display: block;
+        line-height: 1.5;
+    }
+}
+
+// =================================================================
+// 08. Kanban cards of unequal height
+// =================================================================
+// Cards inherit the RTL leading, so a two-line title makes one card taller
+// and the grid staggers. Clamping the title keeps the row even.
+.o_kanban_view .o_kanban_record {
+    .o_kanban_record_title {
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
+// =================================================================
+// 09. Status bar arrows
+// =================================================================
+// The statusbar renders chevrons with pseudo-elements; a non-normal
+// line-height offsets them from their pill and they overlap the next step.
+.o_form_statusbar .o_statusbar_status {
+    .btn,
+    .dropdown-toggle {
+        line-height: normal;
+        white-space: nowrap;
+    }
+}
+
+// =================================================================
+// 10. Chatter
+// =================================================================
+// Messages keep the generous Arabic leading (they are body copy), but the
+// surrounding metadata and action links must not.
+.o-mail-Chatter,
+.o-mail-Thread {
+    .o-mail-Message-header,
+    .o-mail-Message-header *,
+    .o-mail-Followers,
+    .btn {
+        line-height: normal;
+    }
+}

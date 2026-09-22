@@ -1,0 +1,125 @@
+///
+/// CareerBook — WhatsApp & Call buttons
+/// =================================================================
+/// WhatsApp green (#25D366) is Meta's brand colour and is used here
+/// deliberately: users recognise it instantly, and a CareerBook-teal
+/// WhatsApp icon would read as a different service. The Call button
+/// stays in the CareerBook palette.
+///
+
+$cb-wa-green: #25D366;
+$cb-wa-green-dark: #128C7E;
+$cb-navy: #002244;
+$cb-teal-dark: #009683;
+
+.cb_phone_field {
+
+    .cb_phone_actions {
+        flex: 0 0 auto;
+        // Keeps the icons from being squeezed when the field is narrow
+        // (e.g. inside a list cell or a two-column group).
+        white-space: nowrap;
+    }
+
+    .cb_wa_btn,
+    .cb_call_btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        font-size: 14px;
+        line-height: 1;
+        text-decoration: none;
+        transition: background-color .14s ease, color .14s ease,
+                    transform .14s ease;
+
+        &:hover {
+            transform: translateY(-1px);
+            text-decoration: none;
+        }
+
+        &:active { transform: translateY(0); }
+    }
+
+    .cb_wa_btn {
+        color: $cb-wa-green-dark;
+        background-color: rgba($cb-wa-green, .12);
+
+        &:hover {
+            background-color: $cb-wa-green;
+            color: #fff;
+        }
+    }
+
+    .cb_call_btn {
+        color: $cb-teal-dark;
+        background-color: rgba($cb-teal-dark, .10);
+
+        &:hover {
+            background-color: $cb-navy;
+            color: #fff;
+        }
+    }
+}
+
+// =================================================================
+// List view
+// =================================================================
+// Rows are dense, so the buttons only appear on hover — otherwise every
+// row carries two coloured chips and the column becomes noise.
+.o_list_view .cb_phone_field {
+    .cb_phone_actions {
+        opacity: 0;
+        transition: opacity .12s ease;
+    }
+
+    .cb_wa_btn,
+    .cb_call_btn {
+        width: 22px;
+        height: 22px;
+        font-size: 12.5px;
+    }
+}
+
+.o_list_view .o_data_row:hover .cb_phone_field .cb_phone_actions,
+.o_list_view .o_data_row.o_row_selected .cb_phone_field .cb_phone_actions {
+    opacity: 1;
+}
+
+// Touch devices have no hover state, so the buttons must stay visible.
+@media (hover: none) {
+    .o_list_view .cb_phone_field .cb_phone_actions { opacity: 1; }
+}
+
+// =================================================================
+// Header buttons (form view)
+// =================================================================
+.o_form_view .o_statusbar_buttons {
+    .cb_wa_header_btn > i { color: $cb-wa-green-dark; }
+    .cb_call_header_btn > i { color: $cb-teal-dark; }
+}
+
+// =================================================================
+// Kanban
+// =================================================================
+.o_kanban_record .cb_phone_field {
+    .cb_wa_btn,
+    .cb_call_btn {
+        width: 24px;
+        height: 24px;
+        font-size: 13px;
+    }
+}
+
+// =================================================================
+// RTL — the icons sit to the left of the number in Arabic layouts;
+// logical properties handle the margin, this only fixes the glyph.
+// =================================================================
+[dir="rtl"] .cb_phone_field {
+    .cb_phone_actions {
+        margin-inline-start: .5rem;
+        margin-inline-end: 0;
+    }
+}

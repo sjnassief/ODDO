@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="cb_backup_log_view_tree" model="ir.ui.view">
+        <field name="name">cb.backup.log.tree</field>
+        <field name="model">cb.backup.log</field>
+        <field name="arch" type="xml">
+            <tree string="Backup History" create="false"
+                  decoration-success="state == 'success'"
+                  decoration-danger="state == 'failed'"
+                  decoration-muted="file_pruned">
+                <field name="started_at"/>
+                <field name="dest_id"/>
+                <field name="db_name"/>
+                <field name="filename"/>
+                <field name="size_human"/>
+                <field name="duration" string="Duration (s)"/>
+                <field name="state" widget="badge"/>
+                <field name="file_pruned" string="Rotated"/>
+                <field name="file_exists" column_invisible="1"/>
+                <button name="action_download" type="object" icon="fa-download"
+                        string="Download" class="text-primary"
+                        invisible="not file_exists"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="cb_backup_log_view_form" model="ir.ui.view">
+        <field name="name">cb.backup.log.form</field>
+        <field name="model">cb.backup.log</field>
+        <field name="arch" type="xml">
+            <form string="Backup" create="false" edit="false">
+                <header>
+                    <button name="action_download" type="object"
+                            string="Download" class="btn-primary"
+                            invisible="not file_exists"/>
+                    <button name="action_delete_file" type="object"
+                            string="Delete File" class="btn-secondary"
+                            confirm="Permanently delete this backup file from disk? The history entry is kept."
+                            invisible="not file_exists"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="success,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="filename" readonly="1"/></h1>
+                    </div>
+
+                    <widget name="web_ribbon" title="Rotated Out"
+                            bg_color="text-bg-secondary" invisible="not file_pruned"/>
+
+                    <group>
+                        <group string="Run">
+                            <field name="dest_id"/>
+                            <field name="db_name"/>
+                            <field name="backup_format"/>
+                            <field name="started_at"/>
+                            <field name="finished_at"/>
+                            <field name="duration"/>
+                        </group>
+                        <group string="File">
+                            <field name="size_human"/>
+                            <field name="path"/>
+                            <field name="file_exists"/>
+                            <field name="file_pruned"/>
+                        </group>
+                    </group>
+
+                    <group string="Error" invisible="state != 'failed'">
+                        <field name="error" nolabel="1" readonly="1"/>
+                    </group>
+
+                    <div class="alert alert-secondary" role="status"
+                         invisible="state != 'success' or backup_format != 'zip'">
+                        To restore this file, open
+                        <code>/web/database/manager</code>, choose
+                        <b>Restore Database</b> and upload it. Restoring
+                        overwrites data — always restore into a NEW database
+                        name first and verify it before switching over.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cb_backup_log_view_search" model="ir.ui.view">
+        <field name="name">cb.backup.log.search</field>
+        <field name="model">cb.backup.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="filename"/>
+                <field name="dest_id"/>
+                <field name="db_name"/>
+                <filter name="filter_success" string="Successful"
+                        domain="[('state','=','success')]"/>
+                <filter name="filter_failed" string="Failed"
+                        domain="[('state','=','failed')]"/>
+                <separator/>
+                <filter name="filter_on_disk" string="Still On Disk"
+                        domain="[('file_pruned','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_dest" string="Destination"
+                            context="{'group_by': 'dest_id'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'started_at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cb_backup_log" model="ir.actions.act_window">
+        <field name="name">Backup History</field>
+        <field name="res_model">cb.backup.log</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No backups yet</p>
+            <p>Every backup attempt — successful or failed — is recorded here.</p>
+        </field>
+    </record>
+
+</odoo>

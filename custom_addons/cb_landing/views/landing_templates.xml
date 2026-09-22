@@ -1,0 +1,620 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="landing_page" name="CareerBook Landing Page">
+        <t t-call="web.layout">
+            <t t-set="html_data" t-value="{'class': 'cb-landing-html'}"/>
+            <t t-set="head">
+                <title>CareerBook — Business Software That Fits How You Actually Work</title>
+                <meta name="description"
+                      content="CareerBook Co delivers an Odoo platform rebuilt for real operations: Arabic-first, offline-capable point of sale, stock protection that prevents overselling, automated backups and a unified home dashboard."/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <link rel="icon" type="image/png"
+                      href="/careerbook_theme/static/src/img/cb_favicon.png"/>
+                <t t-call-assets="cb_landing.assets_landing" t-js="false"/>
+                <t t-call-assets="cb_landing.assets_landing" t-css="false"/>
+            </t>
+
+            <div class="cb-landing">
+
+                <!-- ============================================================
+                     Sticky top navigation
+                     A persistent Sign In CTA is the point: a visitor who is
+                     actually a customer should never have to hunt for the way
+                     in, wherever they have scrolled to.
+                     ============================================================ -->
+                <header class="cb-nav" id="cb-nav">
+                    <div class="cb-nav__inner">
+                        <a class="cb-nav__brand" href="#top">
+                            <img src="/careerbook_theme/static/src/img/cb_wordmark_light.png"
+                                 alt="Career Book"/>
+                        </a>
+
+                        <nav class="cb-nav__links" aria-label="Sections">
+                            <a href="#about">About</a>
+                            <a href="#capabilities">Platform</a>
+                            <a href="#difference">Why CareerBook</a>
+                            <a href="#benefits">Benefits</a>
+                        </nav>
+
+                        <div class="cb-nav__actions">
+                            <button type="button" class="cb-btn cb-btn--ghost js-cb-request">
+                                Request Access
+                            </button>
+                            <a class="cb-btn cb-btn--primary" t-att-href="login_url">
+                                Sign In
+                            </a>
+                        </div>
+
+                        <button type="button" class="cb-nav__burger js-cb-burger"
+                                aria-label="Menu" aria-expanded="false">
+                            <span/><span/><span/>
+                        </button>
+                    </div>
+
+                    <div class="cb-nav__mobile js-cb-mobile">
+                        <a href="#about">About</a>
+                        <a href="#capabilities">Platform</a>
+                        <a href="#difference">Why CareerBook</a>
+                        <a href="#benefits">Benefits</a>
+                        <button type="button" class="cb-btn cb-btn--ghost js-cb-request">
+                            Request Access
+                        </button>
+                        <a class="cb-btn cb-btn--primary" t-att-href="login_url">Sign In</a>
+                    </div>
+                </header>
+
+                <!-- ============================================================
+                     Hero
+                     ============================================================ -->
+                <section class="cb-hero" id="top">
+                    <div class="cb-hero__glow" aria-hidden="true"/>
+                    <div class="cb-hero__grid-lines" aria-hidden="true"/>
+
+                    <div class="cb-hero__inner">
+                        <p class="cb-eyebrow cb-eyebrow--light">
+                            <span class="cb-dot"/> Odoo, developed by CareerBook Co
+                        </p>
+
+                        <h1 class="cb-hero__title">
+                            Business software that fits
+                            <span class="cb-accent">how you actually work</span>
+                        </h1>
+
+                        <p class="cb-hero__lead">
+                            One platform for sales, inventory, accounting, HR and
+                            field operations — rebuilt by CareerBook for Arabic-speaking
+                            teams, unreliable connections and the realities of a
+                            working warehouse.
+                        </p>
+
+                        <div class="cb-hero__cta">
+                            <button type="button" class="cb-btn cb-btn--accent cb-btn--lg js-cb-request">
+                                Request Access
+                                <i class="cb-arrow" aria-hidden="true"/>
+                            </button>
+                            <a class="cb-btn cb-btn--outline cb-btn--lg" t-att-href="login_url">
+                                Sign In
+                            </a>
+                        </div>
+
+                        <div class="cb-hero__proof">
+                            <div class="cb-proof">
+                                <span class="cb-proof__value">1</span>
+                                <span class="cb-proof__label">platform, every department</span>
+                            </div>
+                            <div class="cb-proof">
+                                <span class="cb-proof__value">100%</span>
+                                <span class="cb-proof__label">Arabic &amp; English interface</span>
+                            </div>
+                            <div class="cb-proof">
+                                <span class="cb-proof__value">0</span>
+                                <span class="cb-proof__label">sales lost to a dropped connection</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     About CareerBook
+                     ============================================================ -->
+                <section class="cb-section" id="about">
+                    <div class="cb-container">
+                        <div class="cb-split">
+                            <div class="cb-split__text">
+                                <p class="cb-eyebrow">Who we are</p>
+                                <h2 class="cb-h2">
+                                    CareerBook builds the operational backbone
+                                    for growing businesses
+                                </h2>
+                                <p class="cb-body">
+                                    CareerBook Co is a technology company focused on
+                                    one problem: businesses outgrow spreadsheets and
+                                    disconnected tools long before they can afford —
+                                    or absorb — a heavyweight enterprise system.
+                                </p>
+                                <p class="cb-body">
+                                    We took Odoo, the world's most capable open-source
+                                    business platform, and did the work that usually
+                                    gets skipped: made it genuinely Arabic-first,
+                                    hardened it for real shop-floor conditions, and
+                                    closed the gaps that cost money on an ordinary
+                                    trading day.
+                                </p>
+                                <p class="cb-body">
+                                    The result is a system your team can use from day
+                                    one, on hardware you already own, in the language
+                                    they think in.
+                                </p>
+                            </div>
+
+                            <div class="cb-split__panel">
+                                <div class="cb-panel">
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Built on</span>
+                                        <span class="cb-panel__v">Odoo 17 Community</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Licensing</span>
+                                        <span class="cb-panel__v">Open source — no per-app fees</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Languages</span>
+                                        <span class="cb-panel__v">Arabic (RTL) &amp; English</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Deployment</span>
+                                        <span class="cb-panel__v">Cloud or on-premise</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Your data</span>
+                                        <span class="cb-panel__v">Yours — exportable, always</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     Capabilities
+                     ============================================================ -->
+                <section class="cb-section cb-section--alt" id="capabilities">
+                    <div class="cb-container">
+                        <div class="cb-section__head">
+                            <p class="cb-eyebrow">The platform</p>
+                            <h2 class="cb-h2">Everything the business runs on, connected</h2>
+                            <p class="cb-lead">
+                                Sell something and the stock moves, the invoice
+                                drafts itself and the numbers land in the accounts.
+                                No re-keying, no reconciliation at month end.
+                            </p>
+                        </div>
+
+                        <div class="cb-cards">
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◪</div>
+                                <h3 class="cb-card__title">Sales &amp; CRM</h3>
+                                <p class="cb-card__text">
+                                    Pipeline, quotations, orders and customer history
+                                    in one thread. Quote today, invoice the same
+                                    minute it is approved.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">▣</div>
+                                <h3 class="cb-card__title">Point of Sale</h3>
+                                <p class="cb-card__text">
+                                    A fast touch till that keeps selling when the
+                                    internet drops and syncs every order the moment
+                                    it comes back.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">▤</div>
+                                <h3 class="cb-card__title">Inventory</h3>
+                                <p class="cb-card__text">
+                                    Real-time stock across locations, with hard
+                                    protection against promising goods you do not
+                                    physically have.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◫</div>
+                                <h3 class="cb-card__title">Accounting</h3>
+                                <p class="cb-card__text">
+                                    Invoicing, payments, taxes and statements posted
+                                    automatically from the operations that caused
+                                    them.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◩</div>
+                                <h3 class="cb-card__title">Purchasing</h3>
+                                <p class="cb-card__text">
+                                    Supplier orders, receipts and bills, with
+                                    reordering rules that fire before you run out.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◧</div>
+                                <h3 class="cb-card__title">People &amp; Payroll</h3>
+                                <p class="cb-card__text">
+                                    Employees, attendance, leave, expenses and
+                                    timesheets — the admin that quietly consumes a
+                                    manager's week.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◨</div>
+                                <h3 class="cb-card__title">Field Service</h3>
+                                <p class="cb-card__text">
+                                    Dispatch technicians, track jobs and equipment,
+                                    and bill the visit from the same record.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◱</div>
+                                <h3 class="cb-card__title">Marketing</h3>
+                                <p class="cb-card__text">
+                                    Email campaigns, segmented lists and tracked
+                                    results, reading from the same customer data as
+                                    sales.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◰</div>
+                                <h3 class="cb-card__title">Help Desk</h3>
+                                <p class="cb-card__text">
+                                    Customer tickets with SLAs and a portal, tied to
+                                    the orders and invoices they refer to.
+                                </p>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     The CareerBook difference — the core argument of the page
+                     ============================================================ -->
+                <section class="cb-section cb-section--dark" id="difference">
+                    <div class="cb-container">
+                        <div class="cb-section__head">
+                            <p class="cb-eyebrow cb-eyebrow--light">The difference</p>
+                            <h2 class="cb-h2 cb-h2--light">
+                                What CareerBook adds to standard Odoo
+                            </h2>
+                            <p class="cb-lead cb-lead--light">
+                                Standard Odoo is excellent software with real gaps for
+                                a business operating in Arabic, on imperfect internet,
+                                with stock that must never be oversold. Each item below
+                                is a gap we closed.
+                            </p>
+                        </div>
+
+                        <div class="cb-compare">
+                            <div class="cb-compare__head">
+                                <div class="cb-compare__col cb-compare__col--feature">Capability</div>
+                                <div class="cb-compare__col">Standard Odoo</div>
+                                <div class="cb-compare__col cb-compare__col--cb">
+                                    <span class="cb-compare__badge">CareerBook</span>
+                                </div>
+                            </div>
+
+                            <div class="cb-compare__row">
+                                <div class="cb-compare__col cb-compare__col--feature">
+                                    <strong>Selling offline</strong>
+                                    <span>Internet drops mid-shift</span>
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--no">
+                                    Orders queue, but a page reload ends the session
+                                    and the queue needs a manual push
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--yes">
+                                    Till survives a reload, retries on its own, and
+                                    refuses to close the session with unsynced orders
+                                </div>
+                            </div>
+
+                            <div class="cb-compare__row">
+                                <div class="cb-compare__col cb-compare__col--feature">
+                                    <strong>Overselling stock</strong>
+                                    <span>Promising goods you do not have</span>
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--no">
+                                    Warns after the fact, or at confirmation —
+                                    the wrong number is already on the document
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--yes">
+                                    Blocked <em>as it is typed</em>, in sales,
+                                    invoices, deliveries and at the POS keypad
+                                </div>
+                            </div>
+
+                            <div class="cb-compare__row">
+                                <div class="cb-compare__col cb-compare__col--feature">
+                                    <strong>Backups</strong>
+                                    <span>The day something goes wrong</span>
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--no">
+                                    Manual download behind a master password,
+                                    no schedule, no retention, no alerting
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--yes">
+                                    Scheduled database + filestore backups with
+                                    rotation, a full audit trail and failure alerts
+                                </div>
+                            </div>
+
+                            <div class="cb-compare__row">
+                                <div class="cb-compare__col cb-compare__col--feature">
+                                    <strong>Arabic</strong>
+                                    <span>The language your team works in</span>
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--no">
+                                    Translated strings, but Latin-first typography
+                                    and RTL rough edges
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--yes">
+                                    Arabic-first type system and RTL treated as a
+                                    primary layout, not an afterthought
+                                </div>
+                            </div>
+
+                            <div class="cb-compare__row">
+                                <div class="cb-compare__col cb-compare__col--feature">
+                                    <strong>The first screen</strong>
+                                    <span>Where staff land after login</span>
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--no">
+                                    A flat, alphabetical app grid
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--yes">
+                                    A home dashboard grouped by business area, with
+                                    live counters, search, pinning and quick actions
+                                </div>
+                            </div>
+
+                            <div class="cb-compare__row">
+                                <div class="cb-compare__col cb-compare__col--feature">
+                                    <strong>Help Desk &amp; Field Service</strong>
+                                    <span>Enterprise-only in stock Odoo</span>
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--no">
+                                    Requires a paid Enterprise subscription
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--yes">
+                                    Included, using mature open-source equivalents —
+                                    no per-app licence
+                                </div>
+                            </div>
+
+                            <div class="cb-compare__row">
+                                <div class="cb-compare__col cb-compare__col--feature">
+                                    <strong>Look and feel</strong>
+                                    <span>Software your team is proud to use</span>
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--no">
+                                    Generic default theme
+                                </div>
+                                <div class="cb-compare__col cb-compare__col--yes">
+                                    A complete brand system across the backend,
+                                    portal, documents and emails
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     Who it is for
+                     ============================================================ -->
+                <section class="cb-section" id="audience">
+                    <div class="cb-container">
+                        <div class="cb-section__head">
+                            <p class="cb-eyebrow">Who it is for</p>
+                            <h2 class="cb-h2">Built for businesses with moving parts</h2>
+                        </div>
+
+                        <div class="cb-audience">
+                            <div class="cb-audience__item">
+                                <h3>Retail &amp; wholesale</h3>
+                                <p>
+                                    Multiple outlets, real stock, and a till that
+                                    cannot stop because the line went down.
+                                </p>
+                            </div>
+                            <div class="cb-audience__item">
+                                <h3>Distribution &amp; trading</h3>
+                                <p>
+                                    Purchase, warehouse and deliver with accurate
+                                    availability at the moment of the promise.
+                                </p>
+                            </div>
+                            <div class="cb-audience__item">
+                                <h3>Manufacturing</h3>
+                                <p>
+                                    Bills of materials, work orders and costing tied
+                                    to the stock and the ledger.
+                                </p>
+                            </div>
+                            <div class="cb-audience__item">
+                                <h3>Services &amp; field teams</h3>
+                                <p>
+                                    Technicians, jobs and equipment scheduled,
+                                    tracked and invoiced from one record.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     Benefits
+                     ============================================================ -->
+                <section class="cb-section cb-section--alt" id="benefits">
+                    <div class="cb-container">
+                        <div class="cb-section__head">
+                            <p class="cb-eyebrow">How you benefit</p>
+                            <h2 class="cb-h2">What changes in the first month</h2>
+                        </div>
+
+                        <div class="cb-benefits">
+                            <div class="cb-benefit">
+                                <span class="cb-benefit__num">01</span>
+                                <h3>Stop selling stock you do not have</h3>
+                                <p>
+                                    The single most expensive everyday error —
+                                    an oversold order — becomes impossible to
+                                    enter, rather than something you discover in
+                                    the warehouse.
+                                </p>
+                            </div>
+                            <div class="cb-benefit">
+                                <span class="cb-benefit__num">02</span>
+                                <h3>Keep taking money during an outage</h3>
+                                <p>
+                                    The till carries on through a dropped
+                                    connection and reconciles itself afterwards.
+                                    No paper fallback, no lost takings.
+                                </p>
+                            </div>
+                            <div class="cb-benefit">
+                                <span class="cb-benefit__num">03</span>
+                                <h3>Enter data once</h3>
+                                <p>
+                                    A sale moves the stock, drafts the invoice and
+                                    posts the entry. The month-end reconciliation
+                                    gets dramatically shorter.
+                                </p>
+                            </div>
+                            <div class="cb-benefit">
+                                <span class="cb-benefit__num">04</span>
+                                <h3>Sleep through the disaster scenario</h3>
+                                <p>
+                                    Scheduled, rotated, verified backups of the
+                                    database and every attached document — with an
+                                    email the moment one fails.
+                                </p>
+                            </div>
+                            <div class="cb-benefit">
+                                <span class="cb-benefit__num">05</span>
+                                <h3>Train people in days, not months</h3>
+                                <p>
+                                    A first screen that explains itself, in Arabic,
+                                    grouped the way the business is actually
+                                    organised.
+                                </p>
+                            </div>
+                            <div class="cb-benefit">
+                                <span class="cb-benefit__num">06</span>
+                                <h3>Own your platform</h3>
+                                <p>
+                                    Open-source foundations, your data, your
+                                    server if you want it. No per-app licence
+                                    creeping up each year.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     Final CTA
+                     ============================================================ -->
+                <section class="cb-cta">
+                    <div class="cb-cta__glow" aria-hidden="true"/>
+                    <div class="cb-container cb-cta__inner">
+                        <h2 class="cb-cta__title">Ready to see it on your own numbers?</h2>
+                        <p class="cb-cta__text">
+                            Request access and we will walk your team through the
+                            platform with your products, your stock and your
+                            workflow.
+                        </p>
+                        <div class="cb-cta__actions">
+                            <button type="button" class="cb-btn cb-btn--accent cb-btn--lg js-cb-request">
+                                Request Access
+                                <i class="cb-arrow" aria-hidden="true"/>
+                            </button>
+                            <a class="cb-btn cb-btn--outline cb-btn--lg" t-att-href="login_url">
+                                Sign In
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     Footer
+                     ============================================================ -->
+                <footer class="cb-footer">
+                    <div class="cb-container cb-footer__inner">
+                        <div class="cb-footer__brand">
+                            <img src="/careerbook_theme/static/src/img/cb_wordmark_light.png"
+                                 alt="Career Book"/>
+                            <p>Business software that fits how you actually work.</p>
+                        </div>
+
+                        <nav class="cb-footer__links" aria-label="Footer">
+                            <a href="#about">About</a>
+                            <a href="#capabilities">Platform</a>
+                            <a href="#difference">Why CareerBook</a>
+                            <a href="#benefits">Benefits</a>
+                            <a t-att-href="login_url">Sign In</a>
+                        </nav>
+                    </div>
+
+                    <div class="cb-footer__bar">
+                        <div class="cb-container cb-footer__bar-inner">
+                            <span>© <t t-esc="year"/> CareerBook Co. All rights reserved.</span>
+                            <span>
+                                Odoo developed by
+                                <a href="https://www.careerbookpro.com" target="_blank"
+                                   rel="noopener"><strong>CareerBook Co</strong></a>
+                            </span>
+                        </div>
+                    </div>
+                </footer>
+
+                <!-- ============================================================
+                     Request Access placeholder
+                     Deliberately inert: the real flow is not decided yet, and a
+                     button that silently does nothing is worse than one that
+                     says so.
+                     ============================================================ -->
+                <div class="cb-modal js-cb-modal" role="dialog" aria-modal="true"
+                     aria-labelledby="cb-modal-title" hidden="hidden">
+                    <div class="cb-modal__backdrop js-cb-modal-close"/>
+                    <div class="cb-modal__box">
+                        <button type="button" class="cb-modal__x js-cb-modal-close"
+                                aria-label="Close">×</button>
+                        <div class="cb-modal__icon">✉</div>
+                        <h3 class="cb-modal__title" id="cb-modal-title">Request Access</h3>
+                        <p class="cb-modal__text">
+                            This form is not connected yet. Once the request flow is
+                            finalised, this button will submit directly to the
+                            CareerBook team.
+                        </p>
+                        <p class="cb-modal__text cb-modal__text--muted">
+                            In the meantime, reach us at
+                            <a href="https://www.careerbookpro.com" target="_blank"
+                               rel="noopener">careerbookpro.com</a>.
+                        </p>
+                        <button type="button" class="cb-btn cb-btn--primary js-cb-modal-close">
+                            Close
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,532 @@
+///
+/// CareerBook Home Dashboard
+/// =================================================================
+/// Career Book | Brand Book | Version 3.2 | 2026
+/// Navy #002244 = structure · Teal #00BFA5 = action · 8px spacing scale.
+///
+/// Note: this file is loaded into web.assets_backend, where the CareerBook
+/// SCSS variables ($cb-navy etc.) are already in scope via
+/// careerbook_theme/static/src/scss/cb_variables.scss. Hard-coded hexes are
+/// used only for the few values the theme does not expose, so the dashboard
+/// still renders correctly if the theme is ever uninstalled.
+///
+
+$cb-dash-navy:  #002244 !default;
+$cb-dash-teal:  #00BFA5 !default;
+$cb-dash-gray:  #757575 !default;
+$cb-dash-bg:    #FAFAFA !default;
+
+.cb-dash {
+    height: 100%;
+    overflow: hidden;
+    background: $cb-dash-bg;
+    display: flex;
+    flex-direction: column;
+
+    // ==============================================================
+    // States
+    // ==============================================================
+    &__loading,
+    &__error {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        color: $cb-dash-gray;
+        text-align: center;
+        padding: 32px;
+
+        > .fa { font-size: 40px; color: #F2A413; }
+        h3 { color: $cb-dash-navy; margin: 0; }
+        p { margin: 0; max-width: 420px; }
+    }
+
+    &__error-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    &__spinner {
+        width: 34px;
+        height: 34px;
+        border: 3px solid rgba($cb-dash-navy, .12);
+        border-top-color: $cb-dash-teal;
+        border-radius: 50%;
+        animation: cb-dash-spin .8s linear infinite;
+    }
+
+    @keyframes cb-dash-spin { to { transform: rotate(360deg); } }
+
+    &__scroll {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    // ==============================================================
+    // Hero
+    // ==============================================================
+    &__hero {
+        background: linear-gradient(135deg, $cb-dash-navy 0%, #033159 100%);
+        border-bottom: 3px solid $cb-dash-teal;
+        padding: 40px 32px 32px;
+        color: #fff;
+
+        // A soft teal bloom, echoing the login screen's aurora.
+        position: relative;
+        overflow: hidden;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: -60%;
+            inset-inline-end: -10%;
+            width: 520px;
+            height: 520px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba($cb-dash-teal, .18) 0%, transparent 70%);
+            pointer-events: none;
+        }
+    }
+
+    &__hero-inner {
+        max-width: 1200px;   // Brand Book p.55 desktop grid
+        margin: 0 auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 32px;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 1;
+    }
+
+    &__eyebrow {
+        margin: 0 0 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: rgba($cb-dash-teal, .95);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -.02em;
+        color: #fff;
+    }
+
+    &__subtitle {
+        margin: 6px 0 0;
+        font-size: 14.5px;
+        color: rgba(255, 255, 255, .74);
+    }
+
+    // --- Search ---------------------------------------------------
+    &__search {
+        position: relative;
+        flex: 0 1 380px;
+        min-width: 260px;
+    }
+
+    &__search-input {
+        width: 100%;
+        padding: 12px 40px 12px 42px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, .18);
+        background: rgba(255, 255, 255, .10);
+        color: #fff;
+        font-size: 14px;
+        transition: background .15s ease, border-color .15s ease;
+
+        &::placeholder { color: rgba(255, 255, 255, .55); }
+
+        &:focus {
+            outline: none;
+            background: rgba(255, 255, 255, .16);
+            border-color: $cb-dash-teal;
+            box-shadow: 0 0 0 3px rgba($cb-dash-teal, .22);
+        }
+    }
+
+    &__search-icon {
+        position: absolute;
+        inset-inline-start: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: rgba(255, 255, 255, .6);
+        pointer-events: none;
+    }
+
+    &__search-clear {
+        position: absolute;
+        inset-inline-end: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: 0;
+        color: rgba(255, 255, 255, .6);
+        padding: 4px 8px;
+        cursor: pointer;
+
+        &:hover { color: #fff; }
+    }
+
+    // ==============================================================
+    // Body
+    // ==============================================================
+    &__body {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px;
+    }
+
+    &__section { margin-bottom: 40px; }
+
+    &__section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 16px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: .10em;
+        text-transform: uppercase;
+        color: $cb-dash-gray;
+    }
+
+    &__group-icon,
+    &__fav-icon { color: $cb-dash-teal; font-size: 14px; }
+
+    &__count {
+        margin-inline-start: 2px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: rgba($cb-dash-navy, .07);
+        color: $cb-dash-navy;
+        font-size: 11px;
+        letter-spacing: 0;
+    }
+
+    // ==============================================================
+    // Stats
+    // ==============================================================
+    &__stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 16px;
+        margin-bottom: 40px;
+    }
+
+    &__stat {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 18px 20px;
+        border: 1px solid #E3E7EC;
+        border-radius: 10px;
+        background: #fff;
+        text-align: start;
+        transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease;
+
+        &--clickable {
+            cursor: pointer;
+
+            &:hover {
+                border-color: rgba($cb-dash-teal, .5);
+                box-shadow: 0 4px 14px rgba(0, 34, 68, .08);
+                transform: translateY(-1px);
+            }
+        }
+
+        &:not(&--clickable) { cursor: default; }
+    }
+
+    &__stat-icon {
+        color: $cb-dash-teal;
+        font-size: 16px;
+        margin-bottom: 6px;
+    }
+
+    &__stat-value {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: $cb-dash-navy;
+    }
+
+    &__stat-label {
+        font-size: 12.5px;
+        color: $cb-dash-gray;
+    }
+
+    // ==============================================================
+    // Quick actions
+    // ==============================================================
+    &__quick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    &__quick-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 18px;
+        border-radius: 8px;
+        border: 1px solid #E3E7EC;
+        background: #fff;
+        color: $cb-dash-navy;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all .15s ease;
+
+        .fa { color: $cb-dash-teal; }
+
+        &:hover {
+            background: $cb-dash-navy;
+            border-color: $cb-dash-navy;
+            color: #fff;
+            .fa { color: $cb-dash-teal; }
+        }
+    }
+
+    // ==============================================================
+    // App grid
+    // ==============================================================
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        gap: 14px;
+    }
+
+    &__card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 22px 12px 18px;
+        border: 1px solid #E3E7EC;
+        border-radius: 12px;
+        background: #fff;
+        cursor: pointer;
+        text-align: center;
+        transition: all .16s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: rgba($cb-dash-teal, .55);
+            box-shadow: 0 8px 22px rgba(0, 34, 68, .10);
+            transform: translateY(-2px);
+            outline: none;
+
+            .cb-dash__pin { opacity: 1; }
+        }
+
+        &:active { transform: translateY(0); }
+    }
+
+    &__card-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    // Fallback tile for apps that ship no icon — keeps the grid even.
+    &__mono {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: linear-gradient(135deg, $cb-dash-navy 0%, #033159 100%);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: .02em;
+    }
+
+    &__card-name {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.3;
+        color: $cb-dash-navy;
+        // Two lines max, so a long app name cannot make one card taller
+        // than the rest of the row.
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    // --- Pin ------------------------------------------------------
+    &__pin {
+        position: absolute;
+        top: 6px;
+        inset-inline-end: 6px;
+        width: 26px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #CBD3DB;
+        font-size: 12px;
+        cursor: pointer;
+        opacity: 0;
+        transition: all .15s ease;
+
+        &:hover { background: rgba($cb-dash-navy, .06); color: #F2A413; }
+
+        &--on {
+            opacity: 1;
+            color: #F2A413;
+        }
+    }
+
+    // Touch devices have no hover, so the pin must always be reachable.
+    @media (hover: none) {
+        &__pin { opacity: 1; }
+    }
+
+    // ==============================================================
+    // Search results
+    // ==============================================================
+    &__results {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 10px;
+    }
+
+    &__result {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid #E3E7EC;
+        border-radius: 10px;
+        background: #fff;
+        cursor: pointer;
+        text-align: start;
+        transition: all .15s ease;
+
+        &:hover {
+            border-color: rgba($cb-dash-teal, .55);
+            box-shadow: 0 4px 14px rgba(0, 34, 68, .08);
+        }
+
+        > .fa-angle-right { color: #CBD3DB; margin-inline-start: auto; }
+    }
+
+    &__result-icon {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .cb-dash__mono {
+            width: 32px;
+            height: 32px;
+            font-size: 12px;
+            border-radius: 7px;
+        }
+    }
+
+    &__result-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__result-label {
+        font-size: 13.5px;
+        font-weight: 500;
+        color: $cb-dash-navy;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__result-sub {
+        font-size: 11.5px;
+        color: $cb-dash-gray;
+    }
+
+    // ==============================================================
+    // Empty & footer
+    // ==============================================================
+    &__empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 56px 24px;
+        color: $cb-dash-gray;
+        text-align: center;
+
+        > .fa { font-size: 34px; color: #CBD3DB; }
+        h3 { color: $cb-dash-navy; margin: 4px 0 0; font-size: 17px; }
+        p { margin: 0; max-width: 380px; font-size: 13.5px; }
+    }
+
+    &__footer {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px 32px 40px;
+        text-align: center;
+        font-size: 12px;
+        color: $cb-dash-gray;
+
+        a { color: $cb-dash-navy; text-decoration: none; }
+        a:hover { color: $cb-dash-teal; }
+    }
+
+    // ==============================================================
+    // Responsive
+    // ==============================================================
+    @media (max-width: 768px) {
+        &__hero { padding: 24px 16px 20px; }
+        &__hero-inner { flex-direction: column; align-items: stretch; gap: 18px; }
+        &__title { font-size: 23px; }
+        &__search { flex: 1 1 auto; }
+        &__body { padding: 20px 16px; }
+        &__section { margin-bottom: 30px; }
+        &__grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+        &__card { padding: 16px 8px 14px; }
+        &__stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    }
+}
+
+// ==================================================================
+// RTL — Arabic is a first-class language for this deployment.
+// Logical properties cover most of it; these are the exceptions.
+// ==================================================================
+.o_rtl .cb-dash {
+    &__search-input { padding: 12px 42px 12px 40px; }
+    &__result > .fa-angle-right { transform: scaleX(-1); }
+}

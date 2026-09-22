@@ -1,0 +1,1023 @@
+///
+/// CareerBook Landing Page
+/// =================================================================
+/// Career Book | Brand Book | Version 3.2 | 2026
+///
+/// Standalone by design: this page does not load Bootstrap, so every value
+/// is declared here rather than inherited. Brand hexes are hard-coded for
+/// the same reason — the SCSS variable layer belongs to the backend bundle.
+///
+/// Navy #002244 = structure · Teal #00BFA5 = action · Gray #757575 = support
+///
+
+// =================================================================
+// Tokens
+// =================================================================
+$navy:      #002244;
+$navy-600:  #033159;
+$navy-800:  #001530;
+$navy-50:   #eef3f8;
+$teal:      #00BFA5;
+$teal-300:  #6ee1d1;
+$teal-700:  #009683;
+$gray:      #757575;
+$off-white: #FAFAFA;
+$line:      #E3E7EC;
+$white:     #ffffff;
+
+$container: 1200px;   // Brand Book p.55
+$radius:    12px;
+
+// 8px spacing scale (Brand Book p.54)
+$s-xs:  8px;
+$s-sm:  16px;
+$s-md:  24px;
+$s-lg:  32px;
+$s-xl:  48px;
+$s-2xl: 64px;
+$s-3xl: 96px;
+
+// =================================================================
+// Base
+// =================================================================
+.cb-landing-html,
+.cb-landing-html body {
+    margin: 0;
+    padding: 0;
+}
+
+.cb-landing {
+    // Saira / Cairo come from careerbook_theme's cb_fonts.scss, which the
+    // bundle loads first. The stack degrades gracefully if it is absent.
+    font-family: "Saira", "Cairo", system-ui, -apple-system, "Segoe UI",
+                 Roboto, sans-serif;
+    color: $navy-800;
+    background: $white;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    // Anchor targets must clear the sticky header.
+    section { scroll-margin-top: 88px; }
+
+    img { max-width: 100%; display: block; }
+}
+
+.cb-container {
+    width: 100%;
+    max-width: $container;
+    margin: 0 auto;
+    padding-inline: $s-md;
+}
+
+// =================================================================
+// Type
+// =================================================================
+.cb-h2 {
+    margin: 0 0 $s-sm;
+    font-size: clamp(26px, 3.4vw, 38px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    color: $navy;
+
+    &--light { color: $white; }
+}
+
+.cb-lead {
+    margin: 0;
+    font-size: 16.5px;
+    color: $gray;
+    max-width: 660px;
+
+    &--light { color: rgba($white, .72); }
+}
+
+.cb-body {
+    margin: 0 0 $s-sm;
+    font-size: 15.5px;
+    color: #4A5560;
+}
+
+.cb-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: $s-xs;
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: $teal-700;
+
+    &--light { color: $teal-300; }
+}
+
+.cb-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $teal;
+    // A quiet "system is live" pulse; disabled under reduced motion below.
+    animation: cb-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes cb-pulse {
+    0%, 100% { opacity: 1;  transform: scale(1); }
+    50%      { opacity: .45; transform: scale(.82); }
+}
+
+.cb-accent { color: $teal; }
+
+// =================================================================
+// Buttons
+// =================================================================
+.cb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $s-xs;
+    padding: 11px 22px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .14s ease, background .16s ease,
+                border-color .16s ease, color .16s ease, box-shadow .16s ease;
+
+    &:active { transform: translateY(1px); }
+
+    &--lg { padding: 15px 30px; font-size: 15.5px; }
+
+    &--primary {
+        background: $navy;
+        color: $white;
+        &:hover { background: $navy-600; }
+    }
+
+    &--accent {
+        background: $teal;
+        color: $navy;
+        box-shadow: 0 6px 20px rgba($teal, .32);
+        &:hover {
+            background: $teal-300;
+            box-shadow: 0 8px 26px rgba($teal, .40);
+        }
+    }
+
+    &--outline {
+        background: transparent;
+        border-color: rgba($white, .34);
+        color: $white;
+        &:hover {
+            border-color: $white;
+            background: rgba($white, .10);
+        }
+    }
+
+    &--ghost {
+        background: transparent;
+        border-color: rgba($white, .26);
+        color: $white;
+        &:hover { background: rgba($white, .12); }
+    }
+}
+
+// Arrow that nudges on hover — the only decorative motion on a CTA.
+.cb-arrow {
+    width: 14px;
+    height: 14px;
+    position: relative;
+    display: inline-block;
+    transition: transform .16s ease;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        inset-inline-start: 1px;
+        width: 7px;
+        height: 7px;
+        border-top: 2px solid currentColor;
+        border-inline-end: 2px solid currentColor;
+        transform: rotate(45deg);
+    }
+}
+
+.cb-btn:hover .cb-arrow { transform: translateX(3px); }
+
+// In RTL the arrow must point the other way.
+[dir="rtl"] .cb-arrow::after { transform: rotate(-135deg); }
+[dir="rtl"] .cb-btn:hover .cb-arrow { transform: translateX(-3px); }
+
+// =================================================================
+// Sticky navigation
+// =================================================================
+.cb-nav {
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    z-index: 100;
+    background: transparent;
+    transition: background .22s ease, box-shadow .22s ease,
+                border-color .22s ease;
+    border-bottom: 1px solid transparent;
+
+    &--scrolled {
+        background: rgba($navy, .94);
+        backdrop-filter: blur(10px);
+        border-bottom-color: rgba($teal, .30);
+        box-shadow: 0 2px 18px rgba(0, 0, 0, .18);
+    }
+
+    &__inner {
+        max-width: $container;
+        margin: 0 auto;
+        padding: 14px $s-md;
+        display: flex;
+        align-items: center;
+        gap: $s-md;
+    }
+
+    &__brand img { height: 30px; width: auto; }
+
+    &__links {
+        display: flex;
+        align-items: center;
+        gap: $s-md;
+        margin-inline-start: auto;
+
+        a {
+            color: rgba($white, .80);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            position: relative;
+            padding-bottom: 3px;
+
+            // The brand's signature teal underline (Brand Book p.38).
+            &::after {
+                content: "";
+                position: absolute;
+                inset-inline: 0;
+                bottom: 0;
+                height: 2px;
+                border-radius: 2px;
+                background: $teal;
+                transform: scaleX(0);
+                transform-origin: inline-start;
+                transition: transform .18s ease;
+            }
+
+            &:hover {
+                color: $white;
+                &::after { transform: scaleX(1); }
+            }
+        }
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    // --- Burger ---------------------------------------------------
+    &__burger {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        width: 40px;
+        height: 40px;
+        padding: 0 9px;
+        background: transparent;
+        border: 1px solid rgba($white, .24);
+        border-radius: 8px;
+        cursor: pointer;
+        margin-inline-start: auto;
+
+        span {
+            display: block;
+            height: 2px;
+            width: 100%;
+            background: $white;
+            border-radius: 2px;
+            transition: transform .18s ease, opacity .18s ease;
+        }
+
+        &--open {
+            span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+            span:nth-child(2) { opacity: 0; }
+            span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        }
+    }
+
+    &__mobile {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        padding: 0 $s-md;
+        background: rgba($navy, .98);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba($teal, .28);
+        // Animated max-height rather than display, so the open/close reads
+        // as a movement instead of a jump.
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .26s ease, padding .26s ease;
+
+        a {
+            color: rgba($white, .88);
+            text-decoration: none;
+            font-size: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba($white, .08);
+        }
+
+        .cb-btn { margin-top: 10px; width: 100%; }
+
+        &--open {
+            max-height: 480px;
+            padding-block: $s-sm $s-md;
+        }
+    }
+}
+
+// =================================================================
+// Hero
+// =================================================================
+.cb-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, $navy 0%, $navy-600 62%, $navy-800 100%);
+    color: $white;
+    padding: 150px $s-md $s-3xl;
+    text-align: center;
+
+    &__glow {
+        position: absolute;
+        top: -30%;
+        inset-inline-start: 50%;
+        transform: translateX(-50%);
+        // NB: `#{}` escapes the CSS min() from libsass, which otherwise tries to
+        // evaluate it as its own min() function and errors on mixed units.
+        width: #{"min(1000px, 130vw)"};
+        height: 780px;
+        background: radial-gradient(circle, rgba($teal, .20) 0%, transparent 62%);
+        pointer-events: none;
+    }
+
+    // Faint grid — a nod to the brand's "structured, analytical" personality.
+    &__grid-lines {
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba($white, .035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba($white, .035) 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 72%);
+        -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 72%);
+        pointer-events: none;
+    }
+
+    &__inner {
+        position: relative;
+        z-index: 1;
+        max-width: 880px;
+        margin: 0 auto;
+    }
+
+    &__title {
+        margin: 0 0 $s-md;
+        font-size: clamp(34px, 6vw, 60px);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -.03em;
+        color: $white;
+    }
+
+    &__lead {
+        margin: 0 auto $s-lg;
+        max-width: 660px;
+        font-size: clamp(16px, 2vw, 18.5px);
+        color: rgba($white, .76);
+    }
+
+    &__cta {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: $s-3xl;
+    }
+
+    &__proof {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: $s-xl;
+        padding-top: $s-lg;
+        border-top: 1px solid rgba($white, .12);
+    }
+}
+
+.cb-proof {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 150px;
+
+    &__value {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1;
+        color: $teal;
+        letter-spacing: -.02em;
+    }
+
+    &__label {
+        font-size: 12.5px;
+        color: rgba($white, .62);
+    }
+}
+
+// =================================================================
+// Sections
+// =================================================================
+.cb-section {
+    padding: $s-3xl 0;
+
+    &--alt  { background: $off-white; border-block: 1px solid $line; }
+    &--dark { background: linear-gradient(170deg, $navy 0%, $navy-800 100%); }
+
+    &__head {
+        max-width: 720px;
+        margin: 0 auto $s-xl;
+        text-align: center;
+    }
+}
+
+// --- Split (about) ----------------------------------------------
+.cb-split {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: $s-2xl;
+    align-items: start;
+
+    @media (max-width: 900px) {
+        grid-template-columns: 1fr;
+        gap: $s-lg;
+    }
+}
+
+.cb-panel {
+    border: 1px solid $line;
+    border-radius: $radius;
+    background: $white;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 34, 68, .07);
+
+    &__row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: $s-sm;
+        padding: 15px $s-md;
+        border-bottom: 1px solid $line;
+
+        &:last-child { border-bottom: 0; }
+        &:nth-child(odd) { background: rgba($navy-50, .55); }
+    }
+
+    &__k {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: $gray;
+        flex: 0 0 auto;
+    }
+
+    &__v {
+        font-size: 14px;
+        font-weight: 500;
+        color: $navy;
+        text-align: end;
+    }
+}
+
+// --- Capability cards -------------------------------------------
+.cb-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: $s-md;
+}
+
+.cb-card {
+    padding: $s-lg $s-md;
+    border: 1px solid $line;
+    border-radius: $radius;
+    background: $white;
+    transition: transform .18s ease, box-shadow .18s ease,
+                border-color .18s ease;
+
+    &:hover {
+        transform: translateY(-3px);
+        border-color: rgba($teal, .48);
+        box-shadow: 0 14px 34px rgba(0, 34, 68, .10);
+    }
+
+    &__icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: $s-sm;
+        border-radius: 10px;
+        background: linear-gradient(135deg, $navy 0%, $navy-600 100%);
+        color: $teal;
+        font-size: 19px;
+        line-height: 1;
+    }
+
+    &__title {
+        margin: 0 0 6px;
+        font-size: 17px;
+        font-weight: 600;
+        color: $navy;
+        letter-spacing: -.01em;
+    }
+
+    &__text {
+        margin: 0;
+        font-size: 14.5px;
+        color: $gray;
+    }
+}
+
+// =================================================================
+// Comparison table
+// A CSS grid rather than a <table>: it collapses to a readable stacked
+// card on mobile, which a real table cannot do without horizontal scroll.
+// =================================================================
+.cb-compare {
+    border: 1px solid rgba($white, .13);
+    border-radius: $radius;
+    overflow: hidden;
+    background: rgba($white, .03);
+
+    &__head,
+    &__row {
+        display: grid;
+        grid-template-columns: 1.05fr 1.2fr 1.2fr;
+    }
+
+    &__head {
+        background: rgba($white, .06);
+        border-bottom: 1px solid rgba($white, .13);
+
+        .cb-compare__col {
+            padding: 14px $s-md;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .10em;
+            text-transform: uppercase;
+            color: rgba($white, .62);
+        }
+    }
+
+    &__badge {
+        display: inline-block;
+        padding: 3px 12px;
+        border-radius: 999px;
+        background: $teal;
+        color: $navy;
+        letter-spacing: .08em;
+    }
+
+    &__row {
+        border-bottom: 1px solid rgba($white, .09);
+        &:last-child { border-bottom: 0; }
+        &:hover { background: rgba($white, .035); }
+    }
+
+    &__col {
+        padding: $s-sm $s-md;
+        font-size: 14px;
+        color: rgba($white, .72);
+
+        &--feature {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            border-inline-end: 1px solid rgba($white, .09);
+
+            strong {
+                color: $white;
+                font-weight: 600;
+                font-size: 14.5px;
+            }
+            span { font-size: 12.5px; color: rgba($white, .48); }
+        }
+
+        &--cb { background: rgba($teal, .07); }
+
+        // A leading mark makes the verdict scannable without reading.
+        &--no::before,
+        &--yes::before {
+            display: inline-block;
+            margin-inline-end: 8px;
+            font-weight: 700;
+        }
+
+        &--no {
+            color: rgba($white, .55);
+            &::before { content: "—"; color: rgba($white, .32); }
+        }
+
+        &--yes {
+            background: rgba($teal, .07);
+            color: rgba($white, .90);
+            border-inline-start: 1px solid rgba($teal, .18);
+            &::before { content: "✓"; color: $teal; }
+
+            em { color: $teal-300; font-style: normal; font-weight: 600; }
+        }
+    }
+
+    // --- Stacked on narrow screens -------------------------------
+    @media (max-width: 860px) {
+        &__head { display: none; }
+
+        &__row {
+            grid-template-columns: 1fr;
+            padding: $s-xs 0;
+        }
+
+        &__col {
+            border: 0 !important;
+            padding-block: 10px;
+
+            &--feature {
+                padding-bottom: 4px;
+                strong { font-size: 16px; }
+            }
+
+            // Label the two columns that no longer have a header.
+            &--no::after,
+            &--yes::after {
+                display: block;
+                margin-top: 4px;
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: .10em;
+                text-transform: uppercase;
+            }
+            &--no::after  { content: "Standard Odoo"; color: rgba($white, .30); }
+            &--yes::after { content: "CareerBook";    color: rgba($teal, .75); }
+
+            &--yes {
+                margin-inline: $s-md;
+                border-radius: 8px;
+                padding-inline: 14px;
+            }
+        }
+    }
+}
+
+// =================================================================
+// Audience
+// =================================================================
+.cb-audience {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: $s-md;
+
+    &__item {
+        padding-inline-start: $s-sm;
+        border-inline-start: 3px solid $teal;
+
+        h3 {
+            margin: 0 0 6px;
+            font-size: 16.5px;
+            font-weight: 600;
+            color: $navy;
+        }
+        p { margin: 0; font-size: 14.5px; color: $gray; }
+    }
+}
+
+// =================================================================
+// Benefits
+// =================================================================
+.cb-benefits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: $s-lg $s-md;
+}
+
+.cb-benefit {
+    position: relative;
+    padding: $s-md;
+    border: 1px solid $line;
+    border-radius: $radius;
+    background: $white;
+
+    &__num {
+        display: inline-block;
+        margin-bottom: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .10em;
+        color: $teal;
+    }
+
+    h3 {
+        margin: 0 0 8px;
+        font-size: 17px;
+        font-weight: 600;
+        color: $navy;
+        letter-spacing: -.01em;
+    }
+
+    p { margin: 0; font-size: 14.5px; color: $gray; }
+}
+
+// =================================================================
+// Final CTA
+// =================================================================
+.cb-cta {
+    position: relative;
+    overflow: hidden;
+    padding: $s-3xl 0;
+    background: linear-gradient(135deg, $navy 0%, $navy-600 100%);
+    color: $white;
+    text-align: center;
+
+    &__glow {
+        position: absolute;
+        inset-inline-start: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: #{"min(760px, 120vw)"};
+        height: 520px;
+        background: radial-gradient(circle, rgba($teal, .20) 0%, transparent 66%);
+        pointer-events: none;
+    }
+
+    &__inner { position: relative; z-index: 1; }
+
+    &__title {
+        margin: 0 0 12px;
+        font-size: clamp(25px, 3.6vw, 36px);
+        font-weight: 600;
+        letter-spacing: -.02em;
+        color: $white;
+    }
+
+    &__text {
+        margin: 0 auto $s-lg;
+        max-width: 560px;
+        font-size: 16px;
+        color: rgba($white, .74);
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+// =================================================================
+// Footer
+// =================================================================
+.cb-footer {
+    background: $navy-800;
+    color: rgba($white, .68);
+    border-top: 2px solid $teal;
+
+    &__inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: $s-xl;
+        flex-wrap: wrap;
+        padding-block: $s-xl;
+    }
+
+    &__brand {
+        img { height: 28px; width: auto; margin-bottom: 10px; }
+        p { margin: 0; font-size: 13.5px; color: rgba($white, .52); max-width: 300px; }
+    }
+
+    &__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $s-md;
+
+        a {
+            color: rgba($white, .68);
+            text-decoration: none;
+            font-size: 14px;
+            &:hover { color: $teal-300; }
+        }
+    }
+
+    &__bar {
+        border-top: 1px solid rgba($white, .09);
+        padding-block: $s-sm;
+    }
+
+    &__bar-inner {
+        display: flex;
+        justify-content: space-between;
+        gap: $s-sm;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+        color: rgba($white, .44);
+
+        a { color: rgba($white, .72); text-decoration: none; }
+        a:hover { color: $teal-300; }
+    }
+}
+
+// =================================================================
+// Request Access modal
+// =================================================================
+.cb-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $s-md;
+
+    &[hidden] { display: none; }
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba($navy-800, .72);
+        backdrop-filter: blur(4px);
+    }
+
+    &__box {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 440px;
+        padding: $s-xl $s-lg $s-lg;
+        border-radius: 14px;
+        background: $white;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 34, 68, .34);
+        animation: cb-modal-in .2s ease;
+    }
+
+    &__x {
+        position: absolute;
+        top: 10px;
+        inset-inline-end: 12px;
+        width: 32px;
+        height: 32px;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        font-size: 22px;
+        line-height: 1;
+        color: $gray;
+        cursor: pointer;
+
+        &:hover { background: $navy-50; color: $navy; }
+    }
+
+    &__icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto $s-sm;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba($teal, .12);
+        color: $teal-700;
+        font-size: 22px;
+    }
+
+    &__title {
+        margin: 0 0 10px;
+        font-size: 20px;
+        font-weight: 600;
+        color: $navy;
+    }
+
+    &__text {
+        margin: 0 0 12px;
+        font-size: 14.5px;
+        color: $gray;
+
+        &--muted { font-size: 13px; }
+        a { color: $teal-700; }
+    }
+
+    .cb-btn { margin-top: 6px; }
+}
+
+@keyframes cb-modal-in {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+// =================================================================
+// Reveal on scroll
+// =================================================================
+.cb-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .5s ease, transform .5s ease;
+}
+
+.cb-in {
+    opacity: 1;
+    transform: none;
+}
+
+// =================================================================
+// Responsive
+// =================================================================
+@media (max-width: 900px) {
+    .cb-nav {
+        &__links,
+        &__actions { display: none; }
+
+        &__burger { display: flex; }
+        &__mobile { display: flex; }
+    }
+
+    .cb-hero {
+        padding-top: 120px;
+
+        &__proof { gap: $s-md $s-lg; }
+    }
+
+    .cb-section { padding: $s-2xl 0; }
+}
+
+@media (max-width: 560px) {
+    .cb-hero {
+        padding-inline: $s-sm;
+        &__cta .cb-btn { width: 100%; }
+    }
+
+    .cb-cta__actions .cb-btn { width: 100%; }
+
+    .cb-footer__inner { flex-direction: column; gap: $s-md; }
+}
+
+// =================================================================
+// Accessibility
+// =================================================================
+@media (prefers-reduced-motion: reduce) {
+    .cb-landing *,
+    .cb-landing *::before,
+    .cb-landing *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .cb-reveal { opacity: 1; transform: none; }
+}
+
+// Visible focus for keyboard users — the page is navigable without a mouse.
+.cb-landing a:focus-visible,
+.cb-landing button:focus-visible {
+    outline: 3px solid rgba($teal, .65);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+// =================================================================
+// RTL
+// Logical properties carry most of the layout; these are the exceptions
+// where a physical transform was unavoidable.
+// =================================================================
+[dir="rtl"] .cb-landing {
+    .cb-nav__links a::after { transform-origin: right; }
+    .cb-hero__glow,
+    .cb-cta__glow { transform: translateX(50%); }
+    .cb-cta__glow { transform: translate(50%, -50%); }
+}
