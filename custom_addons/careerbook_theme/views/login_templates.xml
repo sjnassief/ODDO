@@ -2,9 +2,61 @@
 <odoo>
 
     <!-- =====================================================================
-         Login / auth layout — CareerBook front door
+         Login / auth shell — CareerBook front door
          Navy field, teal aurora, monogram watermark, brand lockup.
+
+         Pulled out into its own template (rather than inlined in
+         cb_login_layout below) so the `careerbook_theme_website` bridge
+         module can reuse the exact same markup for the `website`-app
+         variant of the login page instead of maintaining a second copy.
+         Forwards its caller's slot (`t-out="0"`) as the login form content,
+         right in the middle of the card.
          ===================================================================== -->
+    <template id="cb_auth_shell" name="CareerBook: auth shell">
+        <div class="o_cb_auth">
+            <div class="o_cb_auth_inner">
+
+                <!-- Brand lockup -->
+                <div class="o_cb_auth_brand">
+                    <img src="/careerbook_theme/static/src/img/cb_wordmark_light.png"
+                         alt="Career Book"/>
+                    <div class="o_cb_auth_tagline">Built for Scale</div>
+                </div>
+
+                <div t-attf-class="card {{login_card_classes}} o_database_list">
+                    <div class="card-body">
+                        <!-- The CareerBook lockup sits above the card, so the
+                             default company-logo block is intentionally dropped
+                             here to avoid a duplicate mark. -->
+                        <h1 class="o_cb_auth_heading">Sign in</h1>
+                        <p class="o_cb_auth_sub">Access your CareerBook workspace.</p>
+
+                        <t t-out="0"/>
+
+                        <div class="text-center small mt-4 pt-3 border-top" t-if="not disable_footer">
+                            <t t-if="not disable_database_manager">
+                                <a class="border-end pe-2 me-1" href="/web/database/manager">Manage Databases</a>
+                            </t>
+                            <a href="https://www.careerbookpro.com" target="_blank">careerbookpro.com</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attribution -->
+                <div class="o_cb_auth_credit">
+                    Developed by
+                    <a href="https://www.careerbookpro.com" target="_blank"><strong>CareerBook Co</strong></a>
+                </div>
+
+            </div>
+        </div>
+    </template>
+
+    <!-- Themes the stock (non-website) login page. When the `website` app is
+         also installed, `careerbook_theme_website` (an auto-installing
+         bridge, see that module's README) takes over instead — see its
+         views/login_templates.xml for why this one alone is not enough in
+         that case. -->
     <template id="cb_login_layout" inherit_id="web.login_layout"
               name="CareerBook: login layout">
 
@@ -13,45 +65,10 @@
             <t t-set="body_classname" t-value="'o_cb_auth_body'"/>
         </xpath>
 
-        <!-- Wrap the card: brand lockup above, attribution below -->
         <xpath expr="//div[hasclass('container')]" position="replace">
-            <div class="o_cb_auth">
-                <div class="o_cb_auth_inner">
-
-                    <!-- Brand lockup -->
-                    <div class="o_cb_auth_brand">
-                        <img src="/careerbook_theme/static/src/img/cb_wordmark_light.png"
-                             alt="Career Book"/>
-                        <div class="o_cb_auth_tagline">Built for Scale</div>
-                    </div>
-
-                    <div t-attf-class="card {{login_card_classes}} o_database_list">
-                        <div class="card-body">
-                            <!-- The CareerBook lockup sits above the card, so the
-                                 default company-logo block is intentionally dropped
-                                 here to avoid a duplicate mark. -->
-                            <h1 class="o_cb_auth_heading">Sign in</h1>
-                            <p class="o_cb_auth_sub">Access your CareerBook workspace.</p>
-
-                            <t t-out="0"/>
-
-                            <div class="text-center small mt-4 pt-3 border-top" t-if="not disable_footer">
-                                <t t-if="not disable_database_manager">
-                                    <a class="border-end pe-2 me-1" href="/web/database/manager">Manage Databases</a>
-                                </t>
-                                <a href="https://www.careerbookpro.com" target="_blank">careerbookpro.com</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Attribution -->
-                    <div class="o_cb_auth_credit">
-                        Developed by
-                        <a href="https://www.careerbookpro.com" target="_blank"><strong>CareerBook Co</strong></a>
-                    </div>
-
-                </div>
-            </div>
+            <t t-call="careerbook_theme.cb_auth_shell">
+                <t t-out="0"/>
+            </t>
         </xpath>
     </template>
 

@@ -24,7 +24,18 @@ Implements
     """,
     'author': 'CareerBook Co',
     'website': 'https://www.careerbookpro.com',
-    'category': 'Theme/Backend',
+    # NB: NOT under the "Theme" category root (nor any of its children).
+    # `website` treats every module whose category resolves under
+    # `base.module_category_theme` as a swappable *visual theme*
+    # (`ir.module.module.get_themes_domain()`) and its
+    # `ir.asset._get_active_addons_list()` override strips the assets of
+    # every such module from a website's bundles unless it happens to be
+    # that website's selected `theme_id` (see
+    # `addons/website/models/ir_asset.py`). Since this module is never
+    # assigned as a website's theme, being under "Theme" silently dropped
+    # every CareerBook stylesheet — including the login page's — from every
+    # frontend/portal page as soon as the `website` app was installed.
+    'category': 'Administration',
     'license': 'LGPL-3',
     'depends': ['web', 'base_setup'],
     'data': [
