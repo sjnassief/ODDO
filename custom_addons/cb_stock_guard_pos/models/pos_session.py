@@ -10,8 +10,6 @@ the orders are finally pushed.
 
 from odoo import models
 
-from . import stock_guard as sg
-
 
 class PosSession(models.Model):
     _inherit = "pos.session"

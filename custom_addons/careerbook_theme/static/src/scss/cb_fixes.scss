@@ -256,3 +256,21 @@
         line-height: normal;
     }
 }
+
+// =================================================================
+// 11. Settings "?" doc links
+// =================================================================
+// The little "?" links on settings rows point at the upstream Odoo
+// documentation site; CareerBook deployments should not send users there.
+a.o_doc_link {
+    display: none !important;
+}
+
+// =================================================================
+// 12. Odoo mobile app store badges (hr_expense settings, …)
+// =================================================================
+// Some stock settings pages advertise the Odoo mobile app with store
+// badges. CareerBook deployments should not promote it.
+a.o_expense_mobile_app {
+    display: none !important;
+}

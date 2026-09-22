@@ -121,7 +121,12 @@ class CbBackupDest(models.Model):
     log_count = fields.Integer(compute="_compute_stats")
     last_status = fields.Selection(
         selection=[("success", "Success"), ("failed", "Failed")],
-        compute="_compute_stats",
+        compute="_compute_last_status",
+        # store=True is REQUIRED for the "Last Run Failed" search filter:
+        # a non-stored computed field has no column in the database, so it
+        # is not searchable and any domain on it fails view validation at
+        # install time.
+        store=True,
     )
     total_size = fields.Float(
         string="Disk Used (MB)", compute="_compute_stats",
@@ -159,11 +164,20 @@ class CbBackupDest(models.Model):
         for rec in self:
             logs = rec.log_ids
             rec.log_count = len(logs)
-            rec.last_status = logs[:1].state if logs else False
-            total = sum(
-                logs.filtered(lambda l: l.state == "success").mapped("size_bytes")
+            rec.total_size = round(
+                sum(
+                    logs.filtered(lambda l: l.state == "success").mapped("size_bytes")
+                )
+                / (1024.0 * 1024.0),
+                2,
             )
-            rec.total_size = round(total / (1024.0 * 1024.0), 2)
+
+    # separate compute for the STORED field: Odoo warns (and behaviour gets
+    # murky) when one compute method mixes stored and non-stored fields.
+    @api.depends("log_ids", "log_ids.state")
+    def _compute_last_status(self):
+        for rec in self:
+            rec.last_status = rec.log_ids[:1].state if rec.log_ids else False
 
     # ==================================================================
     # Validation

@@ -61,7 +61,19 @@ def _preview_enabled():
 class PreviewHome(Home):
     """Re-declare /web/login so CSRF can be waived in a preview only."""
 
-    @http.route("/web/login", type="http", auth="none", csrf=False, sitemap=False)
+    # NB: only re-declare the keys this override actually needs to change
+    # (csrf, sitemap). In particular do NOT re-declare `auth` here: Odoo
+    # merges the @route arguments of every class in the controller's MRO,
+    # last-writer-wins, and the merged order depends on module import
+    # order. Re-declaring auth="none" made this class win over website's
+    # auth="public" whenever the import order put it last — and a
+    # `/web/login` served with auth="none" + website=True binds
+    # request.website to a uid=None environment before the controller sets
+    # the public user, which 403s the whole login page (AccessError on
+    # model website). With auth left untouched the value is decided by
+    # web/auth_signup/website alone, whose relative order is fixed by
+    # their dependency chain.
+    @http.route("/web/login", csrf=False, sitemap=False)
     def web_login(self, redirect=None, **kw):
         if request.httprequest.method == "POST" and not _preview_enabled():
             # Outside a preview, reproduce the protection the route just

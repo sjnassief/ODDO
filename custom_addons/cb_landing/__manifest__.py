@@ -45,9 +45,19 @@ default behaviour at ``/`` without uninstalling.
     'category': 'Website',
     'license': 'LGPL-3',
     'depends': ['web'],
+    # NB: in Odoo 17 bundle contents come from the manifest 'assets' dict
+    # (or ir.asset records) — NOT from <link>/<script> children of a
+    # <template id="assets_...">. The old XML style is silently ignored,
+    # which left the landing page completely unstyled.
+    'assets': {
+        'cb_landing.assets_landing': [
+            'careerbook_theme/static/src/scss/cb_fonts.scss',
+            'cb_landing/static/src/scss/landing.scss',
+            'cb_landing/static/src/js/landing.js',
+        ],
+    },
     'data': [
         'views/landing_templates.xml',
-        'views/landing_assets.xml',
     ],
     'installable': True,
     'application': False,

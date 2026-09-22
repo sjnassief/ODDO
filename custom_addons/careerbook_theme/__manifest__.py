@@ -30,6 +30,7 @@ Implements
     'data': [
         'views/webclient_templates.xml',
         'views/login_templates.xml',
+        'views/base_setup_settings.xml',
     ],
     'post_init_hook': 'post_init_hook',
     'assets': {
@@ -52,6 +53,8 @@ Implements
             'careerbook_theme/static/src/scss/cb_fonts.scss',
             'careerbook_theme/static/src/scss/cb_backend.scss',
             'careerbook_theme/static/src/scss/cb_rtl.scss',
+            # Web client chrome rebranding (tab title, user menu links)
+            'careerbook_theme/static/src/js/cb_rebrand.js',
             # Loaded last: corrects layout side effects of the rules above
             # (inherited Arabic line-height breaking fixed-height widgets,
             # stray separator rules, clipped dropdowns). See the file header.

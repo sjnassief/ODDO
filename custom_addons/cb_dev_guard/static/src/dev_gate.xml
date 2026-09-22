@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="cb_dev_gate.Systray">
+        <button type="button"
+                class="o_cb_dev_gate btn"
+                t-on-click="onClick"
+                t-att-title="gate.unlocked ? 'Developer gate: unlocked' : 'Developer gate: locked'"
+                t-att-aria-label="gate.unlocked ? 'Developer gate: unlocked' : 'Developer gate: locked'">
+            <i t-if="gate.unlocked" class="fa fa-fw fa-lock-open" aria-hidden="true"/>
+            <i t-else="" class="fa fa-fw fa-lock" aria-hidden="true"/>
+        </button>
+    </t>
+
+    <t t-name="cb_dev_gate.Dialog">
+        <Dialog title="Developer Gate">
+            <p class="text-muted mb-2">
+                Enter the developer password to unlock app management and
+                developer mode for this session. The developer password is the
+                database password.
+            </p>
+            <p class="text-muted small mb-3" dir="rtl">
+                أدخل كلمة سر قاعدة البيانات لفتح إدارة التطبيقات ووضع المطور
+                لهذه الجلسة.
+            </p>
+            <div t-if="gate.unlocked" class="alert alert-info d-flex align-items-center gap-1">
+                <i class="fa fa-lock-open" aria-hidden="true"/>
+                <span>Currently unlocked — apps and developer mode can be used.</span>
+            </div>
+            <input type="password"
+                   class="form-control"
+                   t-model="state.password"
+                   placeholder="Developer password"
+                   t-att-disabled="state.busy ? 'disabled' : undefined"
+                   autocomplete="off"/>
+            <div t-if="state.error" class="text-danger small mt-2" t-esc="state.error"/>
+            <t t-set-slot="buttons">
+                <button class="btn btn-primary"
+                        t-on-click="unlock"
+                        t-att-disabled="state.busy || !state.password ? 'disabled' : undefined">
+                    Unlock
+                </button>
+                <button t-if="gate.unlocked"
+                        class="btn btn-secondary"
+                        t-on-click="lock"
+                        t-att-disabled="state.busy ? 'disabled' : undefined">
+                    Lock now
+                </button>
+                <button class="btn btn-secondary"
+                        t-on-click="close"
+                        t-att-disabled="state.busy ? 'disabled' : undefined">
+                    Cancel
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>
