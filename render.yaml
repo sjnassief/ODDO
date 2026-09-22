@@ -37,8 +37,11 @@ services:
       # Business apps (crm, sale_management, account, stock, point_of_sale,
       # mass_mailing, ...) stay installable from Settings > Apps; add them
       # here to have them ready on first boot instead.
+      # `website` is included so the public landing page (cb_landing) is
+      # served alongside the Website app; cb_landing_website auto-installs
+      # to pin "/" to the landing and keep /web/login on stock routing.
       - key: ODOO_INIT_MODULES
-        value: base,web,careerbook_theme,cb_dashboard,cb_landing,cb_backup,cb_stock_guard,cb_pos_offline
+        value: base,web,website,careerbook_theme,cb_dashboard,cb_landing,cb_backup,cb_stock_guard,cb_pos_offline
       - key: ODOO_WITHOUT_DEMO
         value: all
       - key: ODOO_WORKERS

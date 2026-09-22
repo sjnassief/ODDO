@@ -182,6 +182,9 @@ fieldservice_maintenance
 #
 #   cb_dashboard      Home dashboard shown after login
 #   cb_landing        Public landing page served at "/"
+#   cb_landing_website  (auto-installs when cb_landing + website are both
+#                       present; pins "/" on the landing page while keeping
+#                       /web/login on stock website routing)
 #   cb_backup         Scheduled database + filestore backups
 #   cb_stock_guard    Blocks overselling as quantities are typed
 #   cb_stock_guard_pos  (auto-installs with point_of_sale)
