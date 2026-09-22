@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- See __manifest__.py for why this exists and why it inherits
+         `website.login_layout` directly instead of `web.login_layout`. -->
+    <template id="cb_login_layout_website" inherit_id="website.login_layout"
+              name="CareerBook: login layout (Website override)">
+
+        <xpath expr="//t[@t-call='website.layout']" position="replace">
+            <t t-call="web.frontend_layout">
+                <t t-set="html_data" t-value="{'style': 'height: 100%;'}"/>
+                <t t-set="body_classname" t-value="'o_cb_auth_body'"/>
+                <t t-set="no_header" t-value="True"/>
+                <t t-set="no_footer" t-value="True"/>
+
+                <t t-call="careerbook_theme.cb_auth_shell">
+                    <t t-out="0"/>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>
