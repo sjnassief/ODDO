@@ -37,6 +37,7 @@
                             <a href="#about">About</a>
                             <a href="#capabilities">Platform</a>
                             <a href="#integrations">Integrations</a>
+                            <a href="#custom">Custom Modules</a>
                             <a href="#difference">Why CareerBook</a>
                             <a href="#benefits">Benefits</a>
                         </nav>
@@ -60,6 +61,7 @@
                         <a href="#about">About</a>
                         <a href="#capabilities">Platform</a>
                         <a href="#integrations">Integrations</a>
+                            <a href="#custom">Custom Modules</a>
                         <a href="#difference">Why CareerBook</a>
                         <a href="#benefits">Benefits</a>
                         <button type="button" class="cb-btn cb-btn--ghost js-cb-request">
@@ -577,6 +579,123 @@
                 </section>
 
                 <!-- ============================================================
+                     Custom modules — the answer to "my business does not work
+                     like the brochure". Placed straight after Integrations
+                     because it is the same objection one step further: if it
+                     cannot connect to it, we build it.
+                     ============================================================ -->
+                <section class="cb-section cb-section--alt" id="custom">
+                    <div class="cb-container">
+                        <div class="cb-split">
+                            <div class="cb-split__text">
+                                <p class="cb-eyebrow">Custom modules &amp; apps</p>
+                                <h2 class="cb-h2">
+                                    And when your business does not work
+                                    like the brochure, we build the part that does
+                                </h2>
+                                <p class="cb-body">
+                                    No two businesses run the same way. A pharmacy
+                                    chain, a contracting firm and a furniture factory
+                                    need different approvals, different documents and
+                                    different numbers on the screen — even when they
+                                    use the same core apps.
+                                </p>
+                                <p class="cb-body">
+                                    CareerBook builds custom modules on top of the
+                                    platform, shaped around how <em>your</em> sector
+                                    actually operates. They install like any other
+                                    app, upgrade with the system, and stay yours.
+                                </p>
+                                <div class="cb-hero__cta">
+                                    <button type="button" class="cb-btn cb-btn--accent js-cb-request">
+                                        Discuss your requirements
+                                        <i class="cb-arrow" aria-hidden="true"/>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="cb-split__panel">
+                                <div class="cb-panel">
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Custom fields &amp; screens</span>
+                                        <span class="cb-panel__v">Your terminology, your data</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Approval workflows</span>
+                                        <span class="cb-panel__v">Matching your real chain of command</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Documents &amp; reports</span>
+                                        <span class="cb-panel__v">Invoices and forms in your format</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Sector modules</span>
+                                        <span class="cb-panel__v">Built for your industry's rules</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Bespoke integrations</span>
+                                        <span class="cb-panel__v">Any system with an interface</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cb-sectors">
+                            <p class="cb-sectors__label">Modules we have shaped for specific sectors</p>
+                            <div class="cb-sectors__grid">
+                                <span class="cb-chip">Retail chains</span>
+                                <span class="cb-chip">Pharmacies</span>
+                                <span class="cb-chip">Restaurants &amp; cafés</span>
+                                <span class="cb-chip">Contracting &amp; construction</span>
+                                <span class="cb-chip">Manufacturing</span>
+                                <span class="cb-chip">Distribution &amp; wholesale</span>
+                                <span class="cb-chip">Clinics &amp; medical centres</span>
+                                <span class="cb-chip">Training centres &amp; academies</span>
+                                <span class="cb-chip">Logistics &amp; transport</span>
+                                <span class="cb-chip">Real estate</span>
+                                <span class="cb-chip">Agencies &amp; professional services</span>
+                                <span class="cb-chip">Field service &amp; maintenance</span>
+                            </div>
+                        </div>
+
+                        <div class="cb-steps">
+                            <div class="cb-step">
+                                <span class="cb-step__num">01</span>
+                                <h3>We map how you work</h3>
+                                <p>
+                                    A short discovery with the people who actually do
+                                    the job — not a questionnaire.
+                                </p>
+                            </div>
+                            <div class="cb-step">
+                                <span class="cb-step__num">02</span>
+                                <h3>Configure first, code second</h3>
+                                <p>
+                                    Anything the platform already does, we configure.
+                                    Custom code is reserved for the genuine gap.
+                                </p>
+                            </div>
+                            <div class="cb-step">
+                                <span class="cb-step__num">03</span>
+                                <h3>Build it as a proper module</h3>
+                                <p>
+                                    Packaged, versioned and upgrade-safe — never a
+                                    patch on top of the core that breaks next release.
+                                </p>
+                            </div>
+                            <div class="cb-step">
+                                <span class="cb-step__num">04</span>
+                                <h3>Hand it over, keep supporting it</h3>
+                                <p>
+                                    Your team is trained on it and the source is
+                                    yours. Ongoing support is a choice, not a lock-in.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
                      The CareerBook difference — the core argument of the page
                      ============================================================ -->
                 <section class="cb-section cb-section--dark" id="difference">
@@ -860,6 +979,7 @@
                             <a href="#about">About</a>
                             <a href="#capabilities">Platform</a>
                             <a href="#integrations">Integrations</a>
+                            <a href="#custom">Custom Modules</a>
                             <a href="#difference">Why CareerBook</a>
                             <a href="#benefits">Benefits</a>
                             <a t-att-href="login_url">Sign In</a>

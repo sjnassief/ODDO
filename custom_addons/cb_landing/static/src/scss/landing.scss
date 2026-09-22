@@ -1034,3 +1034,80 @@ $s-3xl: 96px;
     .cb-cta__glow { transform: translateX(50%); }
     .cb-cta__glow { transform: translate(50%, -50%); }
 }
+
+// =================================================================
+// Custom modules section
+// =================================================================
+.cb-sectors {
+    margin-top: $s-xl;
+    padding-top: $s-lg;
+    border-top: 1px solid $line;
+
+    &__label {
+        margin: 0 0 $s-sm;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .10em;
+        text-transform: uppercase;
+        color: $gray;
+    }
+
+    &__grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+.cb-chip {
+    display: inline-block;
+    padding: 7px 14px;
+    border: 1px solid $line;
+    border-radius: 999px;
+    background: $white;
+    font-size: 14px;
+    font-weight: 500;
+    color: $navy;
+    transition: border-color .18s ease, color .18s ease;
+
+    &:hover {
+        border-color: rgba($teal, .6);
+        color: $navy-600;
+    }
+}
+
+.cb-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: $s-md;
+    margin-top: $s-xl;
+}
+
+.cb-step {
+    padding: $s-md;
+    border: 1px solid $line;
+    border-radius: $radius;
+    background: $white;
+
+    &__num {
+        display: inline-block;
+        margin-bottom: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .10em;
+        color: $teal;
+    }
+
+    h3 {
+        margin: 0 0 8px;
+        font-size: 16.5px;
+        font-weight: 600;
+        color: $navy;
+    }
+
+    p {
+        margin: 0;
+        font-size: 14.5px;
+        color: $gray;
+    }
+}
