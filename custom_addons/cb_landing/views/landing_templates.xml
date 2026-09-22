@@ -2,10 +2,13 @@
 <odoo>
 
     <template id="landing_page" name="CareerBook Landing Page">
+        <!-- Set before the t-call so web.layout's <title> (replaced by
+             careerbook_theme with <title t-esc="title or 'Odoo by CareerBook Co'"/>)
+             renders it instead of the generic default. -->
+        <t t-set="title">CareerBook — Business Software That Fits How You Actually Work</t>
         <t t-call="web.layout">
             <t t-set="html_data" t-value="{'class': 'cb-landing-html'}"/>
             <t t-set="head">
-                <title>CareerBook — Business Software That Fits How You Actually Work</title>
                 <meta name="description"
                       content="CareerBook Co delivers an Odoo platform rebuilt for real operations: Arabic-first, offline-capable point of sale, stock protection that prevents overselling, automated backups and a unified home dashboard."/>
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>

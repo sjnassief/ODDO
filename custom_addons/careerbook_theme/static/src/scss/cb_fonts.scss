@@ -12,13 +12,18 @@
 ///           digital fallback (p.40).
 ///
 
-$cb-fonts-path: '/careerbook_theme/static/src/fonts';
+// NB: the url() values below MUST be literal absolute paths. Odoo's asset
+// compiler rewrites url(...) in SCSS sources by prefixing the file's own
+// directory — UNLESS the value starts with '/'. A $variable + #{} interpolation
+// defeats that check and the compiler produces a doubled path
+// (/careerbook_theme/static/src/scss//careerbook_theme/static/src/fonts/...)
+// so the fonts never actually loaded. Only the $weight part may be interpolated.
 
 // --- Saira (Latin) — stands in for Eurostile Round ---------------
 @each $weight in (400, 500, 600, 700) {
     @font-face {
         font-family: 'Saira';
-        src: url('#{$cb-fonts-path}/saira-latin-#{$weight}-normal.woff2') format('woff2');
+        src: url('/careerbook_theme/static/src/fonts/saira-latin-#{$weight}-normal.woff2') format('woff2');
         font-weight: $weight;
         font-style: normal;
         font-display: swap;
@@ -33,7 +38,7 @@ $cb-fonts-path: '/careerbook_theme/static/src/fonts';
 @each $weight in (400, 600, 700) {
     @font-face {
         font-family: 'Cairo';
-        src: url('#{$cb-fonts-path}/cairo-arabic-#{$weight}-normal.woff2') format('woff2');
+        src: url('/careerbook_theme/static/src/fonts/cairo-arabic-#{$weight}-normal.woff2') format('woff2');
         font-weight: $weight;
         font-style: normal;
         font-display: swap;
