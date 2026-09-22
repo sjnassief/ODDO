@@ -133,6 +133,11 @@ repair
 
 # Accounting / Invoicing
 account
+# Egypt fiscal localization (chart of accounts, taxes, EGP currency setup).
+# Kept separate from l10n_eg_edi_eta (Egyptian Tax Authority e-invoicing):
+# that one needs ETA portal credentials / a signing thumb-drive and is out of
+# scope until the company is actually ready to submit e-invoices.
+l10n_eg
 
 # Human Resources
 hr
