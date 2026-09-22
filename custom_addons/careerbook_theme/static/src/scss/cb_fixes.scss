@@ -90,19 +90,64 @@
 // =================================================================
 // 03. "Lines through the text"
 // =================================================================
-// Two separate sources produce a stroke across a label:
+// Several separate sources produce a stroke across (or under) a label:
 //
 // (a) Odoo marks archived/cancelled records with `text-decoration:
-//     line-through`. That is intended — but the theme's link rule re-adds
-//     `text-decoration` on hover, so a struck-out row gained a second,
-//     misaligned rule. Underline is scoped to real anchors only.
-.o_list_table,
-.o_kanban_view,
-.o_form_view {
-    .o_field_widget:not(a):hover,
-    .o_data_cell:hover,
-    span:hover {
-        text-decoration: inherit;
+//     line-through`. That is intended — but the theme's link rule re-added
+//     `text-decoration` on hover, so ordinary labels gained a stray,
+//     misaligned rule. Kill every non-anchor decoration outright: only a
+//     REAL link (<a href>) may ever be underlined, and only on hover.
+//     Records Odoo itself strikes out (archived/cancelled) keep their
+//     line-through because it is set with higher specificity on the cell.
+.o_web_client {
+    .o_list_table,
+    .o_kanban_view,
+    .o_form_view,
+    .o_control_panel,
+    .o_breadcrumb {
+        span,
+        label,
+        .o_field_widget:not(a),
+        .o_data_cell > *:not(a),
+        h1, h2, h3, h4, h5, h6 {
+            &,
+            &:hover {
+                text-decoration: none;
+            }
+        }
+    }
+
+    // Real anchors: clean by default, underline only on hover.
+    a:not(.btn) {
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+// (b) ARABIC — an underline at the Latin baseline slices straight through
+//     Arabic letterforms (Naskh descenders live below the baseline), so an
+//     underlined Arabic word reads as STRUCK-THROUGH, not underlined. Push
+//     the line well below the glyphs and let it skip ink; on hover keep
+//     links clean instead of striking them.
+:lang(ar),
+[dir="rtl"] {
+    a,
+    a:hover,
+    u,
+    .text-decoration-underline {
+        text-underline-offset: 0.28em;
+        text-decoration-skip-ink: all;
+        text-decoration-thickness: 1px;
+    }
+
+    // In the backend chrome, Arabic links never draw an underline at all —
+    // hover color change is enough, and nothing can cross the words.
+    .o_web_client a:not(.btn),
+    .o_web_client a:not(.btn):hover {
+        text-decoration: none;
     }
 }
 

@@ -7,7 +7,9 @@
                 t-on-click="onClick"
                 t-att-title="gate.unlocked ? 'Developer gate: unlocked' : 'Developer gate: locked'"
                 t-att-aria-label="gate.unlocked ? 'Developer gate: unlocked' : 'Developer gate: locked'">
-            <i t-if="gate.unlocked" class="fa fa-fw fa-lock-open" aria-hidden="true"/>
+            <!-- FontAwesome 4 (shipped with Odoo 17): "fa-unlock", not the
+                 FA5-only "fa-lock-open" which renders as an empty box. -->
+            <i t-if="gate.unlocked" class="fa fa-fw fa-unlock" aria-hidden="true"/>
             <i t-else="" class="fa fa-fw fa-lock" aria-hidden="true"/>
         </button>
     </t>
@@ -24,7 +26,7 @@
                 لهذه الجلسة.
             </p>
             <div t-if="gate.unlocked" class="alert alert-info d-flex align-items-center gap-1">
-                <i class="fa fa-lock-open" aria-hidden="true"/>
+                <i class="fa fa-unlock" aria-hidden="true"/>
                 <span>Currently unlocked — apps and developer mode can be used.</span>
             </div>
             <input type="password"
@@ -34,7 +36,8 @@
                    t-att-disabled="state.busy ? 'disabled' : undefined"
                    autocomplete="off"/>
             <div t-if="state.error" class="text-danger small mt-2" t-esc="state.error"/>
-            <t t-set-slot="buttons">
+            <!-- Dialog's only named slot for the button bar is "footer". -->
+            <t t-set-slot="footer">
                 <button class="btn btn-primary"
                         t-on-click="unlock"
                         t-att-disabled="state.busy || !state.password ? 'disabled' : undefined">

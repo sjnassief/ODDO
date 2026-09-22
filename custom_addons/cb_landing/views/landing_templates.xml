@@ -155,7 +155,7 @@
                                 <div class="cb-panel">
                                     <div class="cb-panel__row">
                                         <span class="cb-panel__k">Platform</span>
-                                        <span class="cb-panel__v">CareerBook 17 — open-source core</span>
+                                        <span class="cb-panel__v">CareerBook Platform — open-source core</span>
                                     </div>
                                     <div class="cb-panel__row">
                                         <span class="cb-panel__k">Licensing</span>
@@ -245,12 +245,52 @@
                             </article>
 
                             <article class="cb-card">
-                                <div class="cb-card__icon">◧</div>
-                                <h3 class="cb-card__title">People &amp; Payroll</h3>
+                                <div class="cb-card__icon">⚙</div>
+                                <h3 class="cb-card__title">Manufacturing</h3>
                                 <p class="cb-card__text">
-                                    Employees, attendance, leave, expenses and
-                                    timesheets — the admin that quietly consumes a
-                                    manager's week.
+                                    Bills of materials, work orders, work centers
+                                    and production costing — tied straight to the
+                                    stock and the ledger.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◧</div>
+                                <h3 class="cb-card__title">Human Resources</h3>
+                                <p class="cb-card__text">
+                                    Employees, contracts, attendance, leave and
+                                    approvals — every HR record in one place instead
+                                    of a drawer of forms.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◭</div>
+                                <h3 class="cb-card__title">Expenses &amp; Timesheets</h3>
+                                <p class="cb-card__text">
+                                    Snap a receipt, log the hours, route it for
+                                    approval — and land it on the right project and
+                                    the right account.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◬</div>
+                                <h3 class="cb-card__title">Projects</h3>
+                                <p class="cb-card__text">
+                                    Tasks, stages, deadlines and billed hours —
+                                    every project visible from kickoff to the final
+                                    invoice.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◮</div>
+                                <h3 class="cb-card__title">Maintenance &amp; Repair</h3>
+                                <p class="cb-card__text">
+                                    Preventive schedules, breakdown requests and
+                                    repair orders that keep machines earning instead
+                                    of waiting.
                                 </p>
                             </article>
 
@@ -279,6 +319,25 @@
                                 <p class="cb-card__text">
                                     Customer tickets with SLAs and a portal, tied to
                                     the orders and invoices they refer to.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◲</div>
+                                <h3 class="cb-card__title">Loyalty &amp; Rewards</h3>
+                                <p class="cb-card__text">
+                                    Points, coupons and promotion programs that run
+                                    at the till and online with no extra bookkeeping.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◳</div>
+                                <h3 class="cb-card__title">Website &amp; eCommerce</h3>
+                                <p class="cb-card__text">
+                                    A public site and online store reading the same
+                                    products, prices and stock as the rest of the
+                                    platform.
                                 </p>
                             </article>
                         </div>
