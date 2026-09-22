@@ -521,6 +521,19 @@ $s-3xl: 96px;
     gap: $s-md;
 }
 
+// Closing note under a card grid: signals that the grid is a selection,
+// not the complete list, without printing 80 more cards.
+.cb-cards__more {
+    margin: $s-md 0 0;
+    padding-top: $s-md;
+    border-top: 1px solid $line;
+    font-size: 14.5px;
+    color: $gray;
+    text-align: center;
+
+    strong { color: $navy; font-weight: 600; }
+}
+
 .cb-card {
     padding: $s-lg $s-md;
     border: 1px solid $line;

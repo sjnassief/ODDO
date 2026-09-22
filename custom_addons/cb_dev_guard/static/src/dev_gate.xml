@@ -15,7 +15,7 @@
     </t>
 
     <t t-name="cb_dev_gate.Dialog">
-        <Dialog title="Developer Gate">
+        <Dialog title="'Developer Gate'">
             <p class="text-muted mb-2">
                 Enter the developer password to unlock app management and
                 developer mode for this session. The developer password is the

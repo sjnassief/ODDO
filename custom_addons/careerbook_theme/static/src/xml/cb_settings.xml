@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <!-- =====================================================================
+         Settings → General Settings → About.
+
+         The stock `res_config_edition` widget hardcodes "Odoo <version>
+         (Community Edition)" and the Odoo S.A. copyright inside an Owl
+         template, so replacing the server-side <div id="about"> block is not
+         enough on its own: wherever the widget still renders (other settings
+         pages, modules that re-add it) the Odoo edition string comes back.
+         Patching the Owl template in "extension" mode removes it everywhere.
+         ===================================================================== -->
+    <t t-inherit="res_config_edition" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('user-heading')]/h3" position="replace">
+            <h3 class="px-0">CareerBook Platform</h3>
+        </xpath>
+        <xpath expr="//small" position="replace">
+            <small>
+                Copyright © CareerBook Co ·
+                <a target="_blank" href="https://www.careerbookpro.com"
+                   style="text-decoration: underline;">careerbookpro.com</a>
+            </small>
+        </xpath>
+    </t>
+
+</templates>
