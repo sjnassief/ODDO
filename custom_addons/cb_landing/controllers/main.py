@@ -16,21 +16,41 @@ sent straight to their workspace.
 *Why is it switchable?* ``cb_landing.enabled = 0`` restores stock behaviour
 without an uninstall, so a deployment can turn the page off in seconds if it
 is ever in the way.
+
+Coexistence with the Website app
+--------------------------------
+This used to be split in two modules: ``cb_landing`` (``CbLandingHome(Home)``)
+and a bridge ``cb_landing_website`` (``CbLandingWebsiteHome(CbLandingHome,
+Website)``). Two modules both declaring ``/`` is what broke the page —
+which leaf controller Odoo merged last decided the winner, so ``/`` could
+flip to the Website homepage (or crash in the fallback) depending on the
+installed module set.
+
+There is now exactly **one** controller and **one** definer of ``/``. The
+module depends on ``website`` and the controller simply extends
+``website.Website`` (which already extends ``web.Home``). That makes this
+class the single leaf at the bottom of the ``/`` chain, so ``index()``
+always resolves here, and the route is declared with ``website=True`` so
+``request.website`` exists when the landing is disabled and we fall through
+to ``Website.index()`` via ``super()``.
 """
 
 import logging
 
 from odoo import http
 from odoo.http import request
-from odoo.addons.web.controllers.home import Home
 from odoo.addons.web.controllers.utils import is_user_internal
+# website.Website is itself a subclass of web.Home, so inheriting it alone
+# puts this class at the bottom of the whole "/" chain.
+from odoo.addons.website.controllers.main import Website
 
 _logger = logging.getLogger(__name__)
 
 _PARAM_ENABLED = "cb_landing.enabled"
 
 
-class CbLandingHome(Home):
+class CbLandingHome(Website):
+    """The single controller that owns ``/`` in this build."""
 
     # ------------------------------------------------------------------
     def _landing_enabled(self):
@@ -50,11 +70,18 @@ class CbLandingHome(Home):
             return False
 
     # ------------------------------------------------------------------
-    @http.route("/", type="http", auth="public", website=False, sitemap=True)
+    @http.route("/", type="http", auth="public", website=True, sitemap=True)
     def index(self, s_action=None, db=None, **kw):
         # No database selected (or db manager in play) — let core decide.
+        # Website.index() only takes **kw while Home.index() names s_action
+        # and db, so pass them through as keywords: both signatures accept
+        # that, whichever one super() lands on.
         if not request.db or not self._landing_enabled():
-            return super().index(s_action=s_action, db=db, **kw)
+            if s_action is not None:
+                kw['s_action'] = s_action
+            if db is not None:
+                kw['db'] = db
+            return super().index(**kw)
 
         # Signed-in users go to work, not to a marketing page.
         if self._is_logged_in():
