@@ -5,12 +5,16 @@ import { session } from "@web/session";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 
-import { Component, useState } from "@odoo/owl";
+import { Component, reactive, useState } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 
 // Server-side truth lives in the HTTP session; this reactive flag mirrors
 // it for the current page (session_info on boot, RPC results afterwards).
-export const gateState = useState({ unlocked: session.cb_dev_unlocked || false });
+//
+// NB: this MUST be `reactive`, never `useState` — `useState` is a hook and
+// only works inside a component's setup(); calling it at module level
+// throws at bundle load time and white-screens the whole web client.
+export const gateState = reactive({ unlocked: session.cb_dev_unlocked || false });
 
 export class CbDevGateDialog extends Component {
     static template = "cb_dev_gate.Dialog";
@@ -20,7 +24,8 @@ export class CbDevGateDialog extends Component {
     setup() {
         this.orm = useService("orm");
         this.notification = useService("notification");
-        this.gate = gateState;
+        // Subscribe this component to the shared reactive state.
+        this.gate = useState(gateState);
         this.state = useState({ password: "", error: "", busy: false });
     }
 
@@ -73,7 +78,8 @@ export class CbDevGateSystray extends Component {
 
     setup() {
         this.dialog = useService("dialog");
-        this.gate = gateState;
+        // Subscribe this component to the shared reactive state.
+        this.gate = useState(gateState);
     }
 
     onClick() {

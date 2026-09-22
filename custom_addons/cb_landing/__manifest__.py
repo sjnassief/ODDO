@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Landing Page',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.1.0',
     'summary': 'A branded public landing page served at "/", in front of the '
                'login screen.',
     'description': """

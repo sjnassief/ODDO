@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook Theme — Odoo by CareerBook Co',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.1.0',
     'summary': 'Modern CareerBook brand identity for the Odoo backend & portal',
     'description': """
 CareerBook Theme
