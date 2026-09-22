@@ -55,6 +55,9 @@ Implements
             'careerbook_theme/static/src/scss/cb_rtl.scss',
             # Web client chrome rebranding (tab title, user menu links)
             'careerbook_theme/static/src/js/cb_rebrand.js',
+            # Removes the hardcoded "Odoo <version> (Community Edition)"
+            # string from the About widget's Owl template.
+            'careerbook_theme/static/src/xml/cb_settings.xml',
             # Loaded last: corrects layout side effects of the rules above
             # (inherited Arabic line-height breaking fixed-height widgets,
             # stray separator rules, clipped dropdowns). See the file header.

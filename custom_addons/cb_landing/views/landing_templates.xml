@@ -36,6 +36,8 @@
                         <nav class="cb-nav__links" aria-label="Sections">
                             <a href="#about">About</a>
                             <a href="#capabilities">Platform</a>
+                            <a href="#integrations">Integrations</a>
+                            <a href="#custom">Custom Modules</a>
                             <a href="#difference">Why CareerBook</a>
                             <a href="#benefits">Benefits</a>
                         </nav>
@@ -58,6 +60,8 @@
                     <div class="cb-nav__mobile js-cb-mobile">
                         <a href="#about">About</a>
                         <a href="#capabilities">Platform</a>
+                        <a href="#integrations">Integrations</a>
+                            <a href="#custom">Custom Modules</a>
                         <a href="#difference">Why CareerBook</a>
                         <a href="#benefits">Benefits</a>
                         <button type="button" class="cb-btn cb-btn--ghost js-cb-request">
@@ -340,6 +344,353 @@
                                     platform.
                                 </p>
                             </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◴</div>
+                                <h3 class="cb-card__title">eLearning</h3>
+                                <p class="cb-card__text">
+                                    Courses, lessons, quizzes and certificates for
+                                    staff onboarding or paid training — with progress
+                                    tracked per learner.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◵</div>
+                                <h3 class="cb-card__title">Recruitment</h3>
+                                <p class="cb-card__text">
+                                    Job posts published straight to the website,
+                                    applicant pipeline, interviews and hiring — feeding
+                                    the employee record on day one.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◶</div>
+                                <h3 class="cb-card__title">Attendance &amp; Time Off</h3>
+                                <p class="cb-card__text">
+                                    Check-in/out kiosk, shifts, leave requests and
+                                    approvals — reflected in timesheets and payroll
+                                    inputs automatically.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◷</div>
+                                <h3 class="cb-card__title">Events</h3>
+                                <p class="cb-card__text">
+                                    Event pages, ticketing, registrations, booths and
+                                    tracks — paid online and reconciled like any other
+                                    sale.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◸</div>
+                                <h3 class="cb-card__title">Surveys</h3>
+                                <p class="cb-card__text">
+                                    Customer satisfaction, internal assessments and
+                                    certification exams, scored and reported without a
+                                    third-party tool.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◹</div>
+                                <h3 class="cb-card__title">Live Chat, Blog &amp; Forum</h3>
+                                <p class="cb-card__text">
+                                    Talk to visitors while they browse, publish
+                                    content, and let a community answer the questions
+                                    your team keeps repeating.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◺</div>
+                                <h3 class="cb-card__title">Fleet</h3>
+                                <p class="cb-card__text">
+                                    Vehicles, drivers, contracts, fuel and service
+                                    costs — posted to the right account and the right
+                                    department.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◻</div>
+                                <h3 class="cb-card__title">Documents &amp; Sign-off</h3>
+                                <p class="cb-card__text">
+                                    Every attachment, contract and scan filed against
+                                    the record it belongs to, searchable and backed up
+                                    with the database.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◼</div>
+                                <h3 class="cb-card__title">Spreadsheets &amp; Dashboards</h3>
+                                <p class="cb-card__text">
+                                    Live spreadsheets and management dashboards reading
+                                    real records — reports that never go stale between
+                                    exports.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◿</div>
+                                <h3 class="cb-card__title">WhatsApp &amp; SMS</h3>
+                                <p class="cb-card__text">
+                                    Order confirmations, invoices and support replies
+                                    sent on the channel your customers actually read —
+                                    logged on the record.
+                                </p>
+                            </article>
+                        </div>
+
+                        <p class="cb-cards__more">
+                            …plus Contacts, Employees, Approvals, Lunch, Rewards,
+                            Quality checks, Barcode scanning, Subscriptions-style
+                            recurring billing, multi-company and multi-currency —
+                            <strong>every application of the platform is included</strong>,
+                            with no per-app licence.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     Integrations — the platform is not an island. This answers
+                     the single most common objection from businesses that
+                     already run a POS, a bank feed, a shipping provider or a
+                     government e-invoicing portal.
+                     ============================================================ -->
+                <section class="cb-section" id="integrations">
+                    <div class="cb-container">
+                        <div class="cb-section__head">
+                            <p class="cb-eyebrow">Integrations</p>
+                            <h2 class="cb-h2">It connects to the systems you already run</h2>
+                            <p class="cb-lead">
+                                Nothing here has to be replaced on day one. The
+                                platform exposes a documented API and speaks the
+                                standard formats, so it can sit alongside your
+                                existing tools and exchange data with them both ways.
+                            </p>
+                        </div>
+
+                        <div class="cb-cards">
+                            <article class="cb-card">
+                                <div class="cb-card__icon">⇄</div>
+                                <h3 class="cb-card__title">Open API (REST / XML-RPC / JSON-RPC)</h3>
+                                <p class="cb-card__text">
+                                    Every record and every action available to a user is
+                                    available to a program — read, create, update and
+                                    trigger workflows from any external system.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">⚡</div>
+                                <h3 class="cb-card__title">Webhooks &amp; automation</h3>
+                                <p class="cb-card__text">
+                                    Push events out the moment they happen, or let
+                                    incoming calls create records — and wire it to
+                                    Zapier, Make or n8n without writing a service.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◫</div>
+                                <h3 class="cb-card__title">Accounting &amp; banking</h3>
+                                <p class="cb-card__text">
+                                    Bank statement import (OFX, QIF, CSV, CAMT.053),
+                                    SEPA and EMV QR payments, and export to your
+                                    auditor's format.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">▣</div>
+                                <h3 class="cb-card__title">E-invoicing &amp; tax authorities</h3>
+                                <p class="cb-card__text">
+                                    UBL / Peppol / Factur-X out of the box, plus the
+                                    localisation packs for Egypt (ETA), Saudi Arabia
+                                    (ZATCA) and the wider GCC.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◳</div>
+                                <h3 class="cb-card__title">Payment gateways</h3>
+                                <p class="cb-card__text">
+                                    Stripe, PayPal, Adyen, Razorpay, Mollie, Paymob-style
+                                    local providers and cash-on-delivery — online and at
+                                    the till.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◨</div>
+                                <h3 class="cb-card__title">Shipping &amp; logistics</h3>
+                                <p class="cb-card__text">
+                                    Carrier rate lookup, label printing and tracking
+                                    numbers pushed back to the customer automatically.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">✉</div>
+                                <h3 class="cb-card__title">Email, calendar &amp; identity</h3>
+                                <p class="cb-card__text">
+                                    Gmail and Outlook / Microsoft 365 sync, Google and
+                                    Microsoft calendars, plus SSO through OAuth2, SAML-style
+                                    providers or your LDAP / Active Directory.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◰</div>
+                                <h3 class="cb-card__title">Messaging channels</h3>
+                                <p class="cb-card__text">
+                                    WhatsApp Business API, SMS gateways (Twilio and local
+                                    providers) and live chat — all writing back to the
+                                    customer's record.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">▤</div>
+                                <h3 class="cb-card__title">Hardware</h3>
+                                <p class="cb-card__text">
+                                    Barcode scanners, receipt and label printers, cash
+                                    drawers, electronic scales, card terminals and
+                                    attendance kiosks.
+                                </p>
+                            </article>
+
+                            <article class="cb-card">
+                                <div class="cb-card__icon">◪</div>
+                                <h3 class="cb-card__title">Data migration &amp; BI</h3>
+                                <p class="cb-card__text">
+                                    Bulk import/export in Excel and CSV, plus direct
+                                    read-only database access for Power BI, Metabase or
+                                    your own reporting stack.
+                                </p>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     Custom modules — the answer to "my business does not work
+                     like the brochure". Placed straight after Integrations
+                     because it is the same objection one step further: if it
+                     cannot connect to it, we build it.
+                     ============================================================ -->
+                <section class="cb-section cb-section--alt" id="custom">
+                    <div class="cb-container">
+                        <div class="cb-split">
+                            <div class="cb-split__text">
+                                <p class="cb-eyebrow">Custom modules &amp; apps</p>
+                                <h2 class="cb-h2">
+                                    And when your business does not work
+                                    like the brochure, we build the part that does
+                                </h2>
+                                <p class="cb-body">
+                                    No two businesses run the same way. A pharmacy
+                                    chain, a contracting firm and a furniture factory
+                                    need different approvals, different documents and
+                                    different numbers on the screen — even when they
+                                    use the same core apps.
+                                </p>
+                                <p class="cb-body">
+                                    CareerBook builds custom modules on top of the
+                                    platform, shaped around how <em>your</em> sector
+                                    actually operates. They install like any other
+                                    app, upgrade with the system, and stay yours.
+                                </p>
+                                <div class="cb-hero__cta">
+                                    <button type="button" class="cb-btn cb-btn--accent js-cb-request">
+                                        Discuss your requirements
+                                        <i class="cb-arrow" aria-hidden="true"/>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="cb-split__panel">
+                                <div class="cb-panel">
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Custom fields &amp; screens</span>
+                                        <span class="cb-panel__v">Your terminology, your data</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Approval workflows</span>
+                                        <span class="cb-panel__v">Matching your real chain of command</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Documents &amp; reports</span>
+                                        <span class="cb-panel__v">Invoices and forms in your format</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Sector modules</span>
+                                        <span class="cb-panel__v">Built for your industry's rules</span>
+                                    </div>
+                                    <div class="cb-panel__row">
+                                        <span class="cb-panel__k">Bespoke integrations</span>
+                                        <span class="cb-panel__v">Any system with an interface</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cb-sectors">
+                            <p class="cb-sectors__label">Modules we have shaped for specific sectors</p>
+                            <div class="cb-sectors__grid">
+                                <span class="cb-chip">Retail chains</span>
+                                <span class="cb-chip">Pharmacies</span>
+                                <span class="cb-chip">Restaurants &amp; cafés</span>
+                                <span class="cb-chip">Contracting &amp; construction</span>
+                                <span class="cb-chip">Manufacturing</span>
+                                <span class="cb-chip">Distribution &amp; wholesale</span>
+                                <span class="cb-chip">Clinics &amp; medical centres</span>
+                                <span class="cb-chip">Training centres &amp; academies</span>
+                                <span class="cb-chip">Logistics &amp; transport</span>
+                                <span class="cb-chip">Real estate</span>
+                                <span class="cb-chip">Agencies &amp; professional services</span>
+                                <span class="cb-chip">Field service &amp; maintenance</span>
+                            </div>
+                        </div>
+
+                        <div class="cb-steps">
+                            <div class="cb-step">
+                                <span class="cb-step__num">01</span>
+                                <h3>We map how you work</h3>
+                                <p>
+                                    A short discovery with the people who actually do
+                                    the job — not a questionnaire.
+                                </p>
+                            </div>
+                            <div class="cb-step">
+                                <span class="cb-step__num">02</span>
+                                <h3>Configure first, code second</h3>
+                                <p>
+                                    Anything the platform already does, we configure.
+                                    Custom code is reserved for the genuine gap.
+                                </p>
+                            </div>
+                            <div class="cb-step">
+                                <span class="cb-step__num">03</span>
+                                <h3>Build it as a proper module</h3>
+                                <p>
+                                    Packaged, versioned and upgrade-safe — never a
+                                    patch on top of the core that breaks next release.
+                                </p>
+                            </div>
+                            <div class="cb-step">
+                                <span class="cb-step__num">04</span>
+                                <h3>Hand it over, keep supporting it</h3>
+                                <p>
+                                    Your team is trained on it and the source is
+                                    yours. Ongoing support is a choice, not a lock-in.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -627,6 +978,8 @@
                         <nav class="cb-footer__links" aria-label="Footer">
                             <a href="#about">About</a>
                             <a href="#capabilities">Platform</a>
+                            <a href="#integrations">Integrations</a>
+                            <a href="#custom">Custom Modules</a>
                             <a href="#difference">Why CareerBook</a>
                             <a href="#benefits">Benefits</a>
                             <a t-att-href="login_url">Sign In</a>
