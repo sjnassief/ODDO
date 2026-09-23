@@ -51,7 +51,7 @@ Service → **Settings → Custom Domains** → ضيف `erp.careerbookpro.com`،
 |---|---|---|
 | `DATABASE_URL` | من الـ DB | Render بيحقنه تلقائيًا |
 | `ODOO_INIT_MODULES` | `base,web,careerbook_theme` | موديولات أول تنصيب |
-| `ODOO_UPDATE_MODULES` | فاضي | حطه `careerbook_theme` عشان يتحدّث مع كل deploy |
+| `ODOO_UPDATE_MODULES` | قائمة موديولات CareerBook | يتحدّثوا مع كل deploy تلقائيًا (self-healing). حط `none` للإلغاء أو قائمة مخصصة |
 | `ODOO_WORKERS` | `2` | 0 = وضع threaded. مع خطة standard خلّيها 2 |
 | `ODOO_ADMIN_PASSWD` | generated | ماستر باسورد مدير الداتابيز |
 | `ODOO_WITHOUT_DEMO` | `all` | `all` = من غير بيانات تجريبية |

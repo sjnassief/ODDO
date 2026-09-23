@@ -68,7 +68,14 @@ services:
         value: "2"
       - key: ODOO_ADMIN_PASSWD
         generateValue: true   # Render generates the master password for you
-      # Set this manually after the first deploy to update modules on each push,
-      # e.g. "careerbook_theme". Leave empty to skip updates.
-      - key: ODOO_UPDATE_MODULES
-        value: ""
+      # Modules updated on EVERY boot so the database always matches the
+      # deployed code (views, assets, module categories). The default list
+      # is the CareerBook module set — see DEFAULT_UPDATE_MODULES in
+      # deploy/entrypoint.sh. Override with a comma list, or "none" to opt
+      # out. Without this, a database created by an older deploy keeps
+      # serving stale views forever (that is how the CareerBook branding on
+      # /web/login disappeared: careerbook_theme was still filed under the
+      # "Theme" category in the database, so the Website app stripped all
+      # CareerBook stylesheets from the login page).
+      # - key: ODOO_UPDATE_MODULES
+      #   value: none
