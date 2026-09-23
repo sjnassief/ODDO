@@ -186,8 +186,9 @@ fieldservice_maintenance
 # requirement. Listed explicitly so the set is visible in one place.
 #
 #   cb_dashboard      Home dashboard shown after login
-#   cb_landing        Public landing page served at "/" (depends on
-#                     `website`; it is the only module declaring "/")
+#   cb_landing        Public landing page at "/" + the branded sign-in
+#                     screen. Independent of `website` on purpose (it
+#                     hooks ir.http._dispatch instead of declaring "/").
 #   cb_backup         Scheduled database + filestore backups
 #   cb_stock_guard    Blocks overselling as quantities are typed
 #   cb_stock_guard_pos  (auto-installs with point_of_sale)

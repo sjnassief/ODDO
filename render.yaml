@@ -37,10 +37,14 @@ services:
       # Business apps (crm, sale_management, account, stock, point_of_sale,
       # mass_mailing, ...) stay installable from Settings > Apps; add them
       # here to have them ready on first boot instead.
-      # `website` is included because cb_landing depends on it: the landing
-      # module owns "/" with a single controller inheriting web.Home and
-      # website.Website, so the landing page always wins "/" while the
-      # Website app keeps working everywhere else.
+      # `website` is listed because the Website app is wanted in its own
+      # right -- NOT because the landing page needs it. cb_landing is now
+      # completely independent of `website`: it serves "/" from an
+      # ir.http._dispatch hook (no "/" controller race) and brands
+      # /web/login by inheriting core's own web.login_layout only.
+      # The previous coupling -- an xpath into website.login_layout -- is
+      # what produced "500: Internal Server Error" on /web/login whenever
+      # the Website app moved that node.
       - key: ODOO_INIT_MODULES
         # Accounting stack added: `account` (invoicing/ledger core) + `l10n_eg`
         # (Egypt chart of accounts / taxes / EGP) + `sale_management`,

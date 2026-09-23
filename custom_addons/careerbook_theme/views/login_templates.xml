@@ -52,24 +52,32 @@
         </div>
     </template>
 
-    <!-- Themes the stock (non-website) login page. When the `website` app is
-         also installed, `careerbook_theme_website` (an auto-installing
-         bridge, see that module's README) takes over instead — see its
-         views/login_templates.xml for why this one alone is not enough in
-         that case. -->
-    <template id="cb_login_layout" inherit_id="web.login_layout"
-              name="CareerBook: login layout">
+    <!-- =====================================================================
+         NOTE: the login page is no longer themed from this module.
 
-        <!-- Dark body so the navy field runs edge to edge -->
-        <xpath expr="//t[@t-set='body_classname']" position="replace">
-            <t t-set="body_classname" t-value="'o_cb_auth_body'"/>
-        </xpath>
+         This module used to carry `cb_login_layout` (inheriting
+         `web.login_layout`) plus an auto-installing bridge module
+         (`careerbook_theme_website`) that xpath'd into `website.login_layout`
+         to survive the Website app replacing that layout wholesale.
 
-        <xpath expr="//div[hasclass('container')]" position="replace">
-            <t t-call="careerbook_theme.cb_auth_shell">
-                <t t-out="0"/>
-            </t>
-        </xpath>
-    </template>
+         That bridge xpath targeted markup owned by the Website app, so any
+         website edit / theme / Odoo point release moved it and view
+         combination raised, AT RENDER TIME:
+
+             ValueError: Element
+             '<xpath expr="//t[@t-call='website.layout']">'
+             cannot be located in parent view
+
+         => hard 500 on /web/login, /web/signup and /web/reset_password.
+
+         Login branding now lives in exactly one view, in `cb_landing`, which
+         only replaces the root <t> of core's own `web.login_layout`:
+
+             custom_addons/cb_landing/views/login_templates.xml
+
+         `cb_auth_shell` above stays here (it is the shared brand markup and
+         `cb_landing` depends on this module to get it), but this module no
+         longer inherits any login layout itself.
+         ===================================================================== -->
 
 </odoo>

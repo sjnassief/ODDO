@@ -1,23 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- See __manifest__.py for why this exists and why it inherits
-         `website.login_layout` directly instead of `web.login_layout`. -->
-    <template id="cb_login_layout_website" inherit_id="website.login_layout"
-              name="CareerBook: login layout (Website override)">
+    <!-- =====================================================================
+         INTENTIONALLY EMPTY — this bridge no longer themes the login page.
 
-        <xpath expr="//t[@t-call='website.layout']" position="replace">
-            <t t-call="web.frontend_layout">
-                <t t-set="html_data" t-value="{'style': 'height: 100%;'}"/>
-                <t t-set="body_classname" t-value="'o_cb_auth_body'"/>
-                <t t-set="no_header" t-value="True"/>
-                <t t-set="no_footer" t-value="True"/>
+         It used to contain a view inheriting `website.login_layout` with:
 
-                <t t-call="careerbook_theme.cb_auth_shell">
-                    <t t-out="0"/>
-                </t>
-            </t>
-        </xpath>
-    </template>
+             <xpath expr="//t[@t-call='website.layout']" position="replace">
+
+         i.e. an xpath into markup owned by the Website app. That node moves
+         whenever a website view is edited (Odoo copies-on-write website
+         views on edit), a theme is applied, or Odoo ships a new point
+         release — and when it moved, view combination raised
+
+             ValueError: Element
+             '<xpath expr="//t[@t-call='website.layout']">'
+             cannot be located in parent view
+
+         at RENDER time, turning /web/login, /web/signup and
+         /web/reset_password into a hard 500: Internal Server Error while
+         the rest of the site kept working.
+
+         Login branding now lives in ONE place that only touches core's own
+         `web.login_layout` root node and never reaches into another
+         module's markup:
+
+             custom_addons/cb_landing/views/login_templates.xml
+                 -> cb_landing.cb_login_layout_standalone
+
+         The record below is kept (rather than the file deleted) purely so
+         that databases which already installed this module get the old,
+         dangerous view REMOVED on update instead of left behind: Odoo
+         deletes records that disappear from a module's data files, and an
+         empty <odoo/> file keeps that machinery pointed at this module.
+         ===================================================================== -->
 
 </odoo>
