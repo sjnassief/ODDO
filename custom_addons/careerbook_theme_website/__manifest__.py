@@ -2,41 +2,49 @@
 {
     'name': 'CareerBook Theme — Website Login Bridge',
     'version': '17.0.1.0.0',
-    'summary': 'Keeps the CareerBook login page branded when the Website app is installed',
+    'summary': 'Deprecated shim — login branding moved to cb_landing',
     'description': """
-CareerBook Theme — Website Login Bridge
-========================================
+CareerBook Theme — Website Login Bridge (deprecated)
+=====================================================
 
-Bridge module: installs itself automatically whenever both
-**CareerBook Theme** and **Website** are present (mirrors the pattern used
-by ``cb_stock_guard_pos``).
+**This module no longer does anything and is kept only so that existing
+databases get its old view deleted on update.**
 
-Why this is needed
--------------------
-``careerbook_theme`` re-themes ``/web/login`` by inheriting
-``web.login_layout`` (see ``careerbook_theme/views/login_templates.xml``).
+What it used to do
+------------------
+``careerbook_theme`` re-skinned ``/web/login`` by inheriting
+``web.login_layout``. The ``website`` module *also* inherits that template
+(``website.login_layout``) with a ``position="replace"`` covering its entire
+body, which wiped out the nodes CareerBook's xpaths targeted. This bridge
+worked around that by inheriting ``website.login_layout`` directly and
+xpath-ing into it::
 
-The ``website`` module *also* inherits ``web.login_layout``
-(``website.login_layout``, in ``addons/website/views/website_templates.xml``)
-and its override is a ``position="replace"`` on the *entire* body of the
-parent template: it swaps the plain card for the full site header, navbar
-and footer around a bare login form.
+    <xpath expr="//t[@t-call='website.layout']" position="replace">
 
-Because both views inherit the same parent, whichever one is combined last
-wins outright — there is no ``priority`` value that lets a **sibling**
-inheritor "reach into" a replacement performed by another sibling, since by
-the time either runs the other's target nodes are simply gone. With the
-``website`` app installed, its replacement was landing last and CareerBook's
-xpaths silently found nothing to attach to, so the login page fell back to
-Odoo's default look wrapped in the site header/footer.
+Why it was removed
+------------------
+That xpath pointed at markup owned by the Website app. The Website app moves
+that node whenever a site is edited (Odoo copy-on-writes website views on
+edit), a theme is applied, or Odoo ships a new point release. As soon as it
+moved, view combination raised — at *render* time, not at load time::
 
-The fix here is structural rather than a priority tweak: this module's view
-inherits ``website.login_layout`` **directly**, so Odoo's inheritance engine
-(``ir.ui.view._combine``) is guaranteed to apply it immediately after
-``website``'s own replacement is merged in, regardless of module load order.
-It swaps the site-chrome wrapper for the same branded shell used by the
-non-website login page (``careerbook_theme.cb_auth_shell``), so both entry
-points render identically.
+    ValueError: Element '<xpath expr="//t[@t-call='website.layout']">'
+    cannot be located in parent view
+
+i.e. a hard **500: Internal Server Error** on ``/web/login``,
+``/web/signup`` and ``/web/reset_password``, while the landing page and the
+rest of the site carried on working — the exact symptom that was reported.
+
+Where login branding lives now
+------------------------------
+In one view that only touches core's own ``web.login_layout`` root node and
+never reaches into another module's markup::
+
+    custom_addons/cb_landing/views/login_templates.xml
+
+``cb_landing`` also ships a post-install hook that deletes this module's old
+view (and any website-specific copies of it) from databases that already
+have it, so a broken deployment is repaired by updating ``cb_landing``.
     """,
     'author': 'CareerBook Co',
     'website': 'https://www.careerbookpro.com',

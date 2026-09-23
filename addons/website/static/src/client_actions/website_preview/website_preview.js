@@ -32,6 +32,59 @@ import { isBrowserMicrosoftEdge } from "@web/core/browser/feature_detection";
 class BlockPreview extends Component {}
 BlockPreview.template = 'website.BlockPreview';
 
+/**
+ * CareerBook: returns the iframe's `contentWindow` only when it is actually
+ * reachable, i.e. when the frame exists AND its document is same-origin.
+ *
+ * Any access to a property of a cross-origin `contentWindow` (`location.href`,
+ * `location.pathname`, `document`, ...) throws a DOMException:
+ *   SecurityError: Permission denied to get property "href" on cross-origin
+ *   object
+ * which, when it happens inside a 'load'/'hashchange'/'pagehide' listener,
+ * bubbles up as an "UncaughtClientError > SecurityError" crash of the website
+ * preview client action. This happens whenever the iframe ends up on another
+ * origin: HTTP(S)/naked-domain or proxy redirections (e.g. Railway/Render
+ * deployments where the website's configured domain differs from the host the
+ * backend is served from), external links, OAuth/payment provider redirects,
+ * "Too many redirects" error pages injected by the browser, etc.
+ *
+ * @param {HTMLIFrameElement|null|undefined} iframeEl
+ * @returns {Window|null}
+ */
+function getAccessibleContentWindow(iframeEl) {
+    try {
+        const contentWindow = iframeEl && iframeEl.contentWindow;
+        if (!contentWindow) {
+            return null;
+        }
+        // Throws a SecurityError if the frame is cross-origin.
+        /* eslint-disable no-unused-expressions */
+        contentWindow.location.href;
+        return contentWindow;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * CareerBook: same as `getAccessibleContentWindow` but for the document. Note
+ * that browsers return `null` for a cross-origin `contentDocument`, but the
+ * check is kept symmetrical (and exception-safe) on purpose.
+ *
+ * @param {HTMLIFrameElement|null|undefined} iframeEl
+ * @returns {Document|null}
+ */
+function getAccessibleContentDocument(iframeEl) {
+    try {
+        if (!getAccessibleContentWindow(iframeEl)) {
+            return null;
+        }
+        return iframeEl.contentDocument || null;
+    } catch {
+        return null;
+    }
+}
+
 export class WebsitePreview extends Component {
     setup() {
         this.websiteService = useService('website');
@@ -119,10 +172,11 @@ export class WebsitePreview extends Component {
                     // which case `contentDocument` is null and reading it
                     // throws "Cannot read properties of null" / crashes the
                     // client action. Bail out silently instead.
-                    if (!this.iframe.el || !this.iframe.el.contentDocument) {
+                    const contentDocument = getAccessibleContentDocument(this.iframe.el);
+                    if (!contentDocument) {
                         return;
                     }
-                    this.websiteService.pageDocument = this.iframe.el.contentDocument;
+                    this.websiteService.pageDocument = contentDocument;
                     this.dialogService.add(OptimizeSEODialog);
                 }, {once: true});
             }
@@ -154,7 +208,7 @@ export class WebsitePreview extends Component {
             // was already navigated away from / destroyed by the time the
             // component unmounts), which otherwise throws and blocks the
             // rest of the cleanup below from ever running.
-            const contentWindow = this.iframe.el && this.iframe.el.contentWindow;
+            const contentWindow = getAccessibleContentWindow(this.iframe.el);
             if (contentWindow) {
                 const { pathname, search, hash } = contentWindow.location;
                 this.websiteService.lastUrl = `${pathname}${search}${hash}`;
@@ -180,10 +234,11 @@ export class WebsitePreview extends Component {
                 this.title.setParts({ zopenerp: null });
                 // CareerBook: guard against a null contentDocument (iframe
                 // torn down / cross-origin navigation in flight).
-                if (!this.iframe.el || !this.iframe.el.contentDocument) {
+                const contentDocument = getAccessibleContentDocument(this.iframe.el);
+                if (!contentDocument) {
                     return;
                 }
-                const frontendIconEl = this.iframe.el.contentDocument.querySelector("link[rel~='icon']");
+                const frontendIconEl = contentDocument.querySelector("link[rel~='icon']");
                 if (frontendIconEl) {
                     backendIconEl.href = frontendIconEl.href;
                 }
@@ -224,10 +279,11 @@ export class WebsitePreview extends Component {
         const toggleIsMobile = () => {
             // CareerBook: contentDocument can briefly be null while the
             // iframe navigates; nothing to toggle yet in that case.
-            if (!this.iframe.el || !this.iframe.el.contentDocument) {
+            const contentDocument = getAccessibleContentDocument(this.iframe.el);
+            if (!contentDocument) {
                 return;
             }
-            const wrapwrapEl = this.iframe.el.contentDocument.querySelector('#wrapwrap');
+            const wrapwrapEl = contentDocument.querySelector('#wrapwrap');
             if (wrapwrapEl) {
                 wrapwrapEl.classList.toggle('o_is_mobile', this.websiteContext.isMobile);
             }
@@ -307,7 +363,7 @@ export class WebsitePreview extends Component {
             // CareerBook: contentWindow can be null if the iframe is
             // currently unavailable (destroyed/cross-origin); reject
             // instead of throwing an uncaught TypeError.
-            if (!this.iframe.el || !this.iframe.el.contentWindow) {
+            if (!getAccessibleContentWindow(this.iframe.el)) {
                 reject(new Error("Website preview iframe is not available"));
                 return;
             }
@@ -332,11 +388,12 @@ export class WebsitePreview extends Component {
 
     addWelcomeMessage() {
         // CareerBook: guard against a null contentDocument.
-        if (!this.iframe.el || !this.iframe.el.contentDocument) {
+        const contentDocument = getAccessibleContentDocument(this.iframe.el);
+        if (!contentDocument) {
             return;
         }
         if (this.websiteService.isRestrictedEditor) {
-            const $wrap = $(this.iframe.el.contentDocument.querySelector('#wrapwrap.homepage')).find('#wrap');
+            const $wrap = $(contentDocument.querySelector('#wrapwrap.homepage')).find('#wrap');
             if ($wrap.length && $wrap.html().trim() === '') {
                 this.$welcomeMessage = $(renderToElement('website.homepage_editor_welcome_message'));
                 this.$welcomeMessage.addClass('o_homepage_editor_welcome_message');
@@ -381,8 +438,10 @@ export class WebsitePreview extends Component {
         // this runs — e.g. right after a hashchange/pagehide fires on a
         // frame that is being replaced — in which case contentWindow /
         // contentDocument are null and every access below would throw.
-        const contentWindow = this.iframe.el && this.iframe.el.contentWindow;
+        const contentWindow = getAccessibleContentWindow(this.iframe.el);
         if (!contentWindow) {
+            // CareerBook: the frame is gone or cross-origin: its URL cannot
+            // (and must not) be pushed in the top window's history.
             return;
         }
         if (!wUtils.isHTTPSorNakedDomainRedirection(contentWindow.location.origin, window.location.origin)) {
@@ -400,7 +459,7 @@ export class WebsitePreview extends Component {
         if (!this.backendUrl) {
             this.backendUrl = routeToUrl(this.router.current);
         }
-        const contentDocument = this.iframe.el.contentDocument;
+        const contentDocument = getAccessibleContentDocument(this.iframe.el);
         if (!contentDocument) {
             return;
         }
@@ -426,6 +485,7 @@ export class WebsitePreview extends Component {
         // parameter, so that it's not cached for Chrome.
         if (
             navigator.userAgent.toLowerCase().includes("chrome")
+            && this.iframe.el
             && !this.iframe.el.src.includes("iframe_reload")
         ) {
             try {
@@ -457,8 +517,17 @@ export class WebsitePreview extends Component {
         //   this.iframe.el.contentDocument/contentWindow is null
         // Everything below only makes sense once the frame is actually
         // there, so bail out quietly instead of crashing the client action.
-        const contentWindow = this.iframe.el && this.iframe.el.contentWindow;
+        const contentWindow = getAccessibleContentWindow(this.iframe.el);
         if (!contentWindow) {
+            // CareerBook: nothing of the code below can run on a missing or
+            // cross-origin frame (every access would throw a SecurityError),
+            // so hide the loader (it would otherwise stay forever) and bail
+            // out quietly instead of crashing the client action.
+            if (this.props.action.context.params?.with_loader) {
+                this.websiteService.hideLoader();
+                this.props.action.context.params.with_loader = false;
+            }
+            this.websiteService.unblockPreview('load-iframe');
             return;
         }
 
@@ -476,7 +545,7 @@ export class WebsitePreview extends Component {
         contentWindow.addEventListener('hashchange', this._replaceBrowserUrl.bind(this));
         contentWindow.addEventListener('pagehide', this._onPageHide.bind(this));
 
-        this.websiteService.pageDocument = this.iframe.el.contentDocument;
+        this.websiteService.pageDocument = getAccessibleContentDocument(this.iframe.el);
 
         // This is needed for the registerThemeHomepageTour tours
         const { editable, viewXmlid } = this.websiteService.currentWebsite.metadata;
@@ -497,7 +566,7 @@ export class WebsitePreview extends Component {
         // CareerBook: contentDocument can have gone null between the check
         // above and here too (another navigation raced in); nothing left to
         // wire the click/keyboard listeners onto in that case.
-        const contentDocument = this.iframe.el.contentDocument;
+        const contentDocument = getAccessibleContentDocument(this.iframe.el);
         if (!contentDocument) {
             return;
         }
@@ -545,7 +614,9 @@ export class WebsitePreview extends Component {
                 // is removed, and the hash is added.
                 const destinationUrl = new URL(href, window.location);
                 destinationUrl.searchParams.delete('edit_translations');
-                destinationUrl.hash = this.websiteService.contentWindow.location.hash;
+                destinationUrl.hash = this.websiteService.contentWindow
+                    ? this.websiteService.contentWindow.location.hash
+                    : "";
                 this.websiteService.bus.trigger('LEAVE-EDIT-MODE', {
                     onLeave: () => {
                         this.websiteService.goToWebsite({ path: destinationUrl.toString(), lang });
@@ -558,10 +629,10 @@ export class WebsitePreview extends Component {
                     browser.location.assign(href);
                 } else if (
                     // CareerBook: re-check freshness — this callback can
-                    // fire well after the frame navigated again.
-                    this.iframe.el
-                    && this.iframe.el.contentWindow
-                    && this.iframe.el.contentWindow.location.pathname !== new URL(href).pathname
+                    // fire well after the frame navigated again (possibly to
+                    // another origin).
+                    (getAccessibleContentWindow(this.iframe.el) || {}).location?.pathname
+                        !== new URL(href, contentWindow.location.href).pathname
                 ) {
                     // This scenario triggers a navigation inside the iframe.
                     this.websiteService.websiteRootInstance = undefined;
@@ -589,12 +660,13 @@ export class WebsitePreview extends Component {
      */
     _cleanIframeFallback() {
         // CareerBook: guard against a null contentDocument.
-        if (!this.iframefallback.el || !this.iframefallback.el.contentDocument) {
+        const fallbackDocument = getAccessibleContentDocument(this.iframefallback.el);
+        if (!fallbackDocument) {
             return;
         }
         // Remove autoplay in all iframes urls so videos are not
         // playing in the background
-        const iframesEl = this.iframefallback.el.contentDocument.querySelectorAll('iframe[src]:not([src=""])');
+        const iframesEl = fallbackDocument.querySelectorAll('iframe[src]:not([src=""])');
         for (const iframeEl of iframesEl) {
             const url = new URL(iframeEl.src);
             url.searchParams.delete('autoplay');
@@ -619,8 +691,8 @@ export class WebsitePreview extends Component {
         // If the iframe is currently displaying an XML file, the body does not
         // exist, so we do not replace the iframefallback content.
         // The iframefallback is hidden in test mode
-        const contentDocument = this.iframe.el.contentDocument;
-        const fallbackDocument = this.iframefallback.el && this.iframefallback.el.contentDocument;
+        const contentDocument = getAccessibleContentDocument(this.iframe.el);
+        const fallbackDocument = getAccessibleContentDocument(this.iframefallback.el);
         if (
             !this.websiteContext.edition
             && contentDocument && contentDocument.body
@@ -633,7 +705,8 @@ export class WebsitePreview extends Component {
         }
     }
     _onPageHide() {
-        this.lastHiddenPageURL = this.iframe.el && this.iframe.el.contentWindow.location.href;
+        const contentWindow = getAccessibleContentWindow(this.iframe.el);
+        this.lastHiddenPageURL = contentWindow ? contentWindow.location.href : undefined;
         // Normally, at this point, the websiteRootInstance is already set to
         // `undefined`, as we want to do that as early as possible to prevent
         // the editor to be in an unstable state. But some events not managed

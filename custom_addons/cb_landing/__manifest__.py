@@ -1,46 +1,66 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'CareerBook — Landing Page',
-    'version': '17.0.2.0.0',
-    'summary': 'A branded public landing page served at "/", in front of the '
-               'login screen.',
+    'name': 'CareerBook — Landing & Sign In',
+    'version': '17.0.3.0.0',
+    'summary': 'The public front door: a branded landing page at "/" and the '
+               'branded sign-in screen. Works with or without the Website app.',
     'description': """
-CareerBook Landing Page
-=======================
+CareerBook Landing & Sign In
+============================
 
-Puts a real marketing front door on the system. Visiting ``/`` no longer
-bounces straight to a bare login form — it serves a CareerBook-branded page
-explaining who CareerBook is, what the platform does, and what it adds on
-top of standard Odoo.
+Owns the two pages a visitor sees before they are inside the system:
 
-Sections
---------
+* the **landing page** at ``/`` (and at the stable URL ``/careerbook``), and
+* the **sign-in screen** at ``/web/login`` (plus sign-up / reset password).
+
+Sections of the landing page
+----------------------------
 * **Hero** — positioning line, two CTAs (Request Access / Sign In).
 * **What is CareerBook** — the company and the offer.
 * **Capabilities** — the business areas the platform covers.
 * **CareerBook vs. standard Odoo** — a side-by-side table of everything this
-  build adds: Arabic-first UI, the brand system, offline POS, overselling
-  protection, automated backups, the home dashboard, and the OCA apps that
-  replace Enterprise-only modules.
-* **Who it is for** and **How you benefit**.
-* **Final CTA** and a branded footer.
+  build adds.
+* **Who it is for**, **How you benefit**, final CTA and a branded footer.
 
 Behaviour
 ---------
 * A **sticky top nav** with the logo, section anchors and a persistent
   *Sign In* CTA.
 * The **Request Access** button is intentionally inert for now — it opens a
-  placeholder modal. Wire it to a real endpoint when the flow is decided.
-* **Logged-in users skip the page entirely** and go to their workspace, so
-  it never gets in the way of daily work.
+  placeholder modal.
+* **Logged-in users skip the page entirely** and go to their workspace.
 * **Fully bilingual layout** — RTL-correct for Arabic.
 
-Single owner of "/"
--------------------
-The former ``cb_landing_website`` bridge has been removed and merged in
-here. One module, one controller, one declaration of ``/`` — no more
-order-dependent flip-flopping between the landing page and the Website
-homepage.
+Deliberately independent of the Website app
+-------------------------------------------
+This module does **not** depend on ``website`` and does not touch any of its
+views. That is a correctness requirement, not a preference:
+
+* The previous version depended on ``website`` and its controller inherited
+  ``website.Website`` in order to win the ``/`` route. Owning a route by
+  winning a controller-MRO race is inherently order-dependent.
+* Worse, branding the login screen used to mean xpath-ing *into*
+  ``website.login_layout`` (which itself ``position="replace"``-s the whole
+  body of ``web.login_layout``). The instant that parent node changed, the
+  xpath matched nothing and Odoo raised
+
+      ValueError: Element '<xpath expr="//t[@t-call='website.layout']">'
+      cannot be located in parent view
+
+  turning **every** auth page — ``/web/login``, ``/web/signup``,
+  ``/web/reset_password`` — into a hard *500: Internal Server Error*, while
+  the rest of the site kept working.
+
+So now:
+
+* ``/`` is served from an ``ir.http._dispatch`` hook (see
+  ``models/ir_http.py``) instead of from a competing ``/`` controller. Every
+  ``ir.http`` override in the MRO runs, so there is no race to lose, and it
+  behaves identically whether or not ``website`` is installed.
+* The login screen is branded by a single, low-priority inherit of the stock
+  ``web.login_layout`` whose xpath targets exist in core and are never
+  removed by us. If some other module ever replaces that layout wholesale,
+  the worst case is an unbranded login page — never a traceback.
 
 Opting out
 ----------
@@ -49,15 +69,12 @@ default behaviour at ``/`` without uninstalling.
     """,
     'author': 'CareerBook Co',
     'website': 'https://www.careerbookpro.com',
-    'category': 'Website',
+    'category': 'Administration',
     'license': 'LGPL-3',
-    # 'website' is a hard dependency on purpose: the single Home controller
-    # inherits both web.Home and website.Website so that exactly one leaf
-    # controller declares "/". The previous split (cb_landing +
-    # cb_landing_website bridge) let two modules declare "/", and the winner
-    # depended on module import order — which is what stopped the landing
-    # page from showing.
-    'depends': ['web', 'website'],
+    # NB: NO dependency on `website` — see the note above. `careerbook_theme`
+    # supplies the shared auth shell markup and the frontend stylesheet the
+    # landing page and the login page both use.
+    'depends': ['web', 'careerbook_theme'],
     # NB: in Odoo 17 bundle contents come from the manifest 'assets' dict
     # (or ir.asset records) — NOT from <link>/<script> children of a
     # <template id="assets_...">. The old XML style is silently ignored,
@@ -71,7 +88,9 @@ default behaviour at ``/`` without uninstalling.
     },
     'data': [
         'views/landing_templates.xml',
+        'views/login_templates.xml',
     ],
+    'post_init_hook': 'post_init_hook',
     'installable': True,
     'application': False,
     'auto_install': False,

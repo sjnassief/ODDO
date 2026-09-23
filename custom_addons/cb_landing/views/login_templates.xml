@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =====================================================================
+         CareerBook sign-in screen — the branded page behind the landing
+         page's "Sign In" button.
+
+         THIS IS THE FIX FOR THE 500 ON /web/login.
+         =============================================
+         What used to happen
+         ~~~~~~~~~~~~~~~~~~~
+         Branding the login page used to be split across two views:
+
+           careerbook_theme.cb_login_layout          -> inherits web.login_layout
+           careerbook_theme_website.cb_login_layout_website
+                                                     -> inherits website.login_layout
+
+         The second one existed only because `website.login_layout` does a
+         `position="replace"` on the ENTIRE body of `web.login_layout`
+         (swapping the plain card for the full site header/navbar/footer),
+         which wiped out the nodes the first view's xpaths targeted.
+
+         The bridge then xpath'd INTO website's replacement:
+
+             xpath expr=//t[@t-call='website.layout'] position=replace
+
+         That node is not ours. It belongs to the Website app and changes
+         whenever the site is edited (Odoo COWs website views on edit), a
+         theme is applied, or Odoo ships a new point release. The moment it
+         moved, the xpath matched nothing and Odoo raised:
+
+             ValueError: Element
+             '<xpath expr="//t[@t-call='website.layout']">'
+             cannot be located in parent view
+
+         View combination happens while RENDERING, so this was not a load
+         error you would see in the logs at boot — it was a hard
+         *500: Internal Server Error* on every page in that chain:
+         /web/login, /web/signup and /web/reset_password. The landing page
+         and the rest of the site kept working, which is exactly the symptom
+         that was reported: the landing page loads, clicking "Sign In" 500s.
+
+         What happens now
+         ~~~~~~~~~~~~~~~~
+         One view, inheriting the STOCK `web.login_layout`, at a high
+         priority number so it is combined last (after `website`'s
+         replacement, if the Website app is installed at all).
+
+         It replaces the layout's single root `<t>` — a node that is part of
+         core's own template and is therefore always present, whoever else
+         inherited it. There is no xpath into another module's markup left
+         anywhere in the chain, so no other module's edit can break it.
+
+         Degradation is graceful by construction: if some future module
+         replaces the root `<t>` in a way this no longer matches, the login
+         page renders unbranded. It cannot 500.
+         ===================================================================== -->
+    <template id="cb_login_layout_standalone" inherit_id="web.login_layout"
+              priority="90" name="CareerBook: sign-in layout">
+
+        <!-- `expr="t"` selects the template's root <t> element, the same
+             anchor core's own `website.login_layout` uses. Whatever any
+             other module put inside it is discarded in favour of the
+             CareerBook shell; `t-out="0"` forwards the login form itself,
+             so auth_signup / auth_totp / OAuth buttons all keep working. -->
+        <xpath expr="t" position="replace">
+            <t t-call="web.frontend_layout">
+                <t t-set="html_data" t-value="{'style': 'height: 100%;'}"/>
+                <t t-set="body_classname" t-value="'o_cb_auth_body'"/>
+                <t t-set="no_header" t-value="True"/>
+                <t t-set="no_footer" t-value="True"/>
+
+                <t t-call="careerbook_theme.cb_auth_shell">
+                    <t t-out="0"/>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

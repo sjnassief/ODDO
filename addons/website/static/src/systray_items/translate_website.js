@@ -48,6 +48,12 @@ class TranslateWebsiteSystray extends Component {
     }
 
     startTranslate() {
+        // CareerBook: `contentWindow` is null when the preview iframe is
+        // missing or cross-origin; avoid a hard crash in that case.
+        if (!this.websiteService.contentWindow) {
+            this.websiteContext.translation = true;
+            return;
+        }
         const { pathname, search, hash } = this.websiteService.contentWindow.location;
         if (!search.includes('edit_translations')) {
             const searchParams = new URLSearchParams(search);

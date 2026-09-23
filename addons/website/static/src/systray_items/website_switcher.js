@@ -34,7 +34,10 @@ export class WebsiteSwitcherSystray extends Component {
                 if (!session.website_bypass_domain_redirect // Used by the Odoo support (bugs to be expected)
                         && website.domain
                         && !wUtils.isHTTPSorNakedDomainRedirection(website.domain, window.location.origin)) {
-                    const { location: { pathname, search, hash } } = this.websiteService.contentWindow;
+                    // CareerBook: fall back to the root path when the preview
+                    // iframe is unavailable/cross-origin (`contentWindow` null).
+                    const { pathname = "/", search = "", hash = "" } =
+                        (this.websiteService.contentWindow || {}).location || {};
                     const path = pathname + search + hash;
                     window.location.href = `${encodeURI(website.domain)}/web#action=website.website_preview&path=${encodeURIComponent(path)}&website_id=${encodeURIComponent(website.id)}`;
                 } else {
