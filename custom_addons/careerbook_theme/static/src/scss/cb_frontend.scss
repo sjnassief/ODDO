@@ -89,6 +89,20 @@ a {
 // =================================================================
 // Login / auth screen — the brand's front door
 // =================================================================
+
+// The auth layout sets `body_classname = 'o_cb_auth_body'` and
+// `html_data = {'style': 'height: 100%'}`. Nothing styled that body class,
+// so the navy field came only from `.o_cb_auth`'s own `min-height: 100vh`:
+// on a short viewport the page scrolled past the gradient and ended on a
+// white band, and Bootstrap's `$body-bg: #fff` flashed white before the
+// stylesheet applied. Paint the navy on the body itself so the backdrop is
+// continuous no matter how tall the form gets.
+.o_cb_auth_body {
+    min-height: 100%;
+    margin: 0;
+    background-color: $cb-navy-800;
+}
+
 .o_cb_auth {
     min-height: 100vh;
     display: flex;

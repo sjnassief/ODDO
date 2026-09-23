@@ -65,12 +65,50 @@
              so auth_signup / auth_totp / OAuth buttons all keep working. -->
         <xpath expr="t" position="replace">
             <t t-call="web.frontend_layout">
+                <!-- Which auth page are we on?
+                     `web.login_layout` is shared by /web/login, /web/signup,
+                     /web/reset_password and the 2FA step, so the shell must
+                     not hard-code "Sign in" — the Reset Password page was
+                     rendering "Sign in / Access your CareerBook workspace"
+                     above an email-only form, which looks like the wrong
+                     page loaded.
+
+                     The page is identified from the request path rather than
+                     from a template variable, because the caller templates
+                     are core's (auth_signup.reset_password etc.) and we do
+                     not inherit them. `request.httprequest.path` is always
+                     available while rendering an HTTP request. -->
+                <t t-set="cb_auth_path"
+                   t-value="request and request.httprequest and request.httprequest.path or ''"/>
+                <t t-set="cb_is_reset" t-value="'reset_password' in cb_auth_path"/>
+                <t t-set="cb_is_signup" t-value="'signup' in cb_auth_path"/>
+
+                <t t-if="cb_is_reset">
+                    <t t-set="cb_auth_title">Reset your password</t>
+                    <t t-set="cb_auth_subtitle">We will email you a secure link to choose a new one.</t>
+                    <t t-set="cb_page_title">Reset password | CareerBook</t>
+                </t>
+                <t t-elif="cb_is_signup">
+                    <t t-set="cb_auth_title">Create your account</t>
+                    <t t-set="cb_auth_subtitle">Join your team on CareerBook.</t>
+                    <t t-set="cb_page_title">Sign up | CareerBook</t>
+                </t>
+                <t t-else="">
+                    <t t-set="cb_auth_title">Sign in</t>
+                    <t t-set="cb_auth_subtitle">Access your CareerBook workspace.</t>
+                    <t t-set="cb_page_title">Sign in | CareerBook</t>
+                </t>
+
                 <!-- Set BEFORE the t-call so the browser tab reads
                      "Sign in | CareerBook" instead of the generic
                      "Login | My Website". website's frontend layout only
                      composes a default title when none is set yet, so an
                      explicit value always wins. -->
-                <t t-set="title" t-value="'Sign in | CareerBook'"/>
+                <t t-set="title" t-value="cb_page_title"/>
+                <!-- `height: 100%` on <html> only does something if <body>
+                     is also full height; `o_cb_auth_body` supplies that (see
+                     cb_frontend.scss) so the navy field reaches the bottom of
+                     the viewport instead of ending in a white band. -->
                 <t t-set="html_data" t-value="{'style': 'height: 100%;'}"/>
                 <t t-set="body_classname" t-value="'o_cb_auth_body'"/>
                 <t t-set="no_header" t-value="True"/>

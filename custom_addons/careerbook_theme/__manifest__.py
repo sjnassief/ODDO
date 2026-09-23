@@ -1,7 +1,13 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook Theme — Odoo by CareerBook Co',
-    'version': '17.0.1.1.1',
+    # 17.0.1.1.2 — fixes the site-wide "CSS Error":
+    #   cb_fixes.scss read `$o-onboarding-image-size`, a variable owned by the
+    #   OPTIONAL `onboarding` addon which this module does not depend on. On
+    #   every database without account/calendar/payment, libsass aborted the
+    #   whole backend bundle, so Odoo served the "A css error occured" stub
+    #   and the entire back office rendered unstyled.
+    'version': '17.0.1.1.2',
     'summary': 'Modern CareerBook brand identity for the Odoo backend & portal',
     'description': """
 CareerBook Theme
