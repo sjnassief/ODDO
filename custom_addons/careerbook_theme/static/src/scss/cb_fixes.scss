@@ -9,6 +9,25 @@
 /// causes were all the same shape — a broad, inherited declaration in the
 /// theme colliding with a component Odoo sizes precisely.
 ///
+/// ---------------------------------------------------------------------
+/// HOUSE RULE FOR THIS FILE (and every CareerBook stylesheet)
+/// ---------------------------------------------------------------------
+/// Only use SCSS variables that this module's *declared dependencies*
+/// guarantee: `careerbook_theme` depends on `web` + `base_setup`, so
+/// `$o-*` / `$cb-*` from `web` and from cb_variables.scss are fair game
+/// and nothing else is.
+///
+/// Reaching for a variable owned by a module we do NOT depend on is not a
+/// cosmetic mistake — libsass aborts the ENTIRE bundle on an undefined
+/// variable, Odoo catches that and serves a near-empty stylesheet plus the
+/// red "A css error occured, using an old style to render this page"
+/// banner. One missing variable therefore unstyles the whole back office.
+/// That is exactly what `$o-onboarding-image-size` did below (see §13).
+///
+/// If a rule needs to target another app's component, hard-code the value
+/// (or re-declare it with `!default`, as §13 now does) instead of
+/// importing that app's variable.
+///
 
 // =================================================================
 // 01. The main offender: a global RTL/Arabic line-height
@@ -336,6 +355,36 @@ a.o_expense_mobile_app {
 //
 // Fix: reserve the icon's box unconditionally, suppress alt-text
 // rendering, and keep the line behind the content in every case.
+//
+// -----------------------------------------------------------------
+// WHY THE SIZE IS RE-DECLARED HERE (this was the "CSS Error" bug)
+// -----------------------------------------------------------------
+// These rules used to read `$o-onboarding-image-size` straight from the
+// `onboarding` addon. That variable is contributed to
+// `web._assets_primary_variables` by `onboarding`'s OWN manifest, so it
+// only exists when `onboarding` is INSTALLED — and `careerbook_theme`
+// does not (and must not) depend on it: `onboarding` is an optional
+// module that only arrives transitively with `account`, `calendar` or
+// `payment`.
+//
+// On any database without those apps — which includes the documented
+// lean default (`ODOO_INIT_MODULES=base,web,careerbook_theme`) and a
+// website-only deployment — libsass hit an undefined variable and
+// aborted the whole `web.assets_backend` / `web.assets_web` compile.
+// Odoo's AssetsBundle catches that (odoo/addons/base/models/
+// assetsbundle.py::css) and serves a ~18KB stylesheet consisting of the
+// red banner "A css error occured, using an old style to render this
+// page" plus a `css_error_message` rule, which the web client turns into
+// the "Style error" notification. Net effect: the entire back office
+// renders unstyled the moment you sign in.
+//
+// Declaring it locally with `!default` makes the theme self-sufficient
+// AND keeps it correct when `onboarding` *is* installed: core's own
+// `onboarding.variables.scss` is injected into the primary-variables
+// bundle, i.e. long before this file, so its value wins and this
+// declaration is a no-op fallback. 64px is core's own default.
+$o-onboarding-image-size: 64px !default;
+
 .o_onboarding_main {
 
     .o_onboarding_step {

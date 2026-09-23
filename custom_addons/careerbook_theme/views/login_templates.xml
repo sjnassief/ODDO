@@ -16,10 +16,20 @@
         <div class="o_cb_auth">
             <div class="o_cb_auth_inner">
 
-                <!-- Brand lockup -->
+                <!-- Brand lockup.
+                     `alt` is empty + aria-hidden because the <h1> in the card
+                     below already names the page; a screen reader announcing
+                     "Career Book" and then "Sign in" reads better than the
+                     wordmark being spoken as a heading of its own.
+
+                     width/height are the PNG's INTRINSIC pixels (1252x187).
+                     They must keep that exact ratio: the browser uses them
+                     only to reserve space before the image arrives (CSS then
+                     sizes it to height:44px/width:auto), and a wrong ratio
+                     makes the card visibly jump when the PNG lands. -->
                 <div class="o_cb_auth_brand">
                     <img src="/careerbook_theme/static/src/img/cb_wordmark_light.png"
-                         alt="Career Book"/>
+                         alt="" aria-hidden="true" width="1252" height="187"/>
                     <div class="o_cb_auth_tagline">Built for Scale</div>
                 </div>
 
@@ -27,9 +37,22 @@
                     <div class="card-body">
                         <!-- The CareerBook lockup sits above the card, so the
                              default company-logo block is intentionally dropped
-                             here to avoid a duplicate mark. -->
-                        <h1 class="o_cb_auth_heading">Sign in</h1>
-                        <p class="o_cb_auth_sub">Access your CareerBook workspace.</p>
+                             here to avoid a duplicate mark.
+
+                             The heading/subtitle are PARAMETERS, not literals:
+                             this same shell is rendered for /web/login,
+                             /web/signup, /web/reset_password and the 2FA step.
+                             Hard-coding "Sign in" made the Reset Password page
+                             announce "Sign in — Access your CareerBook
+                             workspace" above an email-only form, which reads
+                             like the wrong page loaded. Callers override the
+                             two values; the defaults keep /web/login as-is.
+                             Undefined names are falsy in QWeb, so `or` is a
+                             safe fallback here. -->
+                        <h1 class="o_cb_auth_heading"
+                            t-out="cb_auth_title or 'Sign in'"/>
+                        <p class="o_cb_auth_sub"
+                           t-out="cb_auth_subtitle or 'Access your CareerBook workspace.'"/>
 
                         <t t-out="0"/>
 

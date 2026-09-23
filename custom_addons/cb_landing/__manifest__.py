@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Landing & Sign In',
-    'version': '17.0.3.1.0',
+    # 17.0.3.2.0 — auth pages now title themselves correctly (/web/signup and
+    # /web/reset_password no longer announce "Sign in — Access your CareerBook
+    # workspace"), and the navy field is painted on <body> so it can no longer
+    # end in a white band on a short viewport.
+    'version': '17.0.3.2.0',
     'summary': 'The public front door: a branded landing page at "/" and the '
                'branded sign-in screen. Works with or without the Website app.',
     'description': """
