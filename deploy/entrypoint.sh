@@ -228,12 +228,55 @@ PY
 )"
 
 INIT_FLAGS=()
+PASS1_KIND="none"
 if [[ -n "$MISSING_MODULES" ]]; then
   echo ">> database needs modules: ${MISSING_MODULES}"
   INIT_FLAGS+=(-i "$MISSING_MODULES" --without-demo="${ODOO_WITHOUT_DEMO:-all}")
-elif [[ -n "${ODOO_UPDATE_MODULES:-}" ]]; then
-  echo ">> Updating modules: ${ODOO_UPDATE_MODULES}"
-  INIT_FLAGS+=(-u "$ODOO_UPDATE_MODULES")
+  PASS1_KIND="install"
+fi
+
+# --- keep already-installed modules in sync with the deployed code ---------
+# Every deploy ships the whole repository, but Odoo only re-applies a
+# module's XML data (views, actions, asset lists, module category...) when
+# that module is explicitly updated. Databases created by an older deploy
+# therefore keep serving stale records forever, which is exactly how the
+# CareerBook branding on /web/login vanished in the field: the module was
+# still filed under the "Theme" category in the database, so the Website
+# app stripped every CareerBook stylesheet from the login page, and the
+# pre-PR#13 login views kept lingering on top.
+#
+# To make deployments self-healing, the CareerBook modules are updated on
+# every boot by default (third-party addons are deliberately left out —
+# update those manually). Override with ODOO_UPDATE_MODULES="a,b,c"; set it
+# to "none" to opt out entirely.
+DEFAULT_UPDATE_MODULES="careerbook_theme,careerbook_theme_website,cb_landing,cb_dashboard,cb_dev_guard,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline,cb_whatsapp,cb_whatsapp_sales,cb_whatsapp_helpdesk"
+UPDATE_MODULES="${ODOO_UPDATE_MODULES:-$DEFAULT_UPDATE_MODULES}"
+case "$UPDATE_MODULES" in
+  none|NONE|off|OFF|false|FALSE|0) UPDATE_MODULES="" ;;
+esac
+
+if [[ -n "$UPDATE_MODULES" ]]; then
+  # Only update modules that are actually installed, so databases where
+  # e.g. careerbook_theme_website never existed stay quiet.
+  UPDATE_SQL_LIST="$(python3 - "$UPDATE_MODULES" <<'PY'
+import sys
+mods = [m.strip() for m in sys.argv[1].split(',') if m.strip()]
+print(','.join("'%s'" % m.replace("'", "''") for m in mods))
+PY
+)"
+  INSTALLED_UPDATES="$(psql_odoo -tAc \
+    "SELECT COALESCE(string_agg(name, ',' ORDER BY name), '') FROM ir_module_module WHERE name IN (${UPDATE_SQL_LIST}) AND state = 'installed'" \
+    2>/dev/null || true)"
+  if [[ -n "${INSTALLED_UPDATES//,/}" ]]; then
+    UPDATE_MODULES="$INSTALLED_UPDATES"
+    echo ">> updating modules to match the deployed code: ${UPDATE_MODULES}"
+    INIT_FLAGS+=(-u "$UPDATE_MODULES")
+    if [[ "$PASS1_KIND" == "none" ]]; then
+      PASS1_KIND="update"
+    fi
+  else
+    echo ">> no installed modules to update (fresh database or opt-out)."
+  fi
 fi
 
 # --- config file (admin_passwd has no CLI flag) -----------------------------
@@ -269,18 +312,29 @@ COMMON_FLAGS=(
 # answers the platform healthcheck (see above). It runs without an HTTP
 # listener and is wrapped in a timeout, so even if it is killed half-way the
 # next boot resumes exactly where it left off.
+#
+# Failure policy: a failed INSTALL exits 1 so the platform restarts and
+# retries (a half-installed database is unusable anyway). A failed UPDATE
+# only logs loudly and serves on: Odoo rolls the failed module back to its
+# previous working state, so taking the whole site down for a stale record
+# would be worse.
 if [[ ${#INIT_FLAGS[@]} -gt 0 ]]; then
-  echo ">> Pass 1/2: installing modules to completion (no real HTTP yet)..."
+  echo ">> Pass 1/2: installing/updating modules (no real HTTP yet)..."
   if ! timeout -k 30 "${ODOO_INIT_TIMEOUT:-2700}" python3 /opt/odoo/odoo-bin \
       "${COMMON_FLAGS[@]}" \
       --no-http \
       --max-cron-threads=0 \
       --stop-after-init \
       "${INIT_FLAGS[@]}"; then
-    echo ">> Pass 1/2 FAILED - exiting so the platform restarts and retries the install."
-    exit 1
+    if [[ "$PASS1_KIND" == "update" ]]; then
+      echo ">> !! Pass 1/2 UPDATE FAILED — serving with the previous module state. Check the logs above; the next deploy retries the update."
+    else
+      echo ">> Pass 1/2 FAILED - exiting so the platform restarts and retries the install."
+      exit 1
+    fi
+  else
+    echo ">> Pass 1/2 finished OK."
   fi
-  echo ">> Pass 1/2 finished OK."
 else
   echo ">> Database already initialised -> skipping install pass."
 fi

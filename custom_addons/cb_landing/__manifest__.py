@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Landing & Sign In',
-    'version': '17.0.3.0.0',
+    'version': '17.0.3.1.0',
     'summary': 'The public front door: a branded landing page at "/" and the '
                'branded sign-in screen. Works with or without the Website app.',
     'description': """

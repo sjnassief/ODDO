@@ -65,6 +65,12 @@
              so auth_signup / auth_totp / OAuth buttons all keep working. -->
         <xpath expr="t" position="replace">
             <t t-call="web.frontend_layout">
+                <!-- Set BEFORE the t-call so the browser tab reads
+                     "Sign in | CareerBook" instead of the generic
+                     "Login | My Website". website's frontend layout only
+                     composes a default title when none is set yet, so an
+                     explicit value always wins. -->
+                <t t-set="title" t-value="'Sign in | CareerBook'"/>
                 <t t-set="html_data" t-value="{'style': 'height: 100%;'}"/>
                 <t t-set="body_classname" t-value="'o_cb_auth_body'"/>
                 <t t-set="no_header" t-value="True"/>
