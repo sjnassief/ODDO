@@ -36,6 +36,8 @@ RUN pip install --upgrade pip wheel "setuptools<81" \
     && pip install psycopg2-binary
 
 # --- Source ------------------------------------------------------------------
+# .dockerignore excludes AGPL-3 OCA modules from the production image. Do not
+# remove those exclusions unless an AGPL §13 source offer is in place.
 COPY . /opt/odoo
 
 RUN mkdir -p /var/lib/odoo/filestore /var/lib/odoo/sessions \

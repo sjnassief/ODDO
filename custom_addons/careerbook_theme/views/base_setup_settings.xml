@@ -4,9 +4,10 @@
     <!-- =====================================================================
          Settings → General Settings → About section.
 
-         Replaces the stock block (the "Odoo <version> (Community Edition)"
-         res_config_edition widget plus the Odoo mobile app store links) with
-         CareerBook branding and the CareerBook website link.
+         Replaces the stock presentation and mobile-app links with CareerBook
+         information while retaining Odoo's copyright and GNU LGPL notice.
+         The matching Owl extension in static/src/xml/cb_settings.xml covers
+         every other place the client-side edition widget is rendered.
          ===================================================================== -->
     <record id="cb_res_config_settings_about" model="ir.ui.view">
         <field name="name">CareerBook: About section</field>
@@ -18,24 +19,39 @@
                     <block title="About" name="about_setting_container">
                         <setting id="cb_about">
                             <div class="user-heading">
-                                <h3 class="px-0">
-                                    Odoo Platform — Powered by CareerBook
-                                </h3>
+                                <h3 class="px-0">CareerBook Platform</h3>
                                 <p class="text-muted mb-2">
                                     Business software that fits how you actually work —
                                     built, hardened and supported for Arabic-first operations.
                                 </p>
-                                
                             </div>
                             <div>
                                 <div class="tab-content">
                                     <div role="tabpanel" id="settings"
                                          class="tab-pane active text-muted o_web_settings_compact_subtitle">
                                         <small>
-                                            Copyright © CareerBook Co ·
-                                            <a target="_blank"
-                                               href="https://www.careerbookpro.com"
-                                               style="text-decoration: underline;">careerbookpro.com</a>
+                                            <span class="d-block">
+                                                Copyright © CareerBook Co — CareerBook modifications.
+                                            </span>
+                                            <span class="d-block">
+                                                Built on
+                                                <a target="_blank" rel="noopener"
+                                                   href="https://www.odoo.com"
+                                                   style="text-decoration: underline;">Odoo Community</a>
+                                                — Copyright © 2004
+                                                <a target="_blank" rel="noopener"
+                                                   href="https://www.odoo.com"
+                                                   style="text-decoration: underline;">Odoo S.A.</a>
+                                                —
+                                                <a id="license" target="_blank" rel="noopener"
+                                                   href="http://www.gnu.org/licenses/lgpl.html"
+                                                   style="text-decoration: underline;">GNU LGPL Licensed</a>
+                                            </span>
+                                            <span class="d-block mt-1">
+                                                Odoo is a registered trademark of Odoo S.A. CareerBook is
+                                                independent and is not affiliated with, endorsed by, or
+                                                sponsored by Odoo S.A.
+                                            </span>
                                         </small>
                                     </div>
                                 </div>

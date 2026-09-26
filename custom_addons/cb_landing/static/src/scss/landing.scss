@@ -863,6 +863,14 @@ $s-3xl: 96px;
         a { color: rgba($white, .72); text-decoration: none; }
         a:hover { color: $teal-300; }
     }
+
+    &__legal-notice {
+        margin: 6px auto 0;
+        padding-bottom: $s-sm;
+        font-size: 11px;
+        line-height: 1.45;
+        color: rgba($white, .44);
+    }
 }
 
 // =================================================================

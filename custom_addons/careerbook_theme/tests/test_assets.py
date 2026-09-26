@@ -39,7 +39,12 @@ class TestBackendAssets(TransactionCase):
 
         templates = bundle.xml()
 
-        self.assertIn("Odoo Platform — Powered by CareerBook", templates)
+        self.assertIn("CareerBook Platform", templates)
+        self.assertIn("Copyright © 2004", templates)
+        self.assertIn("Odoo S.A.", templates)
+        self.assertIn("GNU LGPL Licensed", templates)
+        self.assertIn("not affiliated with, endorsed by, or", templates)
+        self.assertNotIn("Odoo Platform — Powered by CareerBook", templates)
         self.assertNotIn("(Community Edition)", templates)
 
 

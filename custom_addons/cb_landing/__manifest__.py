@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Landing & Sign In',
-    # 17.0.3.2.0 — auth pages now title themselves correctly (/web/signup and
+    # 17.0.3.2.1 — auth pages now title themselves correctly (/web/signup and
     # /web/reset_password no longer announce "Sign in — Access your CareerBook
     # workspace"), and the navy field is painted on <body> so it can no longer
     # end in a white band on a short viewport.
-    'version': '17.0.3.2.0',
+    'version': '17.0.3.2.1',
     'summary': 'The public front door: a branded landing page at "/" and the '
                'branded sign-in screen. Works with or without the Website app.',
     'description': """
@@ -22,8 +22,8 @@ Sections of the landing page
 * **Hero** — positioning line, two CTAs (Request Access / Sign In).
 * **What is CareerBook** — the company and the offer.
 * **Capabilities** — the business areas the platform covers.
-* **CareerBook vs. standard Odoo** — a side-by-side table of everything this
-  build adds.
+* **CareerBook enhancements for Odoo Community** — a side-by-side table of
+  everything this build adds.
 * **Who it is for**, **How you benefit**, final CTA and a branded footer.
 
 Behaviour

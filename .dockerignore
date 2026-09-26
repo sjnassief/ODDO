@@ -1,0 +1,25 @@
+# Source-control and local development material
+.git
+.github
+_build/
+*.py[cod]
+__pycache__/
+*.egg-info/
+node_modules/
+venv/
+.venv/
+
+# Not needed in the production container
+BrandBook.pdf
+
+# AGPL-3 modules are retained in the source repository for development and
+# provenance, but are intentionally excluded from the production image. See
+# deploy/excluded-addons.txt and LEGAL_NOTICES.md before changing this list.
+/custom_addons/helpdesk_mgmt/
+/custom_addons/base_territory/
+/custom_addons/fieldservice/
+/custom_addons/fieldservice_stock/
+/custom_addons/fieldservice_sale/
+/custom_addons/fieldservice_account/
+/custom_addons/fieldservice_maintenance/
+/custom_addons/cb_whatsapp_helpdesk/

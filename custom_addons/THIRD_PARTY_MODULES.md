@@ -1,10 +1,15 @@
 # Third-party (OCA) modules bundled in `custom_addons/`
 
-These modules are **not written by CareerBook** — they are unmodified pulls
-from the Odoo Community Association (OCA), a non-profit that maintains
-free/open-source substitutes for several Odoo Enterprise-only apps. They are
-vendored here (rather than added as a git submodule) to keep the Railway
-Docker build self-contained and offline-friendly.
+The modules listed below are **not written by CareerBook** — they are
+unmodified pulls from the Odoo Community Association (OCA), a non-profit that
+maintains free/open-source substitutes for several Odoo Enterprise-only apps.
+They are retained in this source repository for provenance and development,
+rather than as git submodules.
+
+All listed modules are AGPL-3. They are deliberately excluded from the
+production Docker image by `.dockerignore` and `deploy/excluded-addons.txt`.
+Do not deploy or enable one without first following the AGPL source-offer
+procedure in [`LEGAL_NOTICES.md`](../LEGAL_NOTICES.md).
 
 | Folder | Upstream repo | Branch | License |
 |---|---|---|---|
@@ -16,8 +21,8 @@ Docker build self-contained and offline-friendly.
 | `fieldservice_account/` | https://github.com/OCA/field-service | `17.0` | AGPL-3 |
 | `fieldservice_maintenance/` | https://github.com/OCA/field-service | `17.0` | AGPL-3 |
 
-`careerbook_theme/` is the only module in this folder actually authored for
-this project.
+The `careerbook_*` and `cb_*` modules in `custom_addons/` are CareerBook
+modules; the folders listed in the table are the vendored OCA components.
 
 ## Why these instead of Odoo Enterprise apps
 

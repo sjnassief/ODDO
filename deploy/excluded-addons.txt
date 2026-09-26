@@ -1,0 +1,17 @@
+# Add-ons intentionally excluded from every production Docker image.
+#
+# These OCA modules are AGPL-3.0. The CareerBook WhatsApp/Helpdesk bridge is
+# also AGPL-3.0 because it extends OCA's helpdesk_mgmt models and views.
+#
+# DO NOT remove an entry or install one of these in a network-facing deployment
+# until users are given a prominent, no-charge link to the exact Corresponding
+# Source of the deployed version. See LEGAL_NOTICES.md for the release process.
+
+helpdesk_mgmt
+base_territory
+fieldservice
+fieldservice_stock
+fieldservice_sale
+fieldservice_account
+fieldservice_maintenance
+cb_whatsapp_helpdesk

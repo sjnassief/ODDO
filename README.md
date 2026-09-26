@@ -1,4 +1,21 @@
-# Odoo
+# CareerBook — modified Odoo 17 Community distribution
+
+> **Modification notice — 2026-09-26:** CareerBook Co maintains this modified
+> Odoo 17 Community distribution, including CareerBook-specific modules,
+> branding, deployment configuration and Arabic-first customizations. Odoo
+> Community is licensed under GNU LGPL-3.0; upstream copyright and licence
+> notices remain in [`COPYRIGHT`](COPYRIGHT) and [`LICENSE`](LICENSE).
+>
+> Odoo is a registered trademark of Odoo S.A. CareerBook is an independent
+> product built on Odoo Community Edition and is not affiliated with, endorsed
+> by, or sponsored by Odoo S.A.
+>
+> The production Docker image deliberately excludes the AGPL-3 OCA modules
+> listed in [`deploy/excluded-addons.txt`](deploy/excluded-addons.txt). Do not
+> enable or deploy those modules without first providing the corresponding
+> source to network users as required by their licence.
+
+## Upstream Odoo README
 
 [![Build Status](https://runbot.odoo.com/runbot/badge/flat/1/master.svg)](https://runbot.odoo.com/runbot)
 [![Documentation](https://img.shields.io/badge/master-docs-875A7B.svg?style=flat&colorA=8F8F8F)](https://www.odoo.com/documentation/17.0)

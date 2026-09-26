@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'CareerBook Theme — Odoo by CareerBook Co',
-    # 17.0.1.1.2 — fixes the site-wide "CSS Error":
+    'name': 'CareerBook Theme',
+    # 17.0.1.1.3 — fixes the site-wide "CSS Error" and keeps the required
+    # Odoo copyright/LGPL notice visible in the rebranded About panel:
     #   cb_fixes.scss read `$o-onboarding-image-size`, a variable owned by the
     #   OPTIONAL `onboarding` addon which this module does not depend on. On
     #   every database without account/calendar/payment, libsass aborted the
     #   whole backend bundle, so Odoo served the "A css error occured" stub
     #   and the entire back office rendered unstyled.
-    'version': '17.0.1.1.2',
-    'summary': 'Modern CareerBook brand identity for the Odoo backend & portal',
+    'version': '17.0.1.1.3',
+    'summary': 'Modern CareerBook brand identity for the Odoo Community backend & portal',
     'description': """
 CareerBook Theme
 ================
@@ -26,7 +27,7 @@ Implements
   *KFGQPC Uthman Taha Naskh*), with brand tracking and RTL rules.
 * **Spacing & grid** — the 8px base scale and 1200px desktop container.
 * **Brand assets** — the official C-monogram and wordmark, favicon, login
-  screen, and "Odoo developed by CareerBook Co" attribution.
+  screen, and factual Odoo Community attribution with a non-affiliation notice.
     """,
     'author': 'CareerBook Co',
     'website': 'https://www.careerbookpro.com',
@@ -72,8 +73,8 @@ Implements
             'careerbook_theme/static/src/scss/cb_rtl.scss',
             # Web client chrome rebranding (tab title, user menu links)
             'careerbook_theme/static/src/js/cb_rebrand.js',
-            # Removes the hardcoded "Odoo <version> (Community Edition)"
-            # string from the About widget's Owl template.
+            # Replaces the stock edition heading while retaining Odoo's
+            # copyright and GNU LGPL notice in the About widget's Owl template.
             'careerbook_theme/static/src/xml/cb_settings.xml',
             # Loaded last: corrects layout side effects of the rules above
             # (inherited Arabic line-height breaking fixed-height widgets,

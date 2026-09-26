@@ -988,13 +988,18 @@
 
                     <div class="cb-footer__bar">
                         <div class="cb-container cb-footer__bar-inner">
-                            <span>© <t t-esc="year"/> CareerBook Co. All rights reserved.</span>
+                            <span>© <t t-esc="year"/> CareerBook Co — CareerBook modifications.</span>
                             <span>
-                                Platform developed by
-                                <a href="https://www.careerbookpro.com" target="_blank"
-                                   rel="noopener"><strong>CareerBook Co</strong></a>
+                                CareerBook platform — built on
+                                <a href="https://www.odoo.com" target="_blank"
+                                   rel="noopener">Odoo Community</a>
                             </span>
                         </div>
+                        <p class="cb-container cb-footer__legal-notice">
+                            Odoo is a registered trademark of Odoo S.A. CareerBook is an
+                            independent product built on Odoo Community Edition (LGPLv3) and
+                            is not affiliated with, endorsed by, or sponsored by Odoo S.A.
+                        </p>
                     </div>
                 </footer>
 
