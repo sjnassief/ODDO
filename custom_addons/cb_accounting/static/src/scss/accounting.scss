@@ -1,0 +1,381 @@
+// CareerBook Accounting — report styling.
+//
+// A financial report is a dense table read for long stretches, so the design
+// goals are different from a dashboard: tabular figures that align on the
+// decimal point, a sticky header so column meaning never scrolls away, and
+// strong visual weight only on section and total rows.
+
+$cb-navy: #002244;
+$cb-teal: #00bfa5;
+$cb-line: #e0e6ec;
+$cb-muted: #6c757d;
+$cb-negative: #b00020;
+
+.cb-acc {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #ffffff;
+    overflow: hidden;
+
+    // ------------------------------------------------------------------
+    // Header
+    // ------------------------------------------------------------------
+    .cb-acc-header {
+        flex: 0 0 auto;
+        padding: 12px 16px 0;
+        border-bottom: 1px solid $cb-line;
+        background: #fbfcfd;
+    }
+
+    .cb-acc-header__top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .cb-acc-title h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: $cb-navy;
+    }
+
+    .cb-acc-subtitle {
+        color: $cb-muted;
+        font-size: 0.8rem;
+    }
+
+    .cb-acc-sep {
+        margin: 0 6px;
+        opacity: 0.5;
+    }
+
+    .cb-acc-badge {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 10px;
+        background: rgba($cb-teal, 0.15);
+        color: darken($cb-teal, 18%);
+        font-size: 0.7rem;
+        font-weight: 600;
+
+        &--warn {
+            background: rgba(#f5a623, 0.18);
+            color: #8a5a00;
+        }
+    }
+
+    .cb-acc-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    // Report switcher
+    .cb-acc-reports {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        margin-top: 10px;
+    }
+
+    .cb-acc-report-tab {
+        border: 0;
+        background: transparent;
+        padding: 6px 12px;
+        font-size: 0.82rem;
+        color: $cb-muted;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+
+        &:hover {
+            color: $cb-navy;
+            background: rgba($cb-navy, 0.04);
+        }
+
+        &--active {
+            color: $cb-navy;
+            font-weight: 600;
+            border-bottom-color: $cb-teal;
+        }
+    }
+
+    // Filters
+    .cb-acc-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        padding: 8px 0 10px;
+        border-top: 1px solid $cb-line;
+        margin-top: 4px;
+    }
+
+    .cb-acc-filter {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        &__label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: $cb-muted;
+            font-weight: 600;
+        }
+
+        &__narrow {
+            width: 60px;
+        }
+
+        .form-select,
+        .form-control {
+            width: auto;
+            min-width: 120px;
+            font-size: 0.82rem;
+        }
+
+        &--toggles {
+            gap: 14px;
+        }
+    }
+
+    .cb-acc-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0;
+        font-size: 0.8rem;
+        color: #333;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .cb-acc-journal-menu {
+        max-height: 320px;
+        overflow-y: auto;
+        min-width: 280px;
+    }
+
+    .cb-acc-journal-item {
+        font-size: 0.82rem;
+
+        &.active {
+            background: rgba($cb-teal, 0.12);
+            color: inherit;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Body
+    // ------------------------------------------------------------------
+    .cb-acc-body {
+        position: relative;
+        flex: 1 1 auto;
+        overflow: auto;
+    }
+
+    .cb-acc-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.72);
+        color: $cb-navy;
+        z-index: 5;
+    }
+
+    .cb-acc-empty {
+        text-align: center;
+        color: $cb-muted;
+        padding: 64px 16px;
+
+        i {
+            opacity: 0.25;
+        }
+
+        p {
+            margin: 14px 0 4px;
+            font-size: 1rem;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Table
+    // ------------------------------------------------------------------
+    .cb-acc-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.85rem;
+    }
+
+    .cb-acc-th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: $cb-navy;
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding: 8px 12px;
+        text-align: end;
+        white-space: nowrap;
+
+        &--label {
+            text-align: start;
+            min-width: 320px;
+        }
+
+        &--left {
+            text-align: start;
+        }
+    }
+
+    .cb-acc-td {
+        padding: 5px 12px;
+        border-bottom: 1px solid #f0f3f6;
+        vertical-align: top;
+
+        &--value {
+            text-align: end;
+            white-space: nowrap;
+            // Tabular figures so digits line up column-wise; proportional
+            // digits make a column of money impossible to scan.
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum";
+        }
+
+        &--label {
+            position: relative;
+        }
+    }
+
+    .cb-acc-cell--negative {
+        color: $cb-negative;
+    }
+
+    .cb-acc-cell--text {
+        text-align: start;
+        white-space: normal;
+    }
+
+    .cb-acc-row {
+        &:hover {
+            background: rgba($cb-navy, 0.035);
+
+            .cb-acc-drill {
+                opacity: 1;
+            }
+        }
+
+        &--foldable {
+            cursor: pointer;
+        }
+    }
+
+    .cb-acc-caret {
+        display: inline-block;
+        width: 14px;
+        color: $cb-muted;
+    }
+
+    .cb-acc-drill {
+        border: 0;
+        background: transparent;
+        color: $cb-teal;
+        opacity: 0;
+        padding: 0 6px;
+        transition: opacity 0.12s ease-in-out;
+
+        &:focus {
+            opacity: 1;
+        }
+    }
+
+    // Row emphasis
+    .cb-section td {
+        background: #e8eef4;
+        font-weight: 600;
+        color: $cb-navy;
+        border-top: 1px solid rgba($cb-navy, 0.35);
+    }
+
+    .cb-subtotal td {
+        font-weight: 600;
+    }
+
+    .cb-total td {
+        font-weight: 700;
+        background: #f4f6f9;
+        border-top: 1px solid $cb-navy;
+    }
+
+    .cb-total--grand td {
+        border-bottom: 3px double $cb-navy;
+        font-size: 0.9rem;
+    }
+
+    .cb-detail td {
+        color: #4a4a4a;
+        font-size: 0.8rem;
+        background: #fcfdfe;
+    }
+
+    // An out-of-balance ledger is the single most important thing a report
+    // can tell an accountant, so it is loud.
+    .cb-imbalance td {
+        color: $cb-negative;
+        font-weight: 700;
+        background: rgba($cb-negative, 0.06);
+    }
+
+    .cb-acc-footnote {
+        padding: 12px 16px 24px;
+        color: $cb-muted;
+        font-size: 0.75rem;
+    }
+}
+
+// Right-to-left: logical properties cover padding and alignment, but the
+// fold caret and the numeric columns need their direction pinned so Arabic
+// money does not reorder around the currency symbol.
+.o_rtl .cb-acc {
+    .cb-acc-td--value {
+        direction: ltr;
+        text-align: end;
+    }
+
+    .cb-acc-caret .fa-caret-right::before {
+        content: "\f0d9"; // fa-caret-left
+    }
+}
+
+@media print {
+    .cb-acc {
+        .cb-acc-toolbar,
+        .cb-acc-filters,
+        .cb-acc-reports,
+        .cb-acc-drill {
+            display: none !important;
+        }
+
+        .cb-acc-body {
+            overflow: visible;
+        }
+
+        .cb-acc-th {
+            position: static;
+            background: #002244 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+}

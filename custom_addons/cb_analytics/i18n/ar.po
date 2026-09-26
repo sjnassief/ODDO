@@ -1,0 +1,1382 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* cb_analytics
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: CareerBook Co\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:326
+msgid "W%(week)s"
+msgstr "أسبوع %(week)s"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:126
+msgid ""
+"You do not have access to Business Analytics. Ask an administrator for the "
+"'Business Analytics' access right."
+msgstr ""
+"ليس لديك صلاحية الوصول إلى تحليلات الأعمال. اطلب من المسؤول منحك صلاحية "
+"«تحليلات الأعمال»."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:441
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue"
+msgstr "الإيرادات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:446
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Invoices"
+msgstr "الفواتير"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:451
+msgid "Average Invoice"
+msgstr "متوسط الفاتورة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:456
+msgid "Active Customers"
+msgstr "العملاء النشطون"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:473
+msgid "Overdue Receivable"
+msgstr "المستحقات المتأخرة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:443
+msgid "Posted customer invoices minus credit notes."
+msgstr "فواتير العملاء المرحَّلة مطروحًا منها إشعارات الدائن."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:448
+msgid "Number of posted customer invoices."
+msgstr "عدد فواتير العملاء المرحَّلة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:453
+msgid "Revenue divided by number of invoices."
+msgstr "الإيرادات مقسومة على عدد الفواتير."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:458
+msgid "Distinct customers invoiced in the period."
+msgstr "عدد العملاء المختلفين الذين صدرت لهم فواتير خلال الفترة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:465
+msgid "Gross Margin"
+msgstr "هامش الربح الإجمالي"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:475
+msgid "Unpaid customer balance past its due date, as of today."
+msgstr "رصيد العملاء غير المسدَّد والذي تجاوز تاريخ استحقاقه حتى اليوم."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:483
+msgid "Purchase Spend"
+msgstr "إنفاق المشتريات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:467
+msgid ""
+"(Revenue − cost of goods sold) ÷ revenue, valued at the product's current "
+"cost."
+msgstr ""
+"(الإيرادات − تكلفة البضاعة المباعة) ÷ الإيرادات، مُقيَّمة بتكلفة المنتج "
+"الحالية."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics.py:485
+msgid "Posted vendor bills minus refunds."
+msgstr "فواتير الموردين المرحَّلة مطروحًا منها المرتجعات."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_customers.py:250
+msgid "Not due"
+msgstr "غير مستحقة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_customers.py:251
+msgid "1 – 30 days"
+msgstr "١ – ٣٠ يومًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_customers.py:252
+msgid "31 – 60 days"
+msgstr "٣١ – ٦٠ يومًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_customers.py:253
+msgid "61 – 90 days"
+msgstr "٦١ – ٩٠ يومًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_customers.py:254
+msgid "90+ days"
+msgstr "أكثر من ٩٠ يومًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_customers.py:371
+#: code:addons/cb_analytics/models/cb_analytics_customers.py:411
+#: code:addons/cb_analytics/models/cb_analytics_customers.py:86
+#: code:addons/cb_analytics/models/cb_analytics_purchase.py:88
+msgid "(deleted contact)"
+msgstr "(جهة اتصال محذوفة)"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_finance.py:130
+msgid "Not paid"
+msgstr "غير مدفوعة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_finance.py:131
+msgid "In payment"
+msgstr "قيد السداد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_finance.py:132
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Paid"
+msgstr "مدفوعة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_finance.py:133
+msgid "Partially paid"
+msgstr "مدفوعة جزئيًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_finance.py:134
+msgid "Reversed"
+msgstr "معكوسة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_finance.py:135
+msgid "Legacy"
+msgstr "قديمة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_finance.py:136
+msgid "Blocked"
+msgstr "محظورة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:251
+msgid "%(count)s previously active customers have gone quiet"
+msgstr "%(count)s من العملاء النشطين سابقًا توقّفوا عن الشراء"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:253
+msgid ""
+"No invoice in over %(days)s days, representing %(value)s of historic "
+"revenue. %(name)s is the largest."
+msgstr ""
+"لا توجد فواتير منذ أكثر من %(days)s يومًا، بما يمثّل %(value)s من الإيرادات "
+"التاريخية. %(name)s هو الأكبر."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:270
+msgid "%(value)s of stock has not moved in %(days)s days"
+msgstr "%(value)s من المخزون لم يتحرّك منذ %(days)s يومًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:272
+msgid ""
+"%(count)s products are tying up working capital. The largest is %(name)s."
+msgstr "%(count)s منتج يجمّد رأس المال العامل. الأكبر هو %(name)s."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:284
+msgid "%(count)s products show negative stock"
+msgstr "%(count)s منتج برصيد مخزون سالب"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:285
+msgid ""
+"Negative on-hand means deliveries were validated without receipts. It "
+"distorts valuation and reordering. Worst: %(name)s at %(qty)s."
+msgstr ""
+"الرصيد السالب يعني أن عمليات التسليم اعتُمدت دون استلام. هذا يشوّه التقييم "
+"وإعادة الطلب. الأسوأ: %(name)s بمقدار %(qty)s."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:298
+msgid "One supplier"
+msgstr "أحد الموردين"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:301
+msgid "%(pct)s%% of spend goes to a single supplier"
+msgstr "%(pct)s%% من الإنفاق يذهب إلى مورد واحد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:302
+msgid ""
+"%(name)s is a single point of failure for supply and leaves little "
+"negotiating room."
+msgstr "%(name)s يمثّل نقطة فشل وحيدة في التوريد ويترك هامشًا ضئيلًا للتفاوض."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:101
+msgid "Revenue fell %(pct)s%% versus the previous period"
+msgstr "انخفضت الإيرادات بنسبة %(pct)s%% مقارنة بالفترة السابقة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:103
+msgid ""
+"%(cur)s this period against %(prev)s before it. Check whether a large "
+"customer or product line dropped out."
+msgstr ""
+"%(cur)s هذه الفترة مقابل %(prev)s في الفترة السابقة. راجع ما إذا كان عميل "
+"كبير أو خط منتجات قد توقّف."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:111
+msgid "Revenue grew %(pct)s%% versus the previous period"
+msgstr "نمت الإيرادات بنسبة %(pct)s%% مقارنة بالفترة السابقة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:112
+msgid "%(cur)s against %(prev)s. Average invoice is %(avg)s."
+msgstr "%(cur)s مقابل %(prev)s. متوسط الفاتورة %(avg)s."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:127
+msgid "%(pct)s%% of revenue comes from one customer"
+msgstr "%(pct)s%% من الإيرادات تأتي من عميل واحد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:128
+msgid ""
+"%(name)s alone accounts for %(pct)s%% of the period's revenue. Losing them "
+"would be material."
+msgstr ""
+"%(name)s وحده يمثّل %(pct)s%% من إيرادات الفترة. فقدانه سيكون مؤثرًا بشكل "
+"جوهري."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:136
+msgid "Customer base is highly concentrated"
+msgstr "قاعدة العملاء شديدة التركّز"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:137
+msgid ""
+"The top 5 customers are %(pct)s%% of revenue (HHI %(hhi)s). Broadening the "
+"base reduces the risk."
+msgstr ""
+"أكبر ٥ عملاء يمثّلون %(pct)s%% من الإيرادات (مؤشر HHI %(hhi)s). توسيع قاعدة "
+"العملاء يقلّل المخاطر."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:156
+msgid "%(amount)s is more than 90 days overdue"
+msgstr "%(amount)s متأخرة لأكثر من ٩٠ يومًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:158
+msgid ""
+"Total overdue receivable is %(overdue)s, which is %(share)s%% of everything "
+"outstanding."
+msgstr ""
+"إجمالي المستحقات المتأخرة %(overdue)s، أي %(share)s%% من إجمالي المبالغ "
+"القائمة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:166
+msgid "%(share)s%% of receivables are past due"
+msgstr "%(share)s%% من الذمم المدينة تجاوزت تاريخ الاستحقاق"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:168
+msgid "%(overdue)s of %(total)s outstanding is overdue."
+msgstr "%(overdue)s من أصل %(total)s قائمة أصبحت متأخرة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:184
+msgid "%(count)s product(s) sold below cost"
+msgstr "%(count)s منتج بيع بأقل من التكلفة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:185
+msgid ""
+"They cost %(loss)s in gross margin this period. The worst is %(name)s at "
+"%(amount)s."
+msgstr ""
+"كلّفت %(loss)s من هامش الربح هذه الفترة. الأسوأ هو %(name)s بمقدار "
+"%(amount)s."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:194
+msgid "Gross margin is %(pct)s%%"
+msgstr "هامش الربح الإجمالي %(pct)s%%"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:196
+msgid ""
+"On %(revenue)s of revenue the estimated gross margin is %(margin)s. Review "
+"pricing or supplier costs."
+msgstr ""
+"على إيرادات قدرها %(revenue)s، هامش الربح التقديري %(margin)s. راجع التسعير "
+"أو تكاليف الموردين."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:214
+msgid "Top 3 products are %(pct)s%% of revenue"
+msgstr "أكبر ٣ منتجات تمثّل %(pct)s%% من الإيرادات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:216
+msgid ""
+"%(names)s carry the period. A supply problem on any of them hits revenue "
+"directly."
+msgstr ""
+"%(names)s تحمل الفترة بأكملها. أي مشكلة توريد في أحدها تؤثر مباشرة على "
+"الإيرادات."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:230
+msgid "No new customers this period"
+msgstr "لا يوجد عملاء جدد هذه الفترة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:231
+msgid ""
+"All %(count)s active customers had bought before. Acquisition has stalled."
+msgstr ""
+"جميع العملاء النشطين البالغ عددهم %(count)s سبق لهم الشراء. اكتساب العملاء "
+"متوقف."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:237
+msgid "%(count)s new customers brought %(pct)s%% of revenue"
+msgstr "%(count)s عميل جديد حقّقوا %(pct)s%% من الإيرادات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:239
+msgid "New business contributed %(amount)s."
+msgstr "ساهمت الأعمال الجديدة بمبلغ %(amount)s."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:313
+msgid "Customers take %(days)s days to pay on average"
+msgstr "يستغرق العملاء %(days)s يومًا في المتوسط للسداد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:315
+msgid ""
+"%(outstanding)s from this period is still outstanding. Tighter terms or "
+"earlier reminders would release cash."
+msgstr ""
+"%(outstanding)s من هذه الفترة ما زالت غير محصّلة. شروط سداد أكثر صرامة أو "
+"تذكيرات مبكرة ستحرّر السيولة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:322
+msgid "%(rate)s%% of the period's invoices are collected"
+msgstr "تم تحصيل %(rate)s%% من فواتير الفترة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:324
+msgid "Only %(outstanding)s remains outstanding."
+msgstr "لم يتبقَّ سوى %(outstanding)s غير محصّل."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_overview.py:130
+msgid "One customer"
+msgstr "أحد العملاء"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_purchase.py:197
+msgid "(no supplier)"
+msgstr "(بدون مورد)"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_sales.py:177
+msgid "Monday"
+msgstr "الاثنين"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_sales.py:177
+msgid "Tuesday"
+msgstr "الثلاثاء"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_sales.py:177
+msgid "Wednesday"
+msgstr "الأربعاء"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_sales.py:177
+msgid "Thursday"
+msgstr "الخميس"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_sales.py:178
+msgid "Friday"
+msgstr "الجمعة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_sales.py:178
+msgid "Saturday"
+msgstr "السبت"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_sales.py:178
+msgid "Sunday"
+msgstr "الأحد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_sales.py:107
+msgid "(no customer)"
+msgstr "(بدون عميل)"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/models/cb_analytics_sales.py:307
+msgid "Unassigned"
+msgstr "غير مُسنَد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:19
+msgid "Overview"
+msgstr "نظرة عامة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:20
+msgid "Sales"
+msgstr "المبيعات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:21
+msgid "Products"
+msgstr "المنتجات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:22
+msgid "Customers"
+msgstr "العملاء"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:23
+msgid "Purchasing"
+msgstr "المشتريات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:24
+msgid "Inventory"
+msgstr "المخزون"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:25
+msgid "Finance"
+msgstr "المالية"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:26
+msgid "Point of Sale"
+msgstr "نقطة البيع"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:30
+msgid "Today"
+msgstr "اليوم"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:31
+msgid "Last 7 days"
+msgstr "آخر ٧ أيام"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:32
+msgid "Last 30 days"
+msgstr "آخر ٣٠ يومًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:33
+msgid "This month"
+msgstr "هذا الشهر"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:34
+msgid "Last month"
+msgstr "الشهر الماضي"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:35
+msgid "This quarter"
+msgstr "هذا الربع"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:36
+msgid "This year"
+msgstr "هذه السنة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:37
+msgid "Last year"
+msgstr "السنة الماضية"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:38
+msgid "Custom range"
+msgstr "نطاق مخصص"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:121
+msgid "The analytics data could not be loaded."
+msgstr "تعذّر تحميل بيانات التحليلات."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:149
+msgid "Pick both a start and an end date."
+msgstr "اختر تاريخ البداية وتاريخ النهاية معًا."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:218
+msgid "Invoices — %s"
+msgstr "الفواتير — %s"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:230
+msgid "Bills — %s"
+msgstr "فواتير الموردين — %s"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:251
+msgid "Overdue Invoices"
+msgstr "الفواتير المتأخرة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/js/dashboard.js:316
+msgid "Previous period"
+msgstr "الفترة السابقة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Analytics unavailable"
+msgstr "التحليلات غير متاحة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Crunching the numbers…"
+msgstr "جارٍ تحليل الأرقام…"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Business Analytics"
+msgstr "تحليلات الأعمال"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Apply"
+msgstr "تطبيق"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "How many rows each ranking shows"
+msgstr "عدد الصفوف التي يعرضها كل ترتيب"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Top 5"
+msgstr "أعلى ٥"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Top 10"
+msgstr "أعلى ١٠"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Top 20"
+msgstr "أعلى ٢٠"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Top 50"
+msgstr "أعلى ٥٠"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Compare against the immediately preceding period of equal length"
+msgstr "المقارنة مع الفترة السابقة مباشرة والمساوية لها في الطول"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Compare"
+msgstr "مقارنة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "vs"
+msgstr "مقابل"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Name"
+msgstr "الاسم"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "No data for this period."
+msgstr "لا توجد بيانات لهذه الفترة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Product"
+msgstr "المنتج"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Qty"
+msgstr "الكمية"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Share"
+msgstr "النسبة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Margin"
+msgstr "الهامش"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Margin %"
+msgstr "الهامش %"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Document"
+msgstr "المستند"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Due"
+msgstr "المستحق"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "What needs attention"
+msgstr "ما يستدعي الانتباه"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Generated from this period's figures"
+msgstr "مُستخرج من أرقام هذه الفترة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue vs purchase spend"
+msgstr "الإيرادات مقابل إنفاق المشتريات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Posted invoices, company currency"
+msgstr "الفواتير المرحَّلة، بعملة الشركة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue concentration"
+msgstr "تركّز الإيرادات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "top 5 customers"
+msgstr "أكبر ٥ عملاء"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Largest customer"
+msgstr "أكبر عميل"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Active customers"
+msgstr "العملاء النشطون"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "HHI index"
+msgstr "مؤشر HHI"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "HHI above 2 500 means revenue depends on very few customers."
+msgstr ""
+"مؤشر HHI فوق ٢٥٠٠ يعني أن الإيرادات تعتمد على عدد قليل جدًا من العملاء."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Top customers"
+msgstr "أكبر العملاء"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Customer"
+msgstr "العميل"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "invoices"
+msgstr "فاتورة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Best-selling products"
+msgstr "المنتجات الأكثر مبيعًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Receivable ageing (today)"
+msgstr "أعمار الذمم المدينة (اليوم)"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Largest invoices"
+msgstr "أكبر الفواتير"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "New vs returning customers"
+msgstr "العملاء الجدد مقابل العائدين"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "New —"
+msgstr "جدد —"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "customers"
+msgstr "عميل"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Returning —"
+msgstr "عائدون —"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "of revenue came from customers buying for the first time."
+msgstr "من الإيرادات جاءت من عملاء يشترون لأول مرة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue by category"
+msgstr "الإيرادات حسب الفئة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Top suppliers by spend"
+msgstr "أكبر الموردين حسب الإنفاق"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Spend"
+msgstr "الإنفاق"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue trend"
+msgstr "اتجاه الإيرادات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Dashed line:"
+msgstr "الخط المتقطع:"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Invoices issued"
+msgstr "الفواتير الصادرة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue by weekday"
+msgstr "الإيرادات حسب يوم الأسبوع"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "When the business actually bills"
+msgstr "متى تصدر الشركة فواتيرها فعليًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue by salesperson"
+msgstr "الإيرادات حسب مندوب المبيعات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue by product category"
+msgstr "الإيرادات حسب فئة المنتج"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue by sales team"
+msgstr "الإيرادات حسب فريق المبيعات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue by journal"
+msgstr "الإيرادات حسب دفتر اليومية"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Best sellers by revenue"
+msgstr "الأكثر مبيعًا حسب الإيرادات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "products sold this period"
+msgstr "منتج بيع هذه الفترة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Best sellers by quantity"
+msgstr "الأكثر مبيعًا حسب الكمية"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Volume, not value"
+msgstr "بالكمية، لا بالقيمة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue mix by category"
+msgstr "توزيع الإيرادات حسب الفئة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Most profitable products"
+msgstr "المنتجات الأكثر ربحية"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "At current product cost"
+msgstr "بتكلفة المنتج الحالية"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Set a cost on your products to see margins."
+msgstr "حدّد تكلفة لمنتجاتك لعرض الهوامش."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Margin leaks"
+msgstr "تسرّبات الهامش"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Lowest margin first"
+msgstr "الأقل هامشًا أولًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Click a row to see their invoices"
+msgstr "انقر على صف لعرض فواتيره"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Avg invoice"
+msgstr "متوسط الفاتورة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Open balance"
+msgstr "الرصيد المفتوح"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Days to pay"
+msgstr "أيام السداد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Last invoice"
+msgstr "آخر فاتورة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "New customers won"
+msgstr "العملاء الجدد المكتسبون"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Largest overdue balances"
+msgstr "أكبر الأرصدة المتأخرة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Money at risk, worst first"
+msgstr "الأموال المعرّضة للخطر، الأسوأ أولًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Overdue"
+msgstr "متأخر"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Oldest"
+msgstr "الأقدم"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "open invoices"
+msgstr "فاتورة مفتوحة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Nothing overdue."
+msgstr "لا توجد مبالغ متأخرة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Customers who went quiet"
+msgstr "العملاء الذين توقّفوا عن الشراء"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "No invoice in"
+msgstr "لا توجد فواتير منذ"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "days"
+msgstr "يومًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Lifetime revenue"
+msgstr "الإيراد التراكمي"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Silent"
+msgstr "صامت"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Open RFQs"
+msgstr "طلبات عروض الأسعار المفتوحة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Confirmed orders"
+msgstr "الطلبات المؤكدة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Committed value"
+msgstr "القيمة الملتزم بها"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Late receipts"
+msgstr "الاستلامات المتأخرة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Waiting to be billed"
+msgstr "بانتظار الفوترة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Purchase spend trend"
+msgstr "اتجاه إنفاق المشتريات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Posted vendor bills, net of refunds"
+msgstr "فواتير الموردين المرحَّلة، صافي المرتجعات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Top suppliers"
+msgstr "أكبر الموردين"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Click a row to see their bills"
+msgstr "انقر على صف لعرض فواتير الشراء الخاصة به"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Supplier"
+msgstr "المورد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Bills"
+msgstr "فواتير الموردين"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Owed"
+msgstr "المستحق عليه"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Last bill"
+msgstr "آخر فاتورة مورد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Supply risk"
+msgstr "مخاطر التوريد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "largest supplier"
+msgstr "أكبر مورد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Top 5 share"
+msgstr "نصيب أكبر ٥"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Suppliers used"
+msgstr "عدد الموردين المتعامل معهم"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid ""
+"A high share on one supplier is a continuity risk and weakens negotiating "
+"position."
+msgstr ""
+"ارتفاع النصيب لدى مورد واحد يمثّل خطرًا على استمرارية التوريد ويضعف الموقف "
+"التفاوضي."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Most purchased products"
+msgstr "المنتجات الأكثر شراءً"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Avg price"
+msgstr "متوسط السعر"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Payable ageing (today)"
+msgstr "أعمار الذمم الدائنة (اليوم)"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Largest vendor bills"
+msgstr "أكبر فواتير الموردين"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Estimated stock value"
+msgstr "قيمة المخزون التقديرية"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Units on hand"
+msgstr "الوحدات المتوفرة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Products stocked"
+msgstr "المنتجات المخزّنة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Below reorder point"
+msgstr "تحت نقطة إعادة الطلب"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Negative stock"
+msgstr "مخزون سالب"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Where the capital sits"
+msgstr "أين يتمركز رأس المال"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "On-hand value at current cost"
+msgstr "قيمة المتوفر بالتكلفة الحالية"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "On hand"
+msgstr "المتوفر"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Value"
+msgstr "القيمة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Dead stock"
+msgstr "المخزون الراكد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "No outgoing move in"
+msgstr "لا توجد حركة صادرة منذ"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Idle"
+msgstr "راكد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Everything on hand has moved recently."
+msgstr "كل المخزون المتوفر تحرّك مؤخرًا."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Fastest movers"
+msgstr "الأسرع حركة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Reorder now"
+msgstr "أعد الطلب الآن"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Minimum"
+msgstr "الحد الأدنى"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Short by"
+msgstr "النقص"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Nothing below its reorder point."
+msgstr "لا يوجد ما هو تحت نقطة إعادة الطلب."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Negative stock — needs correcting"
+msgstr "مخزون سالب — يحتاج إلى تصحيح"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Negative on-hand distorts valuation and reordering"
+msgstr "الرصيد السالب يشوّه التقييم وإعادة الطلب"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Estimated cost of sales"
+msgstr "التكلفة التقديرية للمبيعات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Gross margin"
+msgstr "هامش الربح الإجمالي"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Collected"
+msgstr "المحصّل"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Avg days to pay"
+msgstr "متوسط أيام السداد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Revenue, spend and net"
+msgstr "الإيرادات والإنفاق والصافي"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Posted invoices and bills"
+msgstr "الفواتير المرحَّلة للعملاء والموردين"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Receivable ageing — money owed to you"
+msgstr "أعمار الذمم المدينة — أموال مستحقة لك"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Payable ageing — money you owe"
+msgstr "أعمار الذمم الدائنة — أموال مستحقة عليك"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Collection of this period's invoices"
+msgstr "تحصيل فواتير هذه الفترة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Outstanding"
+msgstr "غير محصّل"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "of"
+msgstr "من"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid ""
+"invoices are fully settled. Recent periods naturally show a lower rate "
+"because payment terms have not yet elapsed."
+msgstr ""
+"فاتورة تم سدادها بالكامل. الفترات الحديثة تُظهر بطبيعتها نسبة أقل لأن شروط "
+"السداد لم تنقضِ بعد."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Invoices by payment state"
+msgstr "الفواتير حسب حالة السداد"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "State"
+msgstr "الحالة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Spend by account"
+msgstr "الإنفاق حسب الحساب"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Takings"
+msgstr "المتحصّلات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Orders"
+msgstr "الطلبات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Average ticket"
+msgstr "متوسط قيمة الفاتورة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Sessions"
+msgstr "الجلسات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Takings trend"
+msgstr "اتجاه المتحصّلات"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid ""
+"POS receipts, which are mostly not invoiced — so this tab is measured on POS"
+" orders, not on the ledger."
+msgstr ""
+"إيصالات نقطة البيع لا تُفوتر في الغالب — لذلك تُقاس هذه التبويبة على طلبات "
+"نقطة البيع، لا على دفتر الأستاذ."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Busiest hours"
+msgstr "أكثر الساعات ازدحامًا"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Your timezone"
+msgstr "بتوقيتك المحلي"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Top products at the till"
+msgstr "أكثر المنتجات مبيعًا عند الكاشير"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Takings by cashier"
+msgstr "المتحصّلات حسب الكاشير"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Payment methods"
+msgstr "طرق الدفع"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Takings by point of sale"
+msgstr "المتحصّلات حسب نقطة البيع"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "This is a summary view."
+msgstr "هذه نظرة ملخّصة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid ""
+"Full financial statements, ledgers, ageing and tax reports — with Excel and "
+"PDF export — are in the Accounting app."
+msgstr ""
+"القوائم المالية الكاملة ودفاتر الأستاذ وأعمار الديون والتقارير الضريبية — مع"
+" التصدير إلى Excel وPDF — موجودة في تطبيق المحاسبة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Open Accounting"
+msgstr "فتح المحاسبة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "The Accounting app is not installed."
+msgstr "تطبيق المحاسبة غير مثبّت."

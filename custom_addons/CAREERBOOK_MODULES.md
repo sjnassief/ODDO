@@ -232,3 +232,85 @@ English starters are included and marked `noupdate`, so upgrades never
 overwrite edited wording.
 
 Full details in `custom_addons/cb_whatsapp/README.md`.
+
+---
+
+## `cb_analytics` — the analytical dashboard
+
+**Analytics → Dashboard.** One screen that answers what sells, who buys, who
+owes money, which supplier is a risk and what stock is dead — instead of a
+report per question.
+
+Eight tabs: **Overview, Sales, Products, Customers, Purchasing, Inventory,
+Finance, POS**. Purchasing, Inventory and POS appear only when `purchase`,
+`stock` or `point_of_sale` is installed; the module itself depends only on
+`account`.
+
+The **Overview** tab carries an *insights feed* — eleven automatic checks
+(revenue swing, single-customer dependence, HHI concentration, 90-day overdue
+balances, products sold below cost, stalled acquisition, dormant customers,
+dead stock, negative stock, single-supplier spend, slow collection) each
+stated in one sentence with the number that triggered it.
+
+Every table row is clickable and opens the underlying documents with the same
+period applied, so a figure can be verified rather than trusted.
+
+**Numbers are invoice-based.** Revenue is posted customer invoices minus
+credit notes, read from the company-currency columns, so the dashboard
+reconciles with the general ledger. Margin and stock value use the product's
+*current* cost and are labelled as estimates. Ageing is a snapshot of what is
+owed today, not filtered by the selected period.
+
+**Access is a deliberate grant.** Aggregates are computed in raw SQL, which
+bypasses record rules, so the *Business Analytics / Viewer* and *Manager*
+groups mean "may see company-wide figures". Accounting advisers get Viewer
+automatically.
+
+Fully translated to Arabic (254 terms) and RTL-aware.
+
+Full details in `custom_addons/cb_analytics/README.md`.
+
+---
+
+## `cb_accounting` — Accounting
+
+**The books.** A standalone app (own menu, own icon) holding everything
+accounting-related: the financial reports *and* the entries behind them, so an
+accountant never has to leave it to fix a figure they just questioned.
+
+It exists because **Odoo Community ships no financial statements**.
+`account.report` in `addons/account` is definition-only; the engine that
+renders it lives in the Enterprise `account_reports` addon, which this
+repository does not have. `cb_accounting` supplies that engine, computing
+every number directly from `account_move_line`.
+
+Nine reports: **Balance Sheet, Profit and Loss, Trial Balance, General
+Ledger, Partner Ledger, Aged Receivable, Aged Payable, Tax Report, Journal
+Audit**. Balance Sheet and P&L take comparison columns (previous period or
+same period last year, up to four).
+
+**Every figure is exportable and every figure is clickable.** Excel (real
+numbers, so columns total in the spreadsheet) and PDF, both stamped with the
+filters that produced them. Clicking a line opens the underlying journal items
+or the record's own form — through the ORM, so record rules apply. Quick
+actions in the report header create an entry, invoice or bill, open payments,
+list the unreconciled items, or lock the period.
+
+**Nothing is edited inside the report.** Entries are created and corrected
+through `account.move`'s own form, so the balanced-entry constraint, lock
+dates, sequencing and audit trail all still apply. The single write this
+module performs is the period lock, and it refuses to move a lock date
+backwards.
+
+**Access is a deliberate grant.** Reads are gated at the RPC endpoint on
+Odoo's own accounting groups (`account.group_account_readonly` and up), not
+merely on the menu, because SQL aggregates bypass record rules. Locking needs
+`account.group_account_manager`.
+
+Fully translated to Arabic (156 terms) and RTL-aware.
+
+`cb_analytics`' Finance tab remains a summary and grows an **Open Accounting**
+button when this module is installed; `cb_analytics` stays installable without
+it.
+
+Full details in `custom_addons/cb_accounting/README.md`.

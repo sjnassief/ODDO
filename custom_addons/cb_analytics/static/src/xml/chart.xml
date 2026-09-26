@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="cb_analytics.Chart">
+        <!-- Chart.js sizes itself to the parent, so the wrapper owns the
+             height and `maintainAspectRatio:false` lets the canvas fill it. -->
+        <div class="cb-chart" t-attf-style="height: {{ props.height }}px;">
+            <canvas t-ref="canvas"/>
+        </div>
+    </t>
+
+</templates>

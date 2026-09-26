@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.1.0',
-    'summary': 'Password gate for app install/remove/update and developer mode',
+    'version': '17.0.1.2.0',
+    'summary': 'Password gate for app install/remove/update and developer mode; hides menus of modules missing from the addons path',
     'description': """
 CareerBook Developer Gate
 =========================
@@ -30,6 +30,15 @@ is installed, so the protection cannot be quietly forgotten.
 
 Command-line runs (``odoo-bin -i/-u`` used by the deploy entrypoint) carry
 no HTTP request and are never blocked.
+
+Orphaned menus
+--------------
+It also reconciles the database with the addons path at every boot. A module
+excluded from the image (see ``deploy/excluded-addons.txt``) but still marked
+*installed* in the database leaves its menus behind while its models are
+absent from the registry — clicking one gives the user a raw
+``KeyError: 'helpdesk.ticket'``. Those menus are archived, not deleted, so
+restoring the module and upgrading it brings them back.
 """,
     'author': 'CareerBook Co',
     'website': 'https://www.careerbookpro.com',

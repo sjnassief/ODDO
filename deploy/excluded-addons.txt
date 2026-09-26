@@ -6,6 +6,29 @@
 # DO NOT remove an entry or install one of these in a network-facing deployment
 # until users are given a prominent, no-charge link to the exact Corresponding
 # Source of the deployed version. See LEGAL_NOTICES.md for the release process.
+#
+# ---------------------------------------------------------------------------
+# IMPORTANT — EXCLUDING A MODULE DOES NOT UNINSTALL IT
+#
+# Excluding a module only keeps its CODE out of the image. If the module was
+# already installed in the target database, the database keeps its menus,
+# actions, views and ir_model rows while the registry has none of its models.
+# Odoo tolerates the mismatch (it logs "Some modules are not loaded, some
+# dependencies or manifest may be missing: [...]" at boot and carries on), but
+# the web client still renders the leftover menus, and clicking one raises a
+# raw traceback at the user:
+#
+#     KeyError: 'helpdesk.ticket'      KeyError: 'fsm.order'
+#
+# Odoo cannot uninstall a module whose code is gone, so the database cannot be
+# cleaned the normal way. `cb_dev_guard` therefore reconciles the two at every
+# boot: any menu belonging to an installed-but-absent module is ARCHIVED
+# (active = False) and the fact is logged as a warning. Nothing is deleted, so
+# putting the module back on the path and running `-u <module>` restores its
+# menus from its own XML.
+#
+# See custom_addons/cb_dev_guard/models/cb_orphan_menus.py.
+# ---------------------------------------------------------------------------
 
 helpdesk_mgmt
 base_territory

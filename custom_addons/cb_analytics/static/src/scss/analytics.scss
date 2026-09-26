@@ -1,0 +1,621 @@
+// CareerBook Business Analytics
+// =============================
+// Colours are hard-coded from the CareerBook brand book (3.2) rather than
+// imported from `careerbook_theme`: this module must render correctly on a
+// database where the theme is not installed, and a missing SCSS variable
+// aborts the whole backend bundle (see careerbook_theme 17.0.1.1.3).
+
+$cb-navy:        #002244;
+$cb-navy-soft:   #123a63;
+$cb-teal:        #00bfa5;
+$cb-amber:       #f5a623;
+$cb-rose:        #e5556e;
+$cb-green:       #2fae6b;
+$cb-blue:        #4a90d9;
+$cb-grey:        #757575;
+$cb-line:        #e3e8ee;
+$cb-surface:     #ffffff;
+$cb-bg:          #f4f6f9;
+
+$cb-radius:      10px;
+$cb-shadow:      0 1px 2px rgba(0, 34, 68, .06), 0 4px 16px rgba(0, 34, 68, .05);
+
+.cb-analytics {
+    background: $cb-bg;
+    min-height: 100%;
+    overflow: auto;
+    font-size: 13px;
+    color: $cb-navy;
+
+    // ==============================================================
+    // Header
+    // ==============================================================
+    &__header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: $cb-surface;
+        border-bottom: 1px solid $cb-line;
+        padding: 14px 20px 0;
+    }
+
+    &__titlebar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    &__title h1 {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -.01em;
+    }
+
+    &__subtitle {
+        display: block;
+        color: $cb-grey;
+        font-size: 12px;
+        margin-top: 2px;
+
+        .cb-dot { margin: 0 6px; opacity: .5; }
+    }
+
+    &__controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    &__tabs {
+        display: flex;
+        gap: 2px;
+        margin-top: 12px;
+        overflow-x: auto;
+        // The tab bar must never wrap: a second row shifts the whole grid
+        // down and the KPI strip jumps between tabs.
+        flex-wrap: nowrap;
+        scrollbar-width: thin;
+    }
+
+    &__body { padding: 16px 20px 32px; }
+
+    &__content {
+        transition: opacity .15s ease;
+
+        // While a tab reloads the old figures stay on screen, dimmed. Blanking
+        // the page on every filter change makes the dashboard feel slower than
+        // it is and loses the reader's place.
+        &--busy { opacity: .45; pointer-events: none; }
+    }
+}
+
+// ==================================================================
+// Controls
+// ==================================================================
+.cb-analytics {
+    .cb-select {
+        width: auto;
+        min-width: 140px;
+        border-color: $cb-line;
+        font-size: 12px;
+
+        &--narrow { min-width: 92px; }
+    }
+
+    .cb-date {
+        width: auto;
+        border-color: $cb-line;
+        font-size: 12px;
+    }
+
+    .cb-toggle {
+        border: 1px solid $cb-line;
+        background: $cb-surface;
+        color: $cb-grey;
+        font-size: 12px;
+
+        &--on {
+            background: rgba($cb-teal, .12);
+            border-color: rgba($cb-teal, .5);
+            color: darken($cb-teal, 18%);
+        }
+    }
+
+    .cb-icon-btn {
+        border: 1px solid $cb-line;
+        background: $cb-surface;
+        color: $cb-grey;
+
+        &:hover { color: $cb-navy; }
+    }
+}
+
+.cb-tab {
+    border: 0;
+    background: transparent;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $cb-grey;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    &:hover { color: $cb-navy; }
+
+    &--active {
+        color: $cb-navy;
+        border-bottom-color: $cb-teal;
+        font-weight: 600;
+    }
+
+    .fa { font-size: 12px; opacity: .8; }
+}
+
+// ==================================================================
+// KPI strip
+// ==================================================================
+.cb-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.cb-kpi {
+    background: $cb-surface;
+    border: 1px solid $cb-line;
+    border-radius: $cb-radius;
+    padding: 14px 16px;
+    box-shadow: $cb-shadow;
+
+    &__label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: $cb-grey;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    &__value {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin-top: 4px;
+        letter-spacing: -.02em;
+    }
+
+    &__foot {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 2px;
+        font-size: 11px;
+        color: $cb-grey;
+    }
+
+    &__prev { opacity: .85; }
+}
+
+.cb-hint { opacity: .45; cursor: help; }
+
+.cb-delta {
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+
+    &.cb-delta-up   { color: $cb-green; }
+    &.cb-delta-down { color: $cb-rose; }
+    &.cb-delta-flat { color: $cb-grey; }
+}
+
+// ==================================================================
+// Grid & cards
+// ==================================================================
+.cb-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.cb-col-12 { grid-column: span 12; }
+.cb-col-8  { grid-column: span 8; }
+.cb-col-6  { grid-column: span 6; }
+.cb-col-4  { grid-column: span 4; }
+
+// Below 1200px a 3- or 4-column chart is unreadable; collapse to full width
+// rather than letting the canvas squeeze.
+@media (max-width: 1200px) {
+    .cb-col-8, .cb-col-6, .cb-col-4 { grid-column: span 12; }
+}
+
+.cb-card {
+    background: $cb-surface;
+    border: 1px solid $cb-line;
+    border-radius: $cb-radius;
+    box-shadow: $cb-shadow;
+    padding: 16px;
+    overflow: hidden;
+
+    &__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+
+        h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+
+            .fa { color: $cb-teal; }
+        }
+    }
+
+    &__meta {
+        font-size: 11px;
+        color: $cb-grey;
+        text-align: right;
+    }
+}
+
+.cb-note {
+    font-size: 11px;
+    color: $cb-grey;
+    margin: 10px 0 0;
+    line-height: 1.5;
+}
+
+// ==================================================================
+// Tables
+// ==================================================================
+.cb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+
+    th {
+        text-align: left;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: $cb-grey;
+        font-weight: 600;
+        padding: 0 8px 7px;
+        border-bottom: 1px solid $cb-line;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 8px;
+        border-bottom: 1px solid rgba($cb-line, .6);
+        vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .cb-num { text-align: right; white-space: nowrap; }
+    .cb-rank { color: $cb-grey; width: 28px; font-variant-numeric: tabular-nums; }
+    .cb-strong { font-weight: 700; }
+    .cb-negative { color: $cb-rose; }
+    .cb-uom { color: $cb-grey; font-size: 10.5px; margin-left: 3px; }
+}
+
+.cb-row-link {
+    cursor: pointer;
+
+    &:hover { background: rgba($cb-teal, .06); }
+}
+
+.cb-cell-main { font-weight: 500; }
+.cb-cell-sub  { font-size: 10.5px; color: $cb-grey; margin-top: 1px; }
+
+.cb-swatch {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 7px;
+    vertical-align: middle;
+}
+
+// Inline proportion bar under a numeric cell.
+.cb-bar {
+    height: 3px;
+    background: rgba($cb-navy, .07);
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+
+    span {
+        display: block;
+        height: 100%;
+        background: $cb-teal;
+        border-radius: 2px;
+    }
+}
+
+.cb-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+
+    &--warn { background: rgba($cb-amber, .16); color: darken($cb-amber, 22%); }
+    &--ok   { background: rgba($cb-green, .14); color: darken($cb-green, 10%); }
+}
+
+// Columns that are informative but not essential are dropped on narrow
+// screens, so the primary figure never wraps.
+@media (max-width: 992px) {
+    .cb-hide-sm { display: none !important; }
+}
+@media (min-width: 993px) {
+    .cb-show-sm { display: none !important; }
+}
+
+// ==================================================================
+// Insights
+// ==================================================================
+.cb-insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 10px;
+}
+
+.cb-insight {
+    display: flex;
+    gap: 11px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    border-left: 3px solid $cb-grey;
+    background: rgba($cb-grey, .06);
+
+    &__icon { margin-top: 2px; font-size: 14px; }
+    &__title { font-weight: 700; font-size: 12.5px; }
+    &__detail { font-size: 11.5px; color: $cb-grey; margin-top: 2px; line-height: 1.5; }
+
+    &--danger  { border-left-color: $cb-rose;  background: rgba($cb-rose, .07);
+                 .cb-insight__icon { color: $cb-rose; } }
+    &--warning { border-left-color: $cb-amber; background: rgba($cb-amber, .09);
+                 .cb-insight__icon { color: darken($cb-amber, 8%); } }
+    &--success { border-left-color: $cb-green; background: rgba($cb-green, .07);
+                 .cb-insight__icon { color: $cb-green; } }
+    &--info    { border-left-color: $cb-blue;  background: rgba($cb-blue, .07);
+                 .cb-insight__icon { color: $cb-blue; } }
+}
+
+// ==================================================================
+// Mini cards
+// ==================================================================
+.cb-minicards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.cb-mini {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba($cb-navy, .035);
+    border: 1px solid transparent;
+
+    &__value { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+    &__label { display: block; font-size: 11px; color: $cb-grey; margin-top: 1px; }
+
+    &--warn   { background: rgba($cb-amber, .12); border-color: rgba($cb-amber, .3); }
+    &--danger { background: rgba($cb-rose, .1);   border-color: rgba($cb-rose, .3); }
+}
+
+// ==================================================================
+// Concentration gauge
+// ==================================================================
+.cb-conc {
+    &__gauge {
+        text-align: center;
+        padding: 18px 10px;
+        border-radius: 8px;
+        background: rgba($cb-teal, .09);
+        margin-bottom: 12px;
+
+        &--medium { background: rgba($cb-amber, .12); }
+        &--high   { background: rgba($cb-rose, .1); }
+        &--none   { background: rgba($cb-grey, .07); }
+    }
+
+    &__value { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+    &__caption { display: block; font-size: 11px; color: $cb-grey; text-transform: uppercase;
+                 letter-spacing: .05em; margin-top: 2px; }
+
+    &__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba($cb-line, .7);
+            font-size: 12px;
+
+            &:last-child { border-bottom: 0; }
+            span { color: $cb-grey; }
+        }
+    }
+}
+
+// ==================================================================
+// Ageing
+// ==================================================================
+.cb-ageing {
+    &__row {
+        display: grid;
+        grid-template-columns: 1fr 2fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 0;
+    }
+
+    &__label { font-size: 12px; display: flex; flex-direction: column; }
+    &__share { font-size: 10.5px; color: $cb-grey; }
+
+    &__track {
+        height: 8px;
+        background: rgba($cb-navy, .06);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    &__fill {
+        display: block;
+        height: 100%;
+        background: $cb-teal;
+        border-radius: 4px;
+
+        &--overdue { background: $cb-amber; }
+    }
+
+    &__amount { font-size: 12px; font-weight: 700; white-space: nowrap; }
+}
+
+// ==================================================================
+// New vs returning / collection
+// ==================================================================
+.cb-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    &__half { text-align: center; }
+    &__value { font-size: 20px; font-weight: 700; }
+    &__label { font-size: 11px; color: $cb-grey; }
+}
+
+.cb-stackbar {
+    display: flex;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 12px;
+    background: rgba($cb-navy, .06);
+
+    &__new { background: $cb-teal; }
+    &__ret { background: $cb-navy-soft; }
+}
+
+.cb-collect {
+    &__bar {
+        height: 12px;
+        border-radius: 6px;
+        background: rgba($cb-navy, .08);
+        overflow: hidden;
+    }
+
+    &__done { display: block; height: 100%; background: $cb-teal; border-radius: 6px; }
+
+    &__legend {
+        display: flex;
+        gap: 18px;
+        margin-top: 10px;
+        font-size: 11.5px;
+        flex-wrap: wrap;
+
+        strong { margin-left: 4px; }
+    }
+}
+
+.cb-ink-teal { color: $cb-teal; }
+.cb-ink-grey { color: rgba($cb-navy, .2); }
+
+// ==================================================================
+// Charts & empty states
+// ==================================================================
+.cb-chart { position: relative; width: 100%; }
+
+.cb-nodata {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 28px 10px;
+    color: $cb-grey;
+    font-size: 12px;
+
+    .fa { font-size: 22px; opacity: .35; }
+}
+
+.cb-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 80px 20px;
+    color: $cb-grey;
+    text-align: center;
+
+    .fa { font-size: 34px; opacity: .4; }
+    h3 { font-size: 16px; font-weight: 700; color: $cb-navy; margin: 0; }
+
+    &--error .fa { color: $cb-rose; opacity: .8; }
+}
+
+// ==================================================================
+// RTL — the deployment is Arabic-first
+// ==================================================================
+.o_rtl .cb-analytics {
+    .cb-table th { text-align: right; }
+    .cb-table .cb-num { text-align: left; }
+    .cb-swatch { margin-right: 0; margin-left: 7px; }
+    .cb-insight { border-left: 0; border-right: 3px solid $cb-grey; }
+    .cb-insight--danger  { border-right-color: $cb-rose; }
+    .cb-insight--warning { border-right-color: $cb-amber; }
+    .cb-insight--success { border-right-color: $cb-green; }
+    .cb-insight--info    { border-right-color: $cb-blue; }
+    .cb-card__meta { text-align: left; }
+}
+
+// Cross-link from the Finance summary into the Accounting app. Styled as a
+// banner rather than a card so it reads as navigation, not as data.
+.cb-analytics .cb-crosslink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: linear-gradient(90deg, rgba(0, 34, 68, 0.06), rgba(0, 191, 165, 0.08));
+    border-inline-start: 3px solid #00bfa5;
+
+    .cb-crosslink__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.85rem;
+
+        strong {
+            color: #002244;
+        }
+
+        span {
+            color: #5a6672;
+        }
+    }
+}

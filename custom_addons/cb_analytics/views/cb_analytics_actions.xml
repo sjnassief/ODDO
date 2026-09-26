@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Client action backing the OWL dashboard. `target=main` so the
+         dashboard owns the breadcrumb root and drill-through pushes onto it. -->
+    <record id="action_cb_analytics_dashboard" model="ir.actions.client">
+        <field name="name">Business Analytics</field>
+        <field name="tag">cb_analytics_dashboard</field>
+        <field name="target">main</field>
+    </record>
+
+    <menuitem id="menu_cb_analytics_root"
+              name="Analytics"
+              web_icon="cb_analytics,static/description/icon.png"
+              groups="cb_analytics.group_cb_analytics_user"
+              sequence="12"/>
+
+    <menuitem id="menu_cb_analytics_dashboard"
+              name="Dashboard"
+              parent="menu_cb_analytics_root"
+              action="action_cb_analytics_dashboard"
+              groups="cb_analytics.group_cb_analytics_user"
+              sequence="1"/>
+
+</odoo>

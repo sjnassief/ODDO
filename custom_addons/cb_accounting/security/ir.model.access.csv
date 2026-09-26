@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cb_account_report_readonly,cb.account.report readonly,model_cb_account_report,account.group_account_readonly,1,0,0,0
+access_cb_account_report_invoice,cb.account.report invoicing,model_cb_account_report,account.group_account_invoice,1,0,0,0
+access_cb_account_report_user,cb.account.report accountant,model_cb_account_report,account.group_account_user,1,0,0,0
+access_cb_account_report_manager,cb.account.report manager,model_cb_account_report,account.group_account_manager,1,0,0,0
