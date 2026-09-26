@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="cb_accounting.Report">
+        <div class="cb-acc o_action" t-att-class="{ 'cb-acc--loading': state.loading }">
+
+            <!-- ============================================================
+                 Header: report switcher, period, quick actions, export
+                 ============================================================ -->
+            <div class="cb-acc-header">
+                <div class="cb-acc-header__top">
+                    <div class="cb-acc-title">
+                        <h1 t-esc="report.name or ''"/>
+                        <small class="cb-acc-subtitle">
+                            <span t-esc="meta.company_name or ''"/>
+                            <t t-if="meta.multi_company">
+                                <span class="cb-acc-badge" title="Figures aggregate every company in your company switcher.">
+                                    Consolidated
+                                </span>
+                            </t>
+                            <span class="cb-acc-sep">·</span>
+                            <t t-if="report.scope === 'inception'">
+                                As of <span t-esc="state.options.date_to"/>
+                            </t>
+                            <t t-else="">
+                                <span t-esc="state.options.date_from"/> → <span t-esc="state.options.date_to"/>
+                            </t>
+                            <t t-if="state.options.all_entries">
+                                <span class="cb-acc-sep">·</span>
+                                <span class="cb-acc-badge cb-acc-badge--warn">Including drafts</span>
+                            </t>
+                        </small>
+                    </div>
+
+                    <div class="cb-acc-toolbar">
+                        <t t-if="meta.can_edit">
+                            <div class="btn-group">
+                                <button class="btn btn-primary btn-sm dropdown-toggle"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa fa-plus me-1"/> New
+                                </button>
+                                <div class="dropdown-menu">
+                                    <button class="dropdown-item" t-on-click="() => this.newEntry()">
+                                        <i class="fa fa-book me-2"/> Journal Entry
+                                    </button>
+                                    <button class="dropdown-item" t-on-click="() => this.newInvoice()">
+                                        <i class="fa fa-file-text-o me-2"/> Customer Invoice
+                                    </button>
+                                    <button class="dropdown-item" t-on-click="() => this.newBill()">
+                                        <i class="fa fa-file-o me-2"/> Vendor Bill
+                                    </button>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary btn-sm"
+                                    t-on-click="() => this.registerPayment()">
+                                <i class="fa fa-money me-1"/> Payments
+                            </button>
+                            <button class="btn btn-secondary btn-sm"
+                                    t-on-click="() => this.reconcile()"
+                                    title="Open the unreconciled items so they can be matched.">
+                                <i class="fa fa-random me-1"/> Reconcile
+                            </button>
+                        </t>
+                        <t t-if="meta.is_manager">
+                            <button class="btn btn-outline-danger btn-sm"
+                                    t-on-click="() => this.lockPeriod()"
+                                    title="Prevent any further change to entries dated on or before the end of this period.">
+                                <i class="fa fa-lock me-1"/> Lock
+                            </button>
+                        </t>
+
+                        <div class="btn-group ms-2">
+                            <button class="btn btn-secondary btn-sm"
+                                    t-att-disabled="state.exporting or state.loading"
+                                    t-on-click="() => this.exportXlsx()">
+                                <i class="fa fa-file-excel-o me-1"/> Excel
+                            </button>
+                            <button class="btn btn-secondary btn-sm"
+                                    t-att-disabled="state.exporting or state.loading"
+                                    t-on-click="() => this.exportPdf()">
+                                <i class="fa fa-file-pdf-o me-1"/> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report switcher -->
+                <div class="cb-acc-reports">
+                    <button t-foreach="availableReports" t-as="item" t-key="item.key"
+                            class="cb-acc-report-tab"
+                            t-att-class="{ 'cb-acc-report-tab--active': item.key === state.options.report }"
+                            t-on-click="() => this.setReport(item.key)">
+                        <t t-esc="item.name"/>
+                    </button>
+                </div>
+
+                <!-- Filter bar -->
+                <div class="cb-acc-filters">
+                    <div class="cb-acc-filter">
+                        <span class="cb-acc-filter__label">Period</span>
+                        <select class="form-select form-select-sm"
+                                t-on-change="(ev) => this.setPreset(ev.target.value)">
+                            <option t-foreach="presets" t-as="preset" t-key="preset.key"
+                                    t-att-value="preset.key"
+                                    t-att-selected="preset.key === state.options.preset"
+                                    t-esc="preset.label"/>
+                        </select>
+                    </div>
+
+                    <div class="cb-acc-filter" t-if="report.scope !== 'inception'">
+                        <span class="cb-acc-filter__label">From</span>
+                        <input type="date" class="form-control form-control-sm"
+                               t-att-value="state.options.date_from"
+                               t-on-change="(ev) => this.onDateChange('date_from', ev)"/>
+                    </div>
+
+                    <div class="cb-acc-filter">
+                        <span class="cb-acc-filter__label">
+                            <t t-if="report.scope === 'inception'">As of</t>
+                            <t t-else="">To</t>
+                        </span>
+                        <input type="date" class="form-control form-control-sm"
+                               t-att-value="state.options.date_to"
+                               t-on-change="(ev) => this.onDateChange('date_to', ev)"/>
+                    </div>
+
+                    <div class="cb-acc-filter" t-if="report.supports_comparison">
+                        <span class="cb-acc-filter__label">Compare</span>
+                        <select class="form-select form-select-sm"
+                                t-on-change="(ev) => this.setComparison(ev)">
+                            <option t-foreach="comparisons" t-as="mode" t-key="mode.key"
+                                    t-att-value="mode.key"
+                                    t-att-selected="mode.key === state.options.comparison"
+                                    t-esc="mode.label"/>
+                        </select>
+                        <select class="form-select form-select-sm cb-acc-filter__narrow"
+                                t-if="state.options.comparison !== 'none'"
+                                t-on-change="(ev) => this.setComparisonCount(ev)">
+                            <option t-foreach="[1, 2, 3, 4]" t-as="n" t-key="n"
+                                    t-att-value="n"
+                                    t-att-selected="n === state.options.comparison_count"
+                                    t-esc="n"/>
+                        </select>
+                    </div>
+
+                    <!-- Journals -->
+                    <div class="cb-acc-filter">
+                        <div class="btn-group">
+                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa fa-book me-1"/> <t t-esc="journalSummary"/>
+                            </button>
+                            <div class="dropdown-menu cb-acc-journal-menu">
+                                <button t-foreach="state.journals" t-as="journal" t-key="journal.id"
+                                        class="dropdown-item cb-acc-journal-item"
+                                        t-att-class="{ 'active': isJournalSelected(journal.id) }"
+                                        t-on-click.stop="() => this.toggleJournal(journal.id)">
+                                    <i class="fa me-2"
+                                       t-att-class="isJournalSelected(journal.id) ? 'fa-check-square-o' : 'fa-square-o'"/>
+                                    <span t-esc="journal.code"/> — <span t-esc="journal.name"/>
+                                </button>
+                                <div class="dropdown-item text-muted" t-if="!state.journals.length">
+                                    No journal available.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cb-acc-filter cb-acc-filter--toggles">
+                        <label class="cb-acc-toggle"
+                               title="Include unposted (draft) entries. Draft figures are not part of the official books.">
+                            <input type="checkbox" t-att-checked="state.options.all_entries"
+                                   t-on-change="() => this.toggleOption('all_entries')"/>
+                            <span>Draft entries</span>
+                        </label>
+                        <label class="cb-acc-toggle">
+                            <input type="checkbox" t-att-checked="state.options.hide_zero"
+                                   t-on-change="() => this.toggleOption('hide_zero')"/>
+                            <span>Hide zero lines</span>
+                        </label>
+                        <label class="cb-acc-toggle" t-if="report.foldable">
+                            <input type="checkbox" t-att-checked="state.options.unfold_all"
+                                   t-on-change="() => this.toggleOption('unfold_all')"/>
+                            <span>Unfold all</span>
+                        </label>
+                        <label class="cb-acc-toggle" t-if="report.supports_hierarchy">
+                            <input type="checkbox" t-att-checked="state.options.hierarchy"
+                                   t-on-change="() => this.toggleOption('hierarchy')"/>
+                            <span>Group by type</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 Body
+                 ============================================================ -->
+            <div class="cb-acc-body">
+                <div class="cb-acc-overlay" t-if="state.loading">
+                    <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+                </div>
+
+                <div class="alert alert-danger m-3" t-if="state.error">
+                    <strong>Report unavailable.</strong>
+                    <div t-esc="state.error"/>
+                </div>
+
+                <t t-if="!state.error and state.data">
+                    <div class="cb-acc-empty" t-if="!lines.length">
+                        <i class="fa fa-inbox fa-3x"/>
+                        <p>No accounting data for this period.</p>
+                        <small t-esc="emptyHint"/>
+                    </div>
+
+                    <table class="cb-acc-table" t-if="lines.length">
+                        <thead>
+                            <tr>
+                                <th class="cb-acc-th cb-acc-th--label">Description</th>
+                                <th t-foreach="columns" t-as="column" t-key="column.key"
+                                    class="cb-acc-th"
+                                    t-att-class="{ 'cb-acc-th--left': column.align === 'left' }"
+                                    t-esc="column.label"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="lines" t-as="line" t-key="line.id"
+                                class="cb-acc-row"
+                                t-att-class="line.class + (line.unfoldable ? ' cb-acc-row--foldable' : '')"
+                                t-on-click="() => this.toggleLine(line)">
+                                <td class="cb-acc-td cb-acc-td--label"
+                                    t-attf-style="padding-inline-start: {{ 8 + line.level * 18 }}px;">
+                                    <span class="cb-acc-caret" t-if="line.unfoldable">
+                                        <i class="fa"
+                                           t-att-class="isUnfolded(line) ? 'fa-caret-down' : 'fa-caret-right'"/>
+                                    </span>
+                                    <span class="cb-acc-name" t-esc="line.name"/>
+                                    <button class="cb-acc-drill" t-if="hasDrill(line)"
+                                            t-att-title="line.caption or 'Open'"
+                                            t-on-click.stop="(ev) => this.openLine(line, ev)">
+                                        <i class="fa fa-external-link"/>
+                                    </button>
+                                </td>
+                                <td t-foreach="line.columns" t-as="cell" t-key="cell_index"
+                                    class="cb-acc-td cb-acc-td--value"
+                                    t-att-class="cellClass(cell)"
+                                    t-esc="formatCell(cell, meta)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="cb-acc-footnote" t-if="lines.length" t-esc="footnote"/>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

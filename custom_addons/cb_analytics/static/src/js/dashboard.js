@@ -81,6 +81,27 @@ export class CbAnalyticsDashboard extends Component {
         return this.state.meta || {};
     }
 
+    get meta() {
+        return this.state.meta || {};
+    }
+
+    /**
+     * Hand the user over to the Accounting app.
+     *
+     * The Finance tab deliberately stops at the summary: statements,
+     * ledgers, ageing and the editable entries behind them belong to one
+     * app that owns the books, not to a read-only dashboard.
+     */
+    async openAccounting() {
+        try {
+            await this.action.doAction("cb_accounting.action_report_profit_and_loss");
+        } catch {
+            this.notification.add(_t("The Accounting app is not installed."), {
+                type: "warning",
+            });
+        }
+    }
+
     get visibleTabs() {
         const available = (this.state.meta && this.state.meta.available) || {};
         // Before the first response nothing is known; show the always-present

@@ -1039,6 +1039,22 @@
      ==================================================================== -->
 <t t-name="cb_analytics.TabFinance">
     <div class="cb-grid">
+        <!-- This tab is a summary. The books themselves — statements,
+             ledgers, ageing, tax and the editable entries behind them —
+             live in the Accounting app, so there is one place to work in
+             and one place that owns the numbers. -->
+        <div class="cb-card cb-col-12 cb-crosslink" t-if="meta.has_accounting_app">
+            <div class="cb-crosslink__text">
+                <strong>This is a summary view.</strong>
+                <span>
+                    Full financial statements, ledgers, ageing and tax reports —
+                    with Excel and PDF export — are in the Accounting app.
+                </span>
+            </div>
+            <button class="btn btn-primary btn-sm" t-on-click="() => this.openAccounting()">
+                <i class="fa fa-book me-1"/> Open Accounting
+            </button>
+        </div>
         <div class="cb-card cb-col-12 cb-minicards">
             <div class="cb-mini">
                 <span class="cb-mini__value" t-esc="fmt(data.margin.revenue)"/>

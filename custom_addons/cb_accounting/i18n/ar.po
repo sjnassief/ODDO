@@ -1,0 +1,862 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-26 00:00+0000\n"
+"PO-Revision-Date: 2026-09-26 00:00+0000\n"
+"Last-Translator: CareerBook Co\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:182
+msgid "%(count)s entries"
+msgstr "%(count)s قيد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:256
+msgid "%s selected"
+msgstr "%s محدد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:232
+msgid "(draft)"
+msgstr "(مسودة)"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:537
+#: code:addons/cb_accounting/models/cb_account_report.py:538
+#: code:addons/cb_accounting/models/cb_report_aged.py:71
+msgid "(no partner)"
+msgstr "(بدون شريك)"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:178
+msgid "(unknown journal)"
+msgstr "(دفتر يومية غير معروف)"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:181
+msgid "(unknown)"
+msgstr "(غير معروف)"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:27
+msgid "1 – 30"
+msgstr "١ – ٣٠"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:31
+msgid "120+"
+msgstr "أكثر من ١٢٠"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:28
+msgid "31 – 60"
+msgstr "٣١ – ٦٠"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:29
+msgid "61 – 90"
+msgstr "٦١ – ٩٠"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:30
+msgid "91 – 120"
+msgstr "٩١ – ١٢٠"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:50
+msgid "ASSETS"
+msgstr "الأصول"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:141
+msgid "Account"
+msgstr "الحساب"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Accounting"
+msgstr "المحاسبة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:332
+msgid "Action failed."
+msgstr "فشل تنفيذ الإجراء."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:153
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Aged Payable"
+msgstr "أعمار الذمم الدائنة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:145
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Aged Receivable"
+msgstr "أعمار الذمم المدينة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_export.py:182
+msgid "All entries"
+msgstr "كل القيود"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:256
+msgid "All journals"
+msgstr "كل دفاتر اليومية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:184
+msgid ""
+"Amounts are in %(currency)s (company currency). Detail rows are capped at "
+"%(limit)s per group. Click any row to drill through to the underlying "
+"entries."
+msgstr ""
+"المبالغ بعملة %(currency)s (عملة الشركة). يقتصر عرض بنود التفصيل على "
+"%(limit)s لكل مجموعة. اضغط على أي بند للانتقال إلى القيود الأصلية."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "As of"
+msgstr "كما في"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:425
+msgid "As of %(date)s"
+msgstr "كما في %(date)s"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_export.py:179
+msgid "As of %s"
+msgstr "كما في %s"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Audit"
+msgstr "المراجعة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:144
+msgid "Balance"
+msgstr "الرصيد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:108
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Balance Sheet"
+msgstr "الميزانية العمومية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:147
+msgid "COST OF REVENUE"
+msgstr "تكلفة الإيرادات"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:315
+msgid "Cannot open this record."
+msgstr "تعذّر فتح هذا السجل."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/__manifest__.py
+msgid "CareerBook — Accounting"
+msgstr "كارير بوك — المحاسبة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Chart of Accounts"
+msgstr "شجرة الحسابات"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Compare"
+msgstr "المقارنة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_export.py:188
+msgid "Compared with %s"
+msgstr "بالمقارنة مع %s"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/__manifest__.py
+msgid ""
+"Complete financial reporting: Balance Sheet, P&L, Trial Balance, Ledgers, "
+"Ageing, Tax and Journal Audit — with Excel/PDF export and drill-through to "
+"the real entries."
+msgstr ""
+"تقارير مالية متكاملة: الميزانية العمومية، الأرباح والخسائر، ميزان المراجعة، "
+"دفاتر الأستاذ، أعمار الديون، الضرائب ومراجعة اليومية — مع التصدير إلى Excel "
+"وPDF والانتقال المباشر إلى القيود الفعلية."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Configuration"
+msgstr "الإعدادات"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Consolidated"
+msgstr "موحّد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:386
+msgid "Could not lock the period."
+msgstr "تعذّر إقفال الفترة."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:143
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:33
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:148
+msgid "Credit"
+msgstr "دائن"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Credit Notes"
+msgstr "إشعارات دائنة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:121
+msgid "Current Year Earnings"
+msgstr "أرباح السنة الحالية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:30
+msgid "Custom"
+msgstr "مخصص"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Customer Invoice"
+msgstr "فاتورة عميل"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Customer Invoices"
+msgstr "فواتير العملاء"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:138
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:144
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:142
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:32
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:147
+msgid "Debit"
+msgstr "مدين"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_export.py:76
+#: code:addons/cb_accounting/report/report_financial.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Description"
+msgstr "البيان"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Draft entries"
+msgstr "قيود المسودة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:60
+msgid "EQUITY"
+msgstr "حقوق الملكية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:34
+msgid "End Balance"
+msgstr "الرصيد الختامي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Entries"
+msgstr "القيود"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:139
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:145
+msgid "Entry"
+msgstr "القيد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Excel"
+msgstr "إكسل"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:410
+msgid "Export failed."
+msgstr "فشل التصدير."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Figures aggregate every company in your company switcher."
+msgstr "الأرقام تجمع كل الشركات المفعّلة في محدد الشركات لديك."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Financial Report"
+msgstr "تقرير مالي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Financial Statements"
+msgstr "القوائم المالية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "From"
+msgstr "من"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:153
+msgid "GROSS PROFIT"
+msgstr "مجمل الربح"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:129
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "General Ledger"
+msgstr "دفتر الأستاذ العام"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:157
+msgid "Gross margin %"
+msgstr "هامش الربح الإجمالي %"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Group by type"
+msgstr "التجميع حسب النوع"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Hide zero lines"
+msgstr "إخفاء البنود الصفرية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:143
+msgid "INCOME"
+msgstr "الإيرادات"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid ""
+"Include unposted (draft) entries. Draft figures are not part of the official"
+" books."
+msgstr ""
+"تضمين القيود غير المرحّلة (المسودات). أرقام المسودات ليست جزءًا من الدفاتر "
+"الرسمية."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Including drafts"
+msgstr "متضمنًا المسودات"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:31
+msgid "Initial Balance"
+msgstr "الرصيد الافتتاحي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:168
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Journal Audit"
+msgstr "مراجعة دفتر اليومية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Journal Entries"
+msgstr "قيود اليومية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Journal Entry"
+msgstr "قيد يومية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:37
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Journal Items"
+msgstr "بنود القيود"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:199
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:76
+#: code:addons/cb_accounting/models/cb_report_statements.py:247
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:191
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:73
+msgid "Journal items"
+msgstr "بنود القيود"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Journals"
+msgstr "دفاتر اليومية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_export.py:186
+msgid "Journals: %s"
+msgstr "دفاتر اليومية: %s"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:55
+msgid "LIABILITIES"
+msgstr "الالتزامات"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:140
+msgid "Label"
+msgstr "الوصف"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:29
+msgid "Last Fiscal Year"
+msgstr "السنة المالية الماضية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:24
+msgid "Last Month"
+msgstr "الشهر الماضي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:26
+msgid "Last Quarter"
+msgstr "الربع الماضي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Lock"
+msgstr "إقفال"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:371
+msgid ""
+"Lock all accounting entries up to and including %s? Nothing dated on or "
+"before that day can be changed afterwards."
+msgstr ""
+"هل تريد إقفال كل القيود المحاسبية حتى %s وشاملة له؟ لن يمكن تعديل أي قيد "
+"مؤرخ في ذلك اليوم أو قبله بعد ذلك."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/controllers/export.py:36
+#: code:addons/cb_accounting/controllers/export.py:38
+msgid "Malformed report options."
+msgstr "خيارات التقرير غير صالحة."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:166
+msgid "NET PROFIT"
+msgstr "صافي الربح"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:30
+msgid "Net"
+msgstr "الصافي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:170
+msgid "Net margin %"
+msgstr "هامش الربح الصافي %"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "New"
+msgstr "جديد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:91
+msgid "New Credit Note"
+msgstr "إشعار دائن جديد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:89
+msgid "New Customer Invoice"
+msgstr "فاتورة عميل جديدة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:73
+msgid "New Journal Entry"
+msgstr "قيد يومية جديد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:90
+msgid "New Vendor Bill"
+msgstr "فاتورة مورد جديدة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:92
+msgid "New Vendor Credit Note"
+msgstr "إشعار دائن جديد للمورد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "No accounting data for this period."
+msgstr "لا توجد بيانات محاسبية لهذه الفترة."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:34
+msgid "No comparison"
+msgstr "بدون مقارنة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "No journal available."
+msgstr "لا يوجد دفتر يومية متاح."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:26
+msgid "Not due"
+msgstr "غير مستحق"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:161
+msgid "OPERATING EXPENSES"
+msgstr "المصروفات التشغيلية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:47
+msgid "OTHER"
+msgstr "أخرى"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:157
+msgid "Only an Accounting Manager can lock an accounting period."
+msgstr "لا يمكن إقفال فترة محاسبية إلا لمدير الحسابات."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:218
+msgid ""
+"Only the first %(count)s detail lines are shown. Narrow the period or filter"
+" by journal to see the rest."
+msgstr ""
+"يتم عرض أول %(count)s بند تفصيلي فقط. ضيّق الفترة أو صفِّ حسب دفتر اليومية "
+"لعرض الباقي."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:162
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:324
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:248
+msgid "Open entry"
+msgstr "فتح القيد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:79
+msgid "Open items"
+msgstr "البنود المفتوحة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Open the unreconciled items so they can be matched."
+msgstr "فتح البنود غير المسوّاة حتى يمكن مطابقتها."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:185
+msgid "Opening: %s"
+msgstr "الرصيد الافتتاحي: %s"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "PDF"
+msgstr "PDF"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:46
+msgid "PURCHASES"
+msgstr "المشتريات"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:146
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:137
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Partner Ledger"
+msgstr "دفتر أستاذ الشركاء"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Partners"
+msgstr "الشركاء"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:109
+#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Payments"
+msgstr "المدفوعات"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Period"
+msgstr "الفترة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:382
+msgid "Period locked up to %s."
+msgstr "تم إقفال الفترة حتى %s."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_export.py:183
+msgid "Posted entries only"
+msgstr "القيود المرحّلة فقط"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid ""
+"Prevent any further change to entries dated on or before the end of this "
+"period."
+msgstr "منع أي تعديل لاحق على القيود المؤرخة في نهاية هذه الفترة أو قبلها."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:120
+msgid "Previous Years Unallocated Earnings"
+msgstr "أرباح السنوات السابقة غير الموزعة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:35
+msgid "Previous period"
+msgstr "الفترة السابقة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Profit & Loss"
+msgstr "الأرباح والخسائر"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:115
+msgid "Profit and Loss"
+msgstr "قائمة الأرباح والخسائر"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:170
+msgid "Provide a valid lock date."
+msgstr "أدخل تاريخ إقفال صالحًا."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Reconcile"
+msgstr "تسوية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:57
+msgid "Record"
+msgstr "سجل"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Report unavailable."
+msgstr "التقرير غير متاح."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Reports"
+msgstr "التقارير"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:45
+msgid "SALES"
+msgstr "المبيعات"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:36
+msgid "Same period last year"
+msgstr "نفس الفترة من العام الماضي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:90
+msgid "TAX PAYABLE (sales tax − purchase tax)"
+msgstr "الضريبة المستحقة (ضريبة المبيعات − ضريبة المشتريات)"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:87
+#: code:addons/cb_accounting/models/cb_report_ledgers.py:80
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:198
+msgid "TOTAL"
+msgstr "الإجمالي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:67
+msgid "TOTAL LIABILITIES + EQUITY"
+msgstr "إجمالي الالتزامات + حقوق الملكية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:31
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Tax"
+msgstr "الضريبة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:161
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Tax Report"
+msgstr "التقرير الضريبي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Taxes"
+msgstr "الضرائب"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:176
+msgid ""
+"The %(field)s is already set to %(current)s. Moving a lock date backwards "
+"re-opens a closed period and must be done from Accounting Settings."
+msgstr ""
+"قيمة %(field)s محددة بالفعل عند %(current)s. إرجاع تاريخ الإقفال إلى الوراء "
+"يعيد فتح فترة مقفلة ويجب إجراؤه من إعدادات المحاسبة."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/controllers/export.py:49
+msgid "The report could not be generated."
+msgstr "تعذّر إنشاء التقرير."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:109
+msgid "The report could not be loaded."
+msgstr "تعذّر تحميل التقرير."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:28
+msgid "This Fiscal Year"
+msgstr "السنة المالية الحالية"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:23
+msgid "This Month"
+msgstr "هذا الشهر"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:25
+msgid "This Quarter"
+msgstr "هذا الربع"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "To"
+msgstr "إلى"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:34
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:122
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Trial Balance"
+msgstr "ميزان المراجعة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Unfold all"
+msgstr "توسيع الكل"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:166
+msgid "Unknown lock type."
+msgstr "نوع إقفال غير معروف."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:131
+msgid "Unreconciled Payables"
+msgstr "ذمم دائنة غير مسوّاة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:129
+msgid "Unreconciled Receivables"
+msgstr "ذمم مدينة غير مسوّاة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:126
+msgid "Unsupported account type."
+msgstr "نوع حساب غير مدعوم."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:87
+msgid "Unsupported document type."
+msgstr "نوع مستند غير مدعوم."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/controllers/export.py:31
+msgid "Unsupported export format."
+msgstr "صيغة تصدير غير مدعومة."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_actions.py:54
+msgid "Unsupported record type: %s"
+msgstr "نوع سجل غير مدعوم: %s"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/xml/report.xml
+msgid "Vendor Bill"
+msgstr "فاتورة مورد"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Vendor Bills"
+msgstr "فواتير الموردين"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+msgid "Vendor Credit Notes"
+msgstr "إشعارات دائنة للموردين"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:175
+msgid "Widen the date range, or clear the journal filter."
+msgstr "وسّع النطاق الزمني، أو أزل تصفية دفتر اليومية."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:177
+msgid ""
+"Widen the date range, or clear the journal filter. Unposted entries are "
+"excluded — tick 'Draft entries' to include them."
+msgstr ""
+"وسّع النطاق الزمني، أو أزل تصفية دفتر اليومية. القيود غير المرحّلة مستبعدة —"
+" فعّل «قيود المسودة» لتضمينها."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/static/src/js/report.js:27
+msgid "Year to Date"
+msgstr "من بداية السنة حتى تاريخه"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:249
+msgid ""
+"You need accounting access rights to open the financial reports. Ask an "
+"administrator for the 'Accounting' access right."
+msgstr ""
+"تحتاج إلى صلاحيات محاسبية لفتح التقارير المالية. اطلب من المسؤول منحك صلاحية"
+" «المحاسبة»."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_account_report.py:261
+msgid "You need the 'Accountant' access right to perform this action."
+msgstr "تحتاج إلى صلاحية «محاسب» لتنفيذ هذا الإجراء."
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_tax_journal.py:234
+msgid "draft"
+msgstr "مسودة"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_aged.py:159
+msgid "due %s"
+msgstr "تستحق في %s"
+
+#. module: cb_accounting
+#: code:addons/cb_accounting/models/cb_report_statements.py:77
+msgid "⚠ Difference (ledger is unbalanced)"
+msgstr "⚠ فرق (الدفاتر غير متوازنة)"

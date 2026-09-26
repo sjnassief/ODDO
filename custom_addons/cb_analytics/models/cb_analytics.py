@@ -382,6 +382,10 @@ class CbAnalytics(models.AbstractModel):
             'available': self._cb_available_sections(),
             'dormant_days': DORMANT_DAYS,
             'dead_stock_days': DEAD_STOCK_DAYS,
+            # The Finance tab is a summary; the full statements live in the
+            # Accounting app. Probing the registry keeps cb_analytics
+            # installable without it.
+            'has_accounting_app': 'cb.account.report' in self.env,
         }
 
     @api.model

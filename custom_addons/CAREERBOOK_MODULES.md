@@ -269,3 +269,48 @@ automatically.
 Fully translated to Arabic (254 terms) and RTL-aware.
 
 Full details in `custom_addons/cb_analytics/README.md`.
+
+---
+
+## `cb_accounting` — Accounting
+
+**The books.** A standalone app (own menu, own icon) holding everything
+accounting-related: the financial reports *and* the entries behind them, so an
+accountant never has to leave it to fix a figure they just questioned.
+
+It exists because **Odoo Community ships no financial statements**.
+`account.report` in `addons/account` is definition-only; the engine that
+renders it lives in the Enterprise `account_reports` addon, which this
+repository does not have. `cb_accounting` supplies that engine, computing
+every number directly from `account_move_line`.
+
+Nine reports: **Balance Sheet, Profit and Loss, Trial Balance, General
+Ledger, Partner Ledger, Aged Receivable, Aged Payable, Tax Report, Journal
+Audit**. Balance Sheet and P&L take comparison columns (previous period or
+same period last year, up to four).
+
+**Every figure is exportable and every figure is clickable.** Excel (real
+numbers, so columns total in the spreadsheet) and PDF, both stamped with the
+filters that produced them. Clicking a line opens the underlying journal items
+or the record's own form — through the ORM, so record rules apply. Quick
+actions in the report header create an entry, invoice or bill, open payments,
+list the unreconciled items, or lock the period.
+
+**Nothing is edited inside the report.** Entries are created and corrected
+through `account.move`'s own form, so the balanced-entry constraint, lock
+dates, sequencing and audit trail all still apply. The single write this
+module performs is the period lock, and it refuses to move a lock date
+backwards.
+
+**Access is a deliberate grant.** Reads are gated at the RPC endpoint on
+Odoo's own accounting groups (`account.group_account_readonly` and up), not
+merely on the menu, because SQL aggregates bypass record rules. Locking needs
+`account.group_account_manager`.
+
+Fully translated to Arabic (156 terms) and RTL-aware.
+
+`cb_analytics`' Finance tab remains a summary and grows an **Open Accounting**
+button when this module is installed; `cb_analytics` stays installable without
+it.
+
+Full details in `custom_addons/cb_accounting/README.md`.

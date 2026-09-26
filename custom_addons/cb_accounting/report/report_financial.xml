@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- PDF body for every financial report. One template for all nine,
+         because they all emit the same generic line shape. -->
+    <template id="report_financial_document">
+        <div class="cb-pdf">
+            <style>
+                .cb-pdf { font-family: Arial, "Noto Sans Arabic", sans-serif; font-size: 9pt; color: #1a1a1a; }
+                .cb-pdf h1 { font-size: 15pt; margin: 0 0 2px; color: #002244; }
+                .cb-pdf .cb-pdf-sub { color: #666; font-size: 8pt; margin-bottom: 1px; }
+                .cb-pdf table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                .cb-pdf th { background: #002244; color: #fff; padding: 5px 6px;
+                             font-size: 8pt; text-align: right; }
+                .cb-pdf th.cb-l { text-align: left; }
+                .cb-pdf td { padding: 3px 6px; border-bottom: 0.5px solid #e0e6ec; }
+                .cb-pdf td.cb-n { text-align: right; white-space: nowrap; }
+                .cb-pdf tr.cb-section td { background: #e8eef4; font-weight: bold;
+                                           border-top: 1px solid #002244; }
+                .cb-pdf tr.cb-subtotal td { font-weight: bold; }
+                .cb-pdf tr.cb-total td { font-weight: bold; background: #f4f6f9;
+                                         border-top: 1px solid #002244;
+                                         border-bottom: 2px solid #002244; }
+                .cb-pdf tr.cb-detail td { color: #444; font-size: 8pt; }
+                .cb-pdf tr.cb-imbalance td { color: #b00020; font-weight: bold; }
+                .cb-pdf .cb-i1 { padding-left: 14px; }
+                .cb-pdf .cb-i2 { padding-left: 28px; }
+                .cb-pdf .cb-i3 { padding-left: 42px; }
+            </style>
+
+            <h1 t-esc="data['report']['name']"/>
+            <div class="cb-pdf-sub" t-esc="data['meta']['company_name']"/>
+            <div class="cb-pdf-sub" t-esc="filter_summary"/>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th class="cb-l">Description</th>
+                        <th t-foreach="data['columns']" t-as="column"
+                            t-att-class="'cb-l' if column.get('align') == 'left' else ''"
+                            t-esc="column['label']"/>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="data['lines']" t-as="line"
+                        t-att-class="line.get('class')">
+                        <td t-attf-class="cb-i#{min(line.get('level', 1), 3)}"
+                            t-esc="line.get('name')"/>
+                        <td t-foreach="line.get('columns') or []" t-as="cell"
+                            t-att-class="'' if cell.get('unit') in ('text', 'date') else 'cb-n'"
+                            t-esc="fmt_cell(cell)"/>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+</odoo>

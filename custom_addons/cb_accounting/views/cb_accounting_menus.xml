@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==========================================================
+         Client action
+
+         One action for all nine reports. The report is selected from
+         `params.report_id`, so the nine menu items below are nine records
+         pointing at one component rather than nine components.
+         `target=main` makes the report the breadcrumb root, so drilling
+         into an invoice pushes onto it and "back" returns to the report
+         with its filters intact.
+         ========================================================== -->
+    <record id="action_cb_accounting_report" model="ir.actions.client">
+        <field name="name">Financial Report</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+    </record>
+
+    <record id="action_report_trial_balance" model="ir.actions.client">
+        <field name="name">Trial Balance</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+        <field name="params" eval="{'report_id': 'trial_balance'}"/>
+    </record>
+
+    <record id="action_report_general_ledger" model="ir.actions.client">
+        <field name="name">General Ledger</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+        <field name="params" eval="{'report_id': 'general_ledger'}"/>
+    </record>
+
+    <record id="action_report_partner_ledger" model="ir.actions.client">
+        <field name="name">Partner Ledger</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+        <field name="params" eval="{'report_id': 'partner_ledger'}"/>
+    </record>
+
+    <record id="action_report_profit_and_loss" model="ir.actions.client">
+        <field name="name">Profit &amp; Loss</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+        <field name="params" eval="{'report_id': 'profit_and_loss'}"/>
+    </record>
+
+    <record id="action_report_balance_sheet" model="ir.actions.client">
+        <field name="name">Balance Sheet</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+        <field name="params" eval="{'report_id': 'balance_sheet'}"/>
+    </record>
+
+    <record id="action_report_aged_receivable" model="ir.actions.client">
+        <field name="name">Aged Receivable</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+        <field name="params" eval="{'report_id': 'aged_receivable'}"/>
+    </record>
+
+    <record id="action_report_aged_payable" model="ir.actions.client">
+        <field name="name">Aged Payable</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+        <field name="params" eval="{'report_id': 'aged_payable'}"/>
+    </record>
+
+    <record id="action_report_tax_report" model="ir.actions.client">
+        <field name="name">Tax Report</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+        <field name="params" eval="{'report_id': 'tax_report'}"/>
+    </record>
+
+    <record id="action_report_journal_report" model="ir.actions.client">
+        <field name="name">Journal Audit</field>
+        <field name="tag">cb_accounting_report</field>
+        <field name="target">main</field>
+        <field name="params" eval="{'report_id': 'journal_report'}"/>
+    </record>
+
+    <!-- ==========================================================
+         Menus
+
+         The app deliberately carries both the reports *and* the records
+         they are built from. An accountant who spots a wrong figure in the
+         Trial Balance should not have to leave the app to fix the entry.
+         ========================================================== -->
+    <menuitem id="menu_cb_accounting_root"
+              name="Accounting"
+              web_icon="cb_accounting,static/description/icon.png"
+              groups="account.group_account_readonly,account.group_account_invoice"
+              sequence="11"/>
+
+    <!-- == Reports == -->
+    <menuitem id="menu_cb_reports" name="Reports"
+              parent="menu_cb_accounting_root" sequence="10"/>
+
+    <menuitem id="menu_cb_reports_statements" name="Financial Statements"
+              parent="menu_cb_reports" sequence="10"/>
+    <menuitem id="menu_report_balance_sheet" name="Balance Sheet"
+              parent="menu_cb_reports_statements"
+              action="action_report_balance_sheet" sequence="10"/>
+    <menuitem id="menu_report_profit_and_loss" name="Profit &amp; Loss"
+              parent="menu_cb_reports_statements"
+              action="action_report_profit_and_loss" sequence="20"/>
+
+    <menuitem id="menu_cb_reports_audit" name="Audit"
+              parent="menu_cb_reports" sequence="20"/>
+    <menuitem id="menu_report_trial_balance" name="Trial Balance"
+              parent="menu_cb_reports_audit"
+              action="action_report_trial_balance" sequence="10"/>
+    <menuitem id="menu_report_general_ledger" name="General Ledger"
+              parent="menu_cb_reports_audit"
+              action="action_report_general_ledger" sequence="20"/>
+    <menuitem id="menu_report_journal_report" name="Journal Audit"
+              parent="menu_cb_reports_audit"
+              action="action_report_journal_report" sequence="30"/>
+
+    <menuitem id="menu_cb_reports_partners" name="Partners"
+              parent="menu_cb_reports" sequence="30"/>
+    <menuitem id="menu_report_partner_ledger" name="Partner Ledger"
+              parent="menu_cb_reports_partners"
+              action="action_report_partner_ledger" sequence="10"/>
+    <menuitem id="menu_report_aged_receivable" name="Aged Receivable"
+              parent="menu_cb_reports_partners"
+              action="action_report_aged_receivable" sequence="20"/>
+    <menuitem id="menu_report_aged_payable" name="Aged Payable"
+              parent="menu_cb_reports_partners"
+              action="action_report_aged_payable" sequence="30"/>
+
+    <menuitem id="menu_cb_reports_tax" name="Tax"
+              parent="menu_cb_reports" sequence="40"/>
+    <menuitem id="menu_report_tax_report" name="Tax Report"
+              parent="menu_cb_reports_tax"
+              action="action_report_tax_report" sequence="10"/>
+
+    <!-- == Daily work == -->
+    <menuitem id="menu_cb_entries" name="Entries"
+              parent="menu_cb_accounting_root" sequence="20"
+              groups="account.group_account_invoice"/>
+    <menuitem id="menu_cb_journal_entries" name="Journal Entries"
+              parent="menu_cb_entries" action="account.action_move_journal_line"
+              sequence="10" groups="account.group_account_user"/>
+    <menuitem id="menu_cb_journal_items" name="Journal Items"
+              parent="menu_cb_entries" action="account.action_account_moves_all"
+              sequence="20" groups="account.group_account_user"/>
+    <menuitem id="menu_cb_customer_invoices" name="Customer Invoices"
+              parent="menu_cb_entries" action="account.action_move_out_invoice_type"
+              sequence="30"/>
+    <menuitem id="menu_cb_credit_notes" name="Credit Notes"
+              parent="menu_cb_entries" action="account.action_move_out_refund_type"
+              sequence="40"/>
+    <menuitem id="menu_cb_vendor_bills" name="Vendor Bills"
+              parent="menu_cb_entries" action="account.action_move_in_invoice_type"
+              sequence="50"/>
+    <menuitem id="menu_cb_vendor_refunds" name="Vendor Credit Notes"
+              parent="menu_cb_entries" action="account.action_move_in_refund_type"
+              sequence="60"/>
+    <menuitem id="menu_cb_payments" name="Payments"
+              parent="menu_cb_entries" action="account.action_account_payments"
+              sequence="70"/>
+
+    <!-- == Configuration == -->
+    <menuitem id="menu_cb_configuration" name="Configuration"
+              parent="menu_cb_accounting_root" sequence="90"
+              groups="account.group_account_manager"/>
+    <menuitem id="menu_cb_chart_of_accounts" name="Chart of Accounts"
+              parent="menu_cb_configuration" action="account.action_account_form"
+              sequence="10"/>
+    <menuitem id="menu_cb_journals" name="Journals"
+              parent="menu_cb_configuration" action="account.action_account_journal_form"
+              sequence="20"/>
+    <menuitem id="menu_cb_taxes" name="Taxes"
+              parent="menu_cb_configuration" action="account.action_tax_form"
+              sequence="30"/>
+
+</odoo>

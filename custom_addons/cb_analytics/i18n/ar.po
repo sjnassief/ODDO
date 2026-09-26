@@ -12,8 +12,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
-"&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics.py:326
@@ -22,8 +21,12 @@ msgstr "أسبوع %(week)s"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics.py:126
-msgid "You do not have access to Business Analytics. Ask an administrator for the 'Business Analytics' access right."
-msgstr "ليس لديك صلاحية الوصول إلى تحليلات الأعمال. اطلب من المسؤول منحك صلاحية «تحليلات الأعمال»."
+msgid ""
+"You do not have access to Business Analytics. Ask an administrator for the "
+"'Business Analytics' access right."
+msgstr ""
+"ليس لديك صلاحية الوصول إلى تحليلات الأعمال. اطلب من المسؤول منحك صلاحية "
+"«تحليلات الأعمال»."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics.py:441
@@ -89,8 +92,12 @@ msgstr "إنفاق المشتريات"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics.py:467
-msgid "(Revenue − cost of goods sold) ÷ revenue, valued at the product's current cost."
-msgstr "(الإيرادات − تكلفة البضاعة المباعة) ÷ الإيرادات، مُقيَّمة بتكلفة المنتج الحالية."
+msgid ""
+"(Revenue − cost of goods sold) ÷ revenue, valued at the product's current "
+"cost."
+msgstr ""
+"(الإيرادات − تكلفة البضاعة المباعة) ÷ الإيرادات، مُقيَّمة بتكلفة المنتج "
+"الحالية."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics.py:485
@@ -173,8 +180,12 @@ msgstr "%(count)s من العملاء النشطين سابقًا توقّفوا
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:253
-msgid "No invoice in over %(days)s days, representing %(value)s of historic revenue. %(name)s is the largest."
-msgstr "لا توجد فواتير منذ أكثر من %(days)s يومًا، بما يمثّل %(value)s من الإيرادات التاريخية. %(name)s هو الأكبر."
+msgid ""
+"No invoice in over %(days)s days, representing %(value)s of historic "
+"revenue. %(name)s is the largest."
+msgstr ""
+"لا توجد فواتير منذ أكثر من %(days)s يومًا، بما يمثّل %(value)s من الإيرادات "
+"التاريخية. %(name)s هو الأكبر."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:270
@@ -183,7 +194,8 @@ msgstr "%(value)s من المخزون لم يتحرّك منذ %(days)s يومً
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:272
-msgid "%(count)s products are tying up working capital. The largest is %(name)s."
+msgid ""
+"%(count)s products are tying up working capital. The largest is %(name)s."
 msgstr "%(count)s منتج يجمّد رأس المال العامل. الأكبر هو %(name)s."
 
 #. module: cb_analytics
@@ -193,8 +205,12 @@ msgstr "%(count)s منتج برصيد مخزون سالب"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:285
-msgid "Negative on-hand means deliveries were validated without receipts. It distorts valuation and reordering. Worst: %(name)s at %(qty)s."
-msgstr "الرصيد السالب يعني أن عمليات التسليم اعتُمدت دون استلام. هذا يشوّه التقييم وإعادة الطلب. الأسوأ: %(name)s بمقدار %(qty)s."
+msgid ""
+"Negative on-hand means deliveries were validated without receipts. It "
+"distorts valuation and reordering. Worst: %(name)s at %(qty)s."
+msgstr ""
+"الرصيد السالب يعني أن عمليات التسليم اعتُمدت دون استلام. هذا يشوّه التقييم "
+"وإعادة الطلب. الأسوأ: %(name)s بمقدار %(qty)s."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:298
@@ -208,7 +224,9 @@ msgstr "%(pct)s%% من الإنفاق يذهب إلى مورد واحد"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:302
-msgid "%(name)s is a single point of failure for supply and leaves little negotiating room."
+msgid ""
+"%(name)s is a single point of failure for supply and leaves little "
+"negotiating room."
 msgstr "%(name)s يمثّل نقطة فشل وحيدة في التوريد ويترك هامشًا ضئيلًا للتفاوض."
 
 #. module: cb_analytics
@@ -218,8 +236,12 @@ msgstr "انخفضت الإيرادات بنسبة %(pct)s%% مقارنة بال
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:103
-msgid "%(cur)s this period against %(prev)s before it. Check whether a large customer or product line dropped out."
-msgstr "%(cur)s هذه الفترة مقابل %(prev)s في الفترة السابقة. راجع ما إذا كان عميل كبير أو خط منتجات قد توقّف."
+msgid ""
+"%(cur)s this period against %(prev)s before it. Check whether a large "
+"customer or product line dropped out."
+msgstr ""
+"%(cur)s هذه الفترة مقابل %(prev)s في الفترة السابقة. راجع ما إذا كان عميل "
+"كبير أو خط منتجات قد توقّف."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:111
@@ -238,8 +260,12 @@ msgstr "%(pct)s%% من الإيرادات تأتي من عميل واحد"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:128
-msgid "%(name)s alone accounts for %(pct)s%% of the period's revenue. Losing them would be material."
-msgstr "%(name)s وحده يمثّل %(pct)s%% من إيرادات الفترة. فقدانه سيكون مؤثرًا بشكل جوهري."
+msgid ""
+"%(name)s alone accounts for %(pct)s%% of the period's revenue. Losing them "
+"would be material."
+msgstr ""
+"%(name)s وحده يمثّل %(pct)s%% من إيرادات الفترة. فقدانه سيكون مؤثرًا بشكل "
+"جوهري."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:136
@@ -248,8 +274,12 @@ msgstr "قاعدة العملاء شديدة التركّز"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:137
-msgid "The top 5 customers are %(pct)s%% of revenue (HHI %(hhi)s). Broadening the base reduces the risk."
-msgstr "أكبر ٥ عملاء يمثّلون %(pct)s%% من الإيرادات (مؤشر HHI %(hhi)s). توسيع قاعدة العملاء يقلّل المخاطر."
+msgid ""
+"The top 5 customers are %(pct)s%% of revenue (HHI %(hhi)s). Broadening the "
+"base reduces the risk."
+msgstr ""
+"أكبر ٥ عملاء يمثّلون %(pct)s%% من الإيرادات (مؤشر HHI %(hhi)s). توسيع قاعدة "
+"العملاء يقلّل المخاطر."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:156
@@ -258,8 +288,12 @@ msgstr "%(amount)s متأخرة لأكثر من ٩٠ يومًا"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:158
-msgid "Total overdue receivable is %(overdue)s, which is %(share)s%% of everything outstanding."
-msgstr "إجمالي المستحقات المتأخرة %(overdue)s، أي %(share)s%% من إجمالي المبالغ القائمة."
+msgid ""
+"Total overdue receivable is %(overdue)s, which is %(share)s%% of everything "
+"outstanding."
+msgstr ""
+"إجمالي المستحقات المتأخرة %(overdue)s، أي %(share)s%% من إجمالي المبالغ "
+"القائمة."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:166
@@ -278,8 +312,12 @@ msgstr "%(count)s منتج بيع بأقل من التكلفة"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:185
-msgid "They cost %(loss)s in gross margin this period. The worst is %(name)s at %(amount)s."
-msgstr "كلّفت %(loss)s من هامش الربح هذه الفترة. الأسوأ هو %(name)s بمقدار %(amount)s."
+msgid ""
+"They cost %(loss)s in gross margin this period. The worst is %(name)s at "
+"%(amount)s."
+msgstr ""
+"كلّفت %(loss)s من هامش الربح هذه الفترة. الأسوأ هو %(name)s بمقدار "
+"%(amount)s."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:194
@@ -288,8 +326,12 @@ msgstr "هامش الربح الإجمالي %(pct)s%%"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:196
-msgid "On %(revenue)s of revenue the estimated gross margin is %(margin)s. Review pricing or supplier costs."
-msgstr "على إيرادات قدرها %(revenue)s، هامش الربح التقديري %(margin)s. راجع التسعير أو تكاليف الموردين."
+msgid ""
+"On %(revenue)s of revenue the estimated gross margin is %(margin)s. Review "
+"pricing or supplier costs."
+msgstr ""
+"على إيرادات قدرها %(revenue)s، هامش الربح التقديري %(margin)s. راجع التسعير "
+"أو تكاليف الموردين."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:214
@@ -298,8 +340,12 @@ msgstr "أكبر ٣ منتجات تمثّل %(pct)s%% من الإيرادات"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:216
-msgid "%(names)s carry the period. A supply problem on any of them hits revenue directly."
-msgstr "%(names)s تحمل الفترة بأكملها. أي مشكلة توريد في أحدها تؤثر مباشرة على الإيرادات."
+msgid ""
+"%(names)s carry the period. A supply problem on any of them hits revenue "
+"directly."
+msgstr ""
+"%(names)s تحمل الفترة بأكملها. أي مشكلة توريد في أحدها تؤثر مباشرة على "
+"الإيرادات."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:230
@@ -308,8 +354,11 @@ msgstr "لا يوجد عملاء جدد هذه الفترة"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:231
-msgid "All %(count)s active customers had bought before. Acquisition has stalled."
-msgstr "جميع العملاء النشطين البالغ عددهم %(count)s سبق لهم الشراء. اكتساب العملاء متوقف."
+msgid ""
+"All %(count)s active customers had bought before. Acquisition has stalled."
+msgstr ""
+"جميع العملاء النشطين البالغ عددهم %(count)s سبق لهم الشراء. اكتساب العملاء "
+"متوقف."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:237
@@ -328,8 +377,12 @@ msgstr "يستغرق العملاء %(days)s يومًا في المتوسط لل
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:315
-msgid "%(outstanding)s from this period is still outstanding. Tighter terms or earlier reminders would release cash."
-msgstr "%(outstanding)s من هذه الفترة ما زالت غير محصّلة. شروط سداد أكثر صرامة أو تذكيرات مبكرة ستحرّر السيولة."
+msgid ""
+"%(outstanding)s from this period is still outstanding. Tighter terms or "
+"earlier reminders would release cash."
+msgstr ""
+"%(outstanding)s من هذه الفترة ما زالت غير محصّلة. شروط سداد أكثر صرامة أو "
+"تذكيرات مبكرة ستحرّر السيولة."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/models/cb_analytics_overview.py:322
@@ -694,7 +747,8 @@ msgstr "مؤشر HHI"
 #. module: cb_analytics
 #: code:addons/cb_analytics/static/src/xml/dashboard.xml
 msgid "HHI above 2 500 means revenue depends on very few customers."
-msgstr "مؤشر HHI فوق ٢٥٠٠ يعني أن الإيرادات تعتمد على عدد قليل جدًا من العملاء."
+msgstr ""
+"مؤشر HHI فوق ٢٥٠٠ يعني أن الإيرادات تعتمد على عدد قليل جدًا من العملاء."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/static/src/xml/dashboard.xml
@@ -1033,8 +1087,12 @@ msgstr "عدد الموردين المتعامل معهم"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/static/src/xml/dashboard.xml
-msgid "A high share on one supplier is a continuity risk and weakens negotiating position."
-msgstr "ارتفاع النصيب لدى مورد واحد يمثّل خطرًا على استمرارية التوريد ويضعف الموقف التفاوضي."
+msgid ""
+"A high share on one supplier is a continuity risk and weakens negotiating "
+"position."
+msgstr ""
+"ارتفاع النصيب لدى مورد واحد يمثّل خطرًا على استمرارية التوريد ويضعف الموقف "
+"التفاوضي."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/static/src/xml/dashboard.xml
@@ -1213,8 +1271,12 @@ msgstr "من"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/static/src/xml/dashboard.xml
-msgid "invoices are fully settled. Recent periods naturally show a lower rate because payment terms have not yet elapsed."
-msgstr "فاتورة تم سدادها بالكامل. الفترات الحديثة تُظهر بطبيعتها نسبة أقل لأن شروط السداد لم تنقضِ بعد."
+msgid ""
+"invoices are fully settled. Recent periods naturally show a lower rate "
+"because payment terms have not yet elapsed."
+msgstr ""
+"فاتورة تم سدادها بالكامل. الفترات الحديثة تُظهر بطبيعتها نسبة أقل لأن شروط "
+"السداد لم تنقضِ بعد."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/static/src/xml/dashboard.xml
@@ -1258,8 +1320,12 @@ msgstr "اتجاه المتحصّلات"
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/static/src/xml/dashboard.xml
-msgid "POS receipts, which are mostly not invoiced — so this tab is measured on POS orders, not on the ledger."
-msgstr "إيصالات نقطة البيع لا تُفوتر في الغالب — لذلك تُقاس هذه التبويبة على طلبات نقطة البيع، لا على دفتر الأستاذ."
+msgid ""
+"POS receipts, which are mostly not invoiced — so this tab is measured on POS"
+" orders, not on the ledger."
+msgstr ""
+"إيصالات نقطة البيع لا تُفوتر في الغالب — لذلك تُقاس هذه التبويبة على طلبات "
+"نقطة البيع، لا على دفتر الأستاذ."
 
 #. module: cb_analytics
 #: code:addons/cb_analytics/static/src/xml/dashboard.xml
@@ -1290,3 +1356,27 @@ msgstr "طرق الدفع"
 #: code:addons/cb_analytics/static/src/xml/dashboard.xml
 msgid "Takings by point of sale"
 msgstr "المتحصّلات حسب نقطة البيع"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "This is a summary view."
+msgstr "هذه نظرة ملخّصة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid ""
+"Full financial statements, ledgers, ageing and tax reports — with Excel and "
+"PDF export — are in the Accounting app."
+msgstr ""
+"القوائم المالية الكاملة ودفاتر الأستاذ وأعمار الديون والتقارير الضريبية — مع"
+" التصدير إلى Excel وPDF — موجودة في تطبيق المحاسبة."
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "Open Accounting"
+msgstr "فتح المحاسبة"
+
+#. module: cb_analytics
+#: code:addons/cb_analytics/static/src/xml/dashboard.xml
+msgid "The Accounting app is not installed."
+msgstr "تطبيق المحاسبة غير مثبّت."
