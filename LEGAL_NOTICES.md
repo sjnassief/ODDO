@@ -34,7 +34,8 @@ Do not remove or obscure those notices.
 
 ## AGPL-3 production policy
 
-The repository retains the following OCA modules for provenance and development:
+The production image includes the following AGPL modules because Help Desk
+and Field Service are part of the deployed application:
 
 - `helpdesk_mgmt`
 - `base_territory`
@@ -45,23 +46,17 @@ The repository retains the following OCA modules for provenance and development:
 - `fieldservice_maintenance`
 
 They are AGPL-3. `cb_whatsapp_helpdesk` is also AGPL-3 because it extends
-OCA's AGPL `helpdesk_mgmt` models and views.
+OCA's AGPL `helpdesk_mgmt` models and views, and is included when its
+`cb_whatsapp` and Help Desk dependencies are installed.
 
-These eight modules are **not shipped in the production Docker image**. The
-control is intentionally redundant:
+The image and lean addons path deliberately keep these modules available so a
+database that already has them installed does not lose its models or menus.
+The source, licence notices and a prominent corresponding-source link must be
+kept available to every network user of the deployed service.
 
-1. `.dockerignore` removes their source folders from the Docker build context.
-2. `deploy/excluded-addons.txt` blocks them in the lean-addon builder.
-3. `deploy/lean-addons.txt` does not list them as deployable applications.
+## Procedure for the deployed AGPL modules
 
-This policy keeps AGPL modules out of the default CareerBook production
-service. It does not remove their existing licences, copyrights or attribution
-from this source repository.
-
-## Procedure before enabling an AGPL module in a network service
-
-Do all of the following **before** removing a module from the production
-exclusion list or installing it for users:
+Before each network-facing release containing these modules:
 
 1. Obtain legal approval that the planned integration and any CareerBook
    extension are correctly licensed under AGPL-3.

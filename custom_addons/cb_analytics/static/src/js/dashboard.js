@@ -77,6 +77,17 @@ export class CbAnalyticsDashboard extends Component {
         return this.state.cache[this.state.section] || {};
     }
 
+    /**
+     * A tab switch changes `section` before its RPC has returned. Keep the
+     * previous tab's cache out of the new tab's template until that request
+     * completes; otherwise Owl evaluates expressions such as
+     * `data.valuation.total_value` against the temporary empty object.
+     */
+    get sectionReady() {
+        const data = this.state.cache[this.state.section];
+        return Boolean(data && Object.keys(data).length);
+    }
+
     get currency() {
         return this.state.meta || {};
     }

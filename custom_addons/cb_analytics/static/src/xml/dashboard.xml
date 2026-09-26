@@ -19,7 +19,7 @@
                     </button>
                 </div>
             </t>
-            <t t-elif="state.loading and !state.meta">
+            <t t-elif="!sectionReady">
                 <div class="cb-empty">
                     <i class="fa fa-circle-o-notch fa-spin"/>
                     <p>Crunching the numbers…</p>

@@ -73,7 +73,7 @@ Railway بيمسح ملفات الحاوية مع كل نشر جديد. يعني
 | التظبيط | الفايدة |
 |---|---|
 | `--workers=0` | كل worker زيادة بياخد ٣٠٠-٥٠٠ ميجا. الوضع ده بيشغّل عملية واحدة بس |
-| `lean_addons` | بدل ما يفحص ٥٧٦ موديول، بيفحص ٧ بس (توفير ~٢٥٠ ميجا) |
+| `lean_addons` | بدل ما يفحص كل الـ٥٧٦ موديول، بيفحص مجموعة التطبيقات المطلوبة فقط (مع Help Desk وField Service) |
 | `--max-cron-threads=1` | خيط واحد للمهام المجدولة بدل ٢ |
 | `--db_maxconn=8` | اتصالات أقل بقاعدة البيانات |
 | `--without-demo=all` | من غير بيانات تجريبية |
@@ -120,16 +120,15 @@ account
 | برامج الولاء | `loyalty` | كوبونات ونقاط عملاء |
 | التسويق (Email Marketing) | `mass_mailing` | بديل الـ Community لموديول Marketing Automation الخاص بـ Enterprise |
 | الموقع الإلكتروني | `website` | |
-| Help Desk (OCA AGPL-3) | `helpdesk_mgmt` | **غير موجود في صورة الإنتاج حالياً**؛ يحتاج source offer عام قبل تفعيله |
-| Field Service (OCA AGPL-3) | `fieldservice` + `fieldservice_stock/sale/account/maintenance` + `base_territory` | **غير موجود في صورة الإنتاج حالياً**؛ يحتاج source offer عام قبل تفعيله |
+| Help Desk (OCA AGPL-3) | `helpdesk_mgmt` | متاح في صورة الإنتاج وقابل للتثبيت من Apps |
+| Field Service (OCA AGPL-3) | `fieldservice` + `fieldservice_stock/sale/account/maintenance` + `base_territory` | متاح في صورة الإنتاج وقابل للتثبيت من Apps |
 
 ### ⚖️ تنبيه ترخيص AGPL
 
-إضافات OCA المذكورة أعلاه وإضافة `cb_whatsapp_helpdesk` مستبعدة عمداً من صورة
-Docker الإنتاجية عبر `.dockerignore` و`deploy/excluded-addons.txt`. لا تحذف
-هذا الاستبعاد ولا تثبّت هذه الإضافات في خدمة متاحة عبر الشبكة إلا بعد نشر
-السورس المطابق تماماً للـ commit المنشور ووضع رابط **Source code** مجاني
-وبارز للمستخدمين. راجع `LEGAL_NOTICES.md` للإجراء الكامل.
+إضافات OCA المذكورة أعلاه وإضافة `cb_whatsapp_helpdesk` موجودة في صورة
+Docker الإنتاجية لأن التطبيق يعتمد عليها. يجب إبقاء السورس المطابق تماماً
+للـ commit المنشور متاحاً للعامة ووضع رابط **Source code** مجاني وبارز
+للمستخدمين، كما هو موضح في `LEGAL_NOTICES.md`.
 
 **ملحوظة عن Odoo Studio:** مفيش بديل حقيقي له — Studio تطبيق مملوك لـ Odoo
 Enterprise فقط ومربوط بأصول Enterprise الداخلية، ومفيش موديول مجتمعي (OCA)

@@ -10,10 +10,10 @@
 > product built on Odoo Community Edition and is not affiliated with, endorsed
 > by, or sponsored by Odoo S.A.
 >
-> The production Docker image deliberately excludes the AGPL-3 OCA modules
-> listed in [`deploy/excluded-addons.txt`](deploy/excluded-addons.txt). Do not
-> enable or deploy those modules without first providing the corresponding
-> source to network users as required by their licence.
+> The production Docker image includes the Help Desk and Field Service AGPL-3
+> modules used by the application. The corresponding source, licence notices
+> and a prominent source link for network users are maintained as described in
+> [`LEGAL_NOTICES.md`](LEGAL_NOTICES.md).
 
 ## Upstream Odoo README
 
