@@ -232,3 +232,40 @@ English starters are included and marked `noupdate`, so upgrades never
 overwrite edited wording.
 
 Full details in `custom_addons/cb_whatsapp/README.md`.
+
+---
+
+## `cb_analytics` — the analytical dashboard
+
+**Analytics → Dashboard.** One screen that answers what sells, who buys, who
+owes money, which supplier is a risk and what stock is dead — instead of a
+report per question.
+
+Eight tabs: **Overview, Sales, Products, Customers, Purchasing, Inventory,
+Finance, POS**. Purchasing, Inventory and POS appear only when `purchase`,
+`stock` or `point_of_sale` is installed; the module itself depends only on
+`account`.
+
+The **Overview** tab carries an *insights feed* — eleven automatic checks
+(revenue swing, single-customer dependence, HHI concentration, 90-day overdue
+balances, products sold below cost, stalled acquisition, dormant customers,
+dead stock, negative stock, single-supplier spend, slow collection) each
+stated in one sentence with the number that triggered it.
+
+Every table row is clickable and opens the underlying documents with the same
+period applied, so a figure can be verified rather than trusted.
+
+**Numbers are invoice-based.** Revenue is posted customer invoices minus
+credit notes, read from the company-currency columns, so the dashboard
+reconciles with the general ledger. Margin and stock value use the product's
+*current* cost and are labelled as estimates. Ageing is a snapshot of what is
+owed today, not filtered by the selected period.
+
+**Access is a deliberate grant.** Aggregates are computed in raw SQL, which
+bypasses record rules, so the *Business Analytics / Viewer* and *Manager*
+groups mean "may see company-wide figures". Accounting advisers get Viewer
+automatically.
+
+Fully translated to Arabic (254 terms) and RTL-aware.
+
+Full details in `custom_addons/cb_analytics/README.md`.

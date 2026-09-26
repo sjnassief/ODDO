@@ -61,7 +61,12 @@ services:
         #                        cb_whatsapp+crm+sale_management+account —
         #                        `crm` is included below specifically so this
         #                        one activates too)
-        value: base,web,website,careerbook_theme,cb_dashboard,cb_landing,cb_backup,cb_stock_guard,cb_pos_offline,cb_whatsapp,cb_dev_guard,account,l10n_eg,sale_management,purchase,point_of_sale,hr_expense,crm
+        #   cb_analytics       (Business Analytics dashboard — depends only on
+        #                       `account`, and reveals its Purchasing /
+        #                       Inventory / POS tabs automatically because
+        #                       purchase, stock and point_of_sale are in this
+        #                       same list)
+        value: base,web,website,careerbook_theme,cb_dashboard,cb_analytics,cb_landing,cb_backup,cb_stock_guard,cb_pos_offline,cb_whatsapp,cb_dev_guard,account,l10n_eg,sale_management,purchase,point_of_sale,hr_expense,crm
       - key: ODOO_WITHOUT_DEMO
         value: all
       - key: ODOO_WORKERS

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- The dashboard aggregates in raw SQL, which bypasses ir.rule.
+             Membership of these groups is therefore an explicit statement
+             that the user may see company-wide figures. -->
+        <record id="module_category_cb_analytics" model="ir.module.category">
+            <field name="name">Business Analytics</field>
+            <field name="description">Access to the company-wide analytics dashboard.</field>
+            <field name="sequence">55</field>
+        </record>
+
+        <record id="group_cb_analytics_user" model="res.groups">
+            <field name="name">Viewer</field>
+            <field name="category_id" ref="module_category_cb_analytics"/>
+            <field name="comment">Can open the Business Analytics dashboard and
+                see aggregated figures for the companies currently selected in
+                their company switcher.</field>
+        </record>
+
+        <record id="group_cb_analytics_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="category_id" ref="module_category_cb_analytics"/>
+            <field name="implied_ids" eval="[(4, ref('group_cb_analytics_user'))]"/>
+            <field name="comment">Full access to Business Analytics, including
+                drill-through to the underlying documents.</field>
+        </record>
+
+        <!-- Accounting advisers already see every figure the dashboard shows,
+             so granting them the viewer group avoids a pointless second
+             configuration step. -->
+        <record id="account.group_account_manager" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('cb_analytics.group_cb_analytics_user'))]"/>
+        </record>
+
+    </data>
+</odoo>

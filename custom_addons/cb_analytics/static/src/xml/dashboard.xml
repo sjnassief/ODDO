@@ -1,0 +1,1250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!-- ====================================================================
+     Root
+     ==================================================================== -->
+<t t-name="cb_analytics.Dashboard">
+    <div class="cb-analytics o_action">
+        <t t-call="cb_analytics.Header"/>
+
+        <div class="cb-analytics__body">
+            <t t-if="state.error">
+                <div class="cb-empty cb-empty--error">
+                    <i class="fa fa-exclamation-triangle"/>
+                    <h3>Analytics unavailable</h3>
+                    <p t-esc="state.error"/>
+                    <button class="btn btn-primary" t-on-click="() => this.invalidate()">
+                        Retry
+                    </button>
+                </div>
+            </t>
+            <t t-elif="state.loading and !state.meta">
+                <div class="cb-empty">
+                    <i class="fa fa-circle-o-notch fa-spin"/>
+                    <p>Crunching the numbers…</p>
+                </div>
+            </t>
+            <t t-else="">
+                <div t-att-class="state.loading ? 'cb-analytics__content cb-analytics__content--busy' : 'cb-analytics__content'">
+                    <t t-call="cb_analytics.Kpis"/>
+                    <t t-if="state.section === 'overview'"   t-call="cb_analytics.TabOverview"/>
+                    <t t-if="state.section === 'sales'"      t-call="cb_analytics.TabSales"/>
+                    <t t-if="state.section === 'products'"   t-call="cb_analytics.TabProducts"/>
+                    <t t-if="state.section === 'customers'"  t-call="cb_analytics.TabCustomers"/>
+                    <t t-if="state.section === 'purchasing'" t-call="cb_analytics.TabPurchasing"/>
+                    <t t-if="state.section === 'inventory'"  t-call="cb_analytics.TabInventory"/>
+                    <t t-if="state.section === 'finance'"    t-call="cb_analytics.TabFinance"/>
+                    <t t-if="state.section === 'pos'"        t-call="cb_analytics.TabPos"/>
+                </div>
+            </t>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Header: title, period picker, tab bar
+     ==================================================================== -->
+<t t-name="cb_analytics.Header">
+    <div class="cb-analytics__header">
+        <div class="cb-analytics__titlebar">
+            <div class="cb-analytics__title">
+                <h1>Business Analytics</h1>
+                <span class="cb-analytics__subtitle" t-if="state.meta">
+                    <t t-esc="state.meta.company_name"/>
+                    <span class="cb-dot">•</span>
+                    <t t-esc="state.meta.period_label"/>
+                </span>
+            </div>
+
+            <div class="cb-analytics__controls">
+                <select class="form-select form-select-sm cb-select"
+                        t-att-value="state.preset"
+                        t-on-change="(ev) => this.selectPreset(ev.target.value)">
+                    <option t-foreach="presets" t-as="preset" t-key="preset.key"
+                            t-att-value="preset.key"
+                            t-att-selected="preset.key === state.preset">
+                        <t t-esc="preset.label"/>
+                    </option>
+                </select>
+
+                <t t-if="state.preset === 'custom'">
+                    <input type="date" class="form-control form-control-sm cb-date"
+                           t-model="state.dateFrom"/>
+                    <input type="date" class="form-control form-control-sm cb-date"
+                           t-model="state.dateTo"/>
+                    <button class="btn btn-sm btn-primary"
+                            t-on-click="() => this.applyCustomRange()">Apply</button>
+                </t>
+
+                <select class="form-select form-select-sm cb-select cb-select--narrow"
+                        title="How many rows each ranking shows"
+                        t-on-change="(ev) => this.setLimit(ev)">
+                    <option value="5"  t-att-selected="state.limit === 5">Top 5</option>
+                    <option value="10" t-att-selected="state.limit === 10">Top 10</option>
+                    <option value="20" t-att-selected="state.limit === 20">Top 20</option>
+                    <option value="50" t-att-selected="state.limit === 50">Top 50</option>
+                </select>
+
+                <button class="btn btn-sm cb-toggle"
+                        t-att-class="state.compare ? 'cb-toggle--on' : ''"
+                        title="Compare against the immediately preceding period of equal length"
+                        t-on-click="() => this.toggleCompare()">
+                    <i class="fa fa-exchange"/> Compare
+                </button>
+
+                <button class="btn btn-sm cb-icon-btn" title="Refresh"
+                        t-on-click="() => this.invalidate()">
+                    <i class="fa" t-att-class="state.loading ? 'fa-circle-o-notch fa-spin' : 'fa-refresh'"/>
+                </button>
+            </div>
+        </div>
+
+        <div class="cb-analytics__tabs">
+            <button t-foreach="visibleTabs" t-as="tab" t-key="tab.key"
+                    class="cb-tab"
+                    t-att-class="state.section === tab.key ? 'cb-tab--active' : ''"
+                    t-on-click="() => this.selectTab(tab.key)">
+                <i class="fa" t-att-class="tab.icon"/>
+                <span t-esc="tab.label"/>
+            </button>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     KPI strip
+     ==================================================================== -->
+<t t-name="cb_analytics.Kpis">
+    <div class="cb-kpis">
+        <div t-foreach="state.kpis" t-as="kpi" t-key="kpi.key" class="cb-kpi">
+            <div class="cb-kpi__label">
+                <span t-esc="kpi.label"/>
+                <i t-if="kpi.hint" class="fa fa-info-circle cb-hint" t-att-title="kpi.hint"/>
+            </div>
+            <div class="cb-kpi__value" t-esc="fmt(kpi.value, kpi.unit)"/>
+            <div class="cb-kpi__foot">
+                <span t-if="kpi.delta !== null and kpi.delta !== undefined"
+                      class="cb-delta" t-att-class="deltaClass(kpi)">
+                    <i class="fa" t-att-class="kpi.delta >= 0 ? 'fa-caret-up' : 'fa-caret-down'"/>
+                    <t t-esc="fmtDelta(kpi.delta)"/>
+                </span>
+                <span t-if="kpi.previous !== null and kpi.previous !== undefined"
+                      class="cb-kpi__prev">
+                    vs <t t-esc="fmt(kpi.previous, kpi.unit)"/>
+                </span>
+            </div>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Reusable fragments
+     ==================================================================== -->
+
+<!-- A ranked "name + value" list. Expects: rows, rankTitle, rankValueKey,
+     rankUnit, rankValueHead. Used for every grouping that has no
+     drill-through of its own. -->
+<t t-name="cb_analytics.SimpleRank">
+    <div class="cb-card">
+        <div class="cb-card__head"><h3 t-esc="rankTitle"/></div>
+        <t t-if="hasRows(rows)">
+            <table class="cb-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th class="cb-num" t-esc="rankValueHead"/>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="row" t-key="row_index">
+                        <td>
+                            <span class="cb-swatch" t-attf-style="background: {{ color(row_index) }};"/>
+                            <t t-esc="row.name"/>
+                        </td>
+                        <td class="cb-num">
+                            <t t-esc="fmtExact(row[rankValueKey], rankUnit)"/>
+                            <div class="cb-bar">
+                                <span t-attf-style="width: {{ barWidth(row[rankValueKey], rows, rankValueKey) }}%; background: {{ color(row_index) }};"/>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </t>
+        <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+    </div>
+</t>
+
+<t t-name="cb_analytics.NoData">
+    <div class="cb-nodata">
+        <i class="fa fa-inbox"/>
+        <span>No data for this period.</span>
+    </div>
+</t>
+
+<!-- Products table shared by the Overview and Products tabs.
+     Expects: rows, showMargin. -->
+<t t-name="cb_analytics.ProductTable">
+    <table class="cb-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Product</th>
+                <th class="cb-num">Qty</th>
+                <th class="cb-num">Revenue</th>
+                <th class="cb-num cb-hide-sm">Share</th>
+                <th t-if="showMargin" class="cb-num cb-hide-sm">Margin</th>
+                <th t-if="showMargin" class="cb-num cb-hide-sm">Margin %</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr t-foreach="rows" t-as="row" t-key="row.id" class="cb-row-link"
+                t-on-click="() => this.openProduct(row.id, row.name)">
+                <td class="cb-rank" t-esc="row_index + 1"/>
+                <td>
+                    <div class="cb-cell-main" t-esc="row.name"/>
+                    <div class="cb-cell-sub">
+                        <t t-if="row.default_code">[<t t-esc="row.default_code"/>] </t>
+                        <t t-esc="row.category"/>
+                    </div>
+                </td>
+                <td class="cb-num">
+                    <t t-esc="fmtExact(row.qty, 'float')"/>
+                    <span class="cb-uom" t-esc="row.uom"/>
+                </td>
+                <td class="cb-num cb-strong" t-esc="fmtExact(row.revenue)"/>
+                <td class="cb-num cb-hide-sm">
+                    <t t-esc="fmtExact(row.share, 'percent')"/>
+                    <div class="cb-bar">
+                        <span t-attf-style="width: {{ Math.min(row.share, 100) }}%;"/>
+                    </div>
+                </td>
+                <td t-if="showMargin" class="cb-num cb-hide-sm"
+                    t-att-class="row.margin &lt; 0 ? 'cb-negative' : ''">
+                    <t t-esc="row.has_cost ? fmtExact(row.margin) : '—'"/>
+                </td>
+                <td t-if="showMargin" class="cb-num cb-hide-sm"
+                    t-att-class="row.margin_pct &lt; 0 ? 'cb-negative' : ''">
+                    <t t-esc="row.has_cost ? fmtExact(row.margin_pct, 'percent') : '—'"/>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</t>
+
+<!-- Ageing buckets. Expects: ageing, ageingTitle. -->
+<t t-name="cb_analytics.Ageing">
+    <div class="cb-card">
+        <div class="cb-card__head">
+            <h3 t-esc="ageingTitle"/>
+            <span class="cb-card__meta">
+                Total <strong t-esc="fmtExact(ageing.total)"/>
+            </span>
+        </div>
+        <t t-if="ageing.total">
+            <div class="cb-ageing">
+                <div t-foreach="ageing.buckets" t-as="bucket" t-key="bucket.key"
+                     class="cb-ageing__row">
+                    <div class="cb-ageing__label">
+                        <span t-esc="bucket.label"/>
+                        <span class="cb-ageing__share" t-esc="fmtExact(bucket.share, 'percent')"/>
+                    </div>
+                    <div class="cb-ageing__track">
+                        <span t-att-class="bucket.overdue ? 'cb-ageing__fill cb-ageing__fill--overdue' : 'cb-ageing__fill'"
+                              t-attf-style="width: {{ Math.max(bucket.share, 0) }}%;"/>
+                    </div>
+                    <div class="cb-ageing__amount" t-esc="fmtExact(bucket.amount)"/>
+                </div>
+            </div>
+        </t>
+        <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+    </div>
+</t>
+
+<!-- Invoice list. Expects: invoices, invoiceTitle, invoiceIsBill. -->
+<t t-name="cb_analytics.InvoiceTable">
+    <div class="cb-card">
+        <div class="cb-card__head"><h3 t-esc="invoiceTitle"/></div>
+        <t t-if="hasRows(invoices)">
+            <table class="cb-table">
+                <thead>
+                    <tr>
+                        <th>Document</th>
+                        <th class="cb-hide-sm">Partner</th>
+                        <th class="cb-hide-sm">Date</th>
+                        <th class="cb-num">Amount</th>
+                        <th class="cb-num cb-hide-sm">Due</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="invoices" t-as="inv" t-key="inv.id" class="cb-row-link"
+                        t-on-click="() => this.openInvoice(inv.id, inv.name)">
+                        <td>
+                            <div class="cb-cell-main" t-esc="inv.name"/>
+                            <div class="cb-cell-sub cb-show-sm" t-esc="inv.partner_name"/>
+                        </td>
+                        <td class="cb-hide-sm" t-esc="inv.partner_name"/>
+                        <td class="cb-hide-sm" t-esc="inv.invoice_date"/>
+                        <td class="cb-num cb-strong" t-esc="fmtExact(inv.amount)"/>
+                        <td class="cb-num cb-hide-sm">
+                            <span t-if="inv.residual" class="cb-pill cb-pill--warn"
+                                  t-esc="fmtExact(inv.residual)"/>
+                            <span t-else="" class="cb-pill cb-pill--ok">Paid</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </t>
+        <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Overview
+     ==================================================================== -->
+<t t-name="cb_analytics.TabOverview">
+    <div class="cb-grid">
+
+        <div t-if="hasRows(data.insights)" class="cb-card cb-col-12">
+            <div class="cb-card__head">
+                <h3><i class="fa fa-lightbulb-o"/> What needs attention</h3>
+                <span class="cb-card__meta">Generated from this period's figures</span>
+            </div>
+            <div class="cb-insights">
+                <div t-foreach="data.insights" t-as="insight" t-key="insight_index"
+                     t-attf-class="cb-insight cb-insight--{{ insight.level }}">
+                    <i class="fa cb-insight__icon" t-att-class="insight.icon"/>
+                    <div class="cb-insight__body">
+                        <div class="cb-insight__title" t-esc="insight.title"/>
+                        <div class="cb-insight__detail" t-esc="insight.detail"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cb-card cb-col-8">
+            <div class="cb-card__head">
+                <h3>Revenue vs purchase spend</h3>
+                <span class="cb-card__meta">Posted invoices, company currency</span>
+            </div>
+            <t t-set="flowChart" t-value="dualChart(data.flow || [], [
+                    {key: 'revenue', label: 'Revenue', color: '#00BFA5'},
+                    {key: 'spend', label: 'Spend', color: '#E5556E'}])"/>
+            <CbChart type="'line'" labels="flowChart.labels" datasets="flowChart.datasets"
+                     currency="currency" height="280"/>
+        </div>
+
+        <div class="cb-card cb-col-4">
+            <div class="cb-card__head"><h3>Revenue concentration</h3></div>
+            <div class="cb-conc">
+                <div class="cb-conc__gauge" t-attf-class="cb-conc__gauge cb-conc__gauge--{{ data.concentration.level }}">
+                    <span class="cb-conc__value" t-esc="fmtExact(data.concentration.top5, 'percent')"/>
+                    <span class="cb-conc__caption">top 5 customers</span>
+                </div>
+                <ul class="cb-conc__list">
+                    <li><span>Largest customer</span>
+                        <strong t-esc="fmtExact(data.concentration.top1, 'percent')"/></li>
+                    <li><span>Top 10</span>
+                        <strong t-esc="fmtExact(data.concentration.top10, 'percent')"/></li>
+                    <li><span>Active customers</span>
+                        <strong t-esc="data.concentration.customer_count"/></li>
+                    <li><span>HHI index</span>
+                        <strong t-esc="data.concentration.hhi"/></li>
+                </ul>
+                <p class="cb-note">
+                    HHI above 2 500 means revenue depends on very few customers.
+                </p>
+            </div>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Top customers</h3></div>
+            <t t-if="hasRows(data.top_customers)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>#</th><th>Customer</th><th class="cb-num">Revenue</th>
+                            <th class="cb-num cb-hide-sm">Share</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.top_customers" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openCustomerInvoices(row.id, row.name)">
+                            <td class="cb-rank" t-esc="row_index + 1"/>
+                            <td>
+                                <div class="cb-cell-main" t-esc="row.name"/>
+                                <div class="cb-cell-sub"><t t-esc="row.invoices"/> invoices</div>
+                            </td>
+                            <td class="cb-num cb-strong" t-esc="fmtExact(row.revenue)"/>
+                            <td class="cb-num cb-hide-sm" t-esc="fmtExact(row.share, 'percent')"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Best-selling products</h3></div>
+            <t t-if="hasRows(data.top_products)">
+                <t t-set="rows" t-value="data.top_products"/>
+                <t t-set="showMargin" t-value="false"/>
+                <t t-call="cb_analytics.ProductTable"/>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="ageing" t-value="data.ageing"/>
+            <t t-set="ageingTitle">Receivable ageing (today)</t>
+            <t t-call="cb_analytics.Ageing"/>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="invoices" t-value="data.largest_invoices"/>
+            <t t-set="invoiceTitle">Largest invoices</t>
+            <t t-call="cb_analytics.InvoiceTable"/>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>New vs returning customers</h3></div>
+            <div class="cb-split">
+                <div class="cb-split__half">
+                    <div class="cb-split__value" t-esc="fmtExact(data.new_vs_returning.new.revenue)"/>
+                    <div class="cb-split__label">
+                        New — <t t-esc="data.new_vs_returning.new.customers"/> customers
+                    </div>
+                </div>
+                <div class="cb-split__half">
+                    <div class="cb-split__value" t-esc="fmtExact(data.new_vs_returning.returning.revenue)"/>
+                    <div class="cb-split__label">
+                        Returning — <t t-esc="data.new_vs_returning.returning.customers"/> customers
+                    </div>
+                </div>
+            </div>
+            <div class="cb-stackbar">
+                <span class="cb-stackbar__new"
+                      t-attf-style="width: {{ data.new_vs_returning.new_revenue_share }}%;"/>
+                <span class="cb-stackbar__ret"
+                      t-attf-style="width: {{ 100 - data.new_vs_returning.new_revenue_share }}%;"/>
+            </div>
+            <p class="cb-note">
+                <t t-esc="fmtExact(data.new_vs_returning.new_revenue_share, 'percent')"/>
+                of revenue came from customers buying for the first time.
+            </p>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Revenue by category</h3></div>
+            <t t-if="hasRows(data.category_mix)">
+                <t t-set="catChart" t-value="rankChart(data.category_mix, 'name', 'revenue', 'Revenue')"/>
+                <CbChart type="'doughnut'" labels="catChart.labels"
+                         datasets="catChart.datasets" currency="currency" height="260"/>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div t-if="data.top_suppliers" class="cb-col-12">
+            <t t-set="rows" t-value="data.top_suppliers"/>
+            <t t-set="rankTitle">Top suppliers by spend</t>
+            <t t-set="rankValueKey" t-value="'spend'"/>
+            <t t-set="rankUnit" t-value="'currency'"/>
+            <t t-set="rankValueHead">Spend</t>
+            <t t-call="cb_analytics.SimpleRank"/>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Sales
+     ==================================================================== -->
+<t t-name="cb_analytics.TabSales">
+    <div class="cb-grid">
+        <div class="cb-card cb-col-12">
+            <div class="cb-card__head">
+                <h3>Revenue trend</h3>
+                <span class="cb-card__meta" t-if="state.compare and state.meta">
+                    Dashed line: <t t-esc="state.meta.previous_label"/>
+                </span>
+            </div>
+            <t t-set="trend" t-value="trendChart(data.trend, 'revenue', 'Revenue')"/>
+            <CbChart type="'line'" labels="trend.labels" datasets="trend.datasets"
+                     currency="currency" height="300"/>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Invoices issued</h3></div>
+            <t t-set="countTrend" t-value="trendChart(data.trend, 'invoices', 'Invoices', {color: '#4A90D9'})"/>
+            <CbChart type="'bar'" labels="countTrend.labels"
+                     datasets="[countTrend.datasets[0]]" unit="'integer'" height="240"/>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Revenue by weekday</h3>
+                <span class="cb-card__meta">When the business actually bills</span>
+            </div>
+            <t t-set="dowChart" t-value="rankChart(data.by_weekday || [], 'name', 'revenue', 'Revenue')"/>
+            <CbChart type="'bar'" labels="dowChart.labels" datasets="dowChart.datasets"
+                     currency="currency" height="240"/>
+        </div>
+
+        <div class="cb-col-12">
+            <t t-set="invoices" t-value="data.largest_invoices"/>
+            <t t-set="invoiceTitle">Largest invoices</t>
+            <t t-call="cb_analytics.InvoiceTable"/>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="rows" t-value="data.by_salesperson"/>
+            <t t-set="rankTitle">Revenue by salesperson</t>
+            <t t-set="rankValueKey" t-value="'revenue'"/>
+            <t t-set="rankUnit" t-value="'currency'"/>
+            <t t-set="rankValueHead">Revenue</t>
+            <t t-call="cb_analytics.SimpleRank"/>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="rows" t-value="data.by_category"/>
+            <t t-set="rankTitle">Revenue by product category</t>
+            <t t-set="rankValueKey" t-value="'revenue'"/>
+            <t t-set="rankUnit" t-value="'currency'"/>
+            <t t-set="rankValueHead">Revenue</t>
+            <t t-call="cb_analytics.SimpleRank"/>
+        </div>
+
+        <div t-if="hasRows(data.by_team)" class="cb-col-6">
+            <t t-set="rows" t-value="data.by_team"/>
+            <t t-set="rankTitle">Revenue by sales team</t>
+            <t t-set="rankValueKey" t-value="'revenue'"/>
+            <t t-set="rankUnit" t-value="'currency'"/>
+            <t t-set="rankValueHead">Revenue</t>
+            <t t-call="cb_analytics.SimpleRank"/>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="rows" t-value="data.by_journal"/>
+            <t t-set="rankTitle">Revenue by journal</t>
+            <t t-set="rankValueKey" t-value="'revenue'"/>
+            <t t-set="rankUnit" t-value="'currency'"/>
+            <t t-set="rankValueHead">Revenue</t>
+            <t t-call="cb_analytics.SimpleRank"/>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Products
+     ==================================================================== -->
+<t t-name="cb_analytics.TabProducts">
+    <div class="cb-grid">
+        <div class="cb-card cb-col-12">
+            <div class="cb-card__head">
+                <h3>Best sellers by revenue</h3>
+                <span class="cb-card__meta">
+                    <t t-esc="data.product_count"/> products sold this period
+                </span>
+            </div>
+            <t t-if="hasRows(data.top_by_revenue)">
+                <t t-set="rows" t-value="data.top_by_revenue"/>
+                <t t-set="showMargin" t-value="true"/>
+                <t t-call="cb_analytics.ProductTable"/>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Best sellers by quantity</h3>
+                <span class="cb-card__meta">Volume, not value</span>
+            </div>
+            <t t-if="hasRows(data.top_by_quantity)">
+                <t t-set="qtyChart" t-value="rankChart(data.top_by_quantity, 'name', 'qty', 'Units')"/>
+                <CbChart type="'horizontalBar'" labels="qtyChart.labels"
+                         datasets="qtyChart.datasets" unit="'float'" height="320" legend="false"/>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Revenue mix by category</h3></div>
+            <t t-if="hasRows(data.category_mix)">
+                <t t-set="mixChart" t-value="rankChart(data.category_mix, 'name', 'revenue', 'Revenue')"/>
+                <CbChart type="'doughnut'" labels="mixChart.labels"
+                         datasets="mixChart.datasets" currency="currency" height="320"/>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Most profitable products</h3>
+                <span class="cb-card__meta">At current product cost</span>
+            </div>
+            <t t-if="hasRows(data.top_by_margin)">
+                <t t-set="rows" t-value="data.top_by_margin"/>
+                <t t-set="showMargin" t-value="true"/>
+                <t t-call="cb_analytics.ProductTable"/>
+            </t>
+            <t t-else="">
+                <div class="cb-nodata">
+                    <i class="fa fa-info-circle"/>
+                    <span>Set a cost on your products to see margins.</span>
+                </div>
+            </t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Margin leaks</h3>
+                <span class="cb-card__meta">Lowest margin first</span>
+            </div>
+            <t t-if="hasRows(data.worst_by_margin)">
+                <t t-set="rows" t-value="data.worst_by_margin"/>
+                <t t-set="showMargin" t-value="true"/>
+                <t t-call="cb_analytics.ProductTable"/>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Customers
+     ==================================================================== -->
+<t t-name="cb_analytics.TabCustomers">
+    <div class="cb-grid">
+        <div class="cb-card cb-col-12">
+            <div class="cb-card__head">
+                <h3>Top customers</h3>
+                <span class="cb-card__meta">Click a row to see their invoices</span>
+            </div>
+            <t t-if="hasRows(data.top_customers)">
+                <table class="cb-table">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Customer</th>
+                            <th class="cb-num">Revenue</th>
+                            <th class="cb-num cb-hide-sm">Share</th>
+                            <th class="cb-num cb-hide-sm">Invoices</th>
+                            <th class="cb-num cb-hide-sm">Avg invoice</th>
+                            <th class="cb-num cb-hide-sm">Open balance</th>
+                            <th class="cb-num cb-hide-sm">Days to pay</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.top_customers" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openCustomerInvoices(row.id, row.name)">
+                            <td class="cb-rank" t-esc="row_index + 1"/>
+                            <td>
+                                <div class="cb-cell-main" t-esc="row.name"/>
+                                <div class="cb-cell-sub">Last invoice <t t-esc="row.last_invoice"/></div>
+                            </td>
+                            <td class="cb-num cb-strong" t-esc="fmtExact(row.revenue)"/>
+                            <td class="cb-num cb-hide-sm">
+                                <t t-esc="fmtExact(row.share, 'percent')"/>
+                                <div class="cb-bar">
+                                    <span t-attf-style="width: {{ Math.min(row.share, 100) }}%;"/>
+                                </div>
+                            </td>
+                            <td class="cb-num cb-hide-sm" t-esc="row.invoices"/>
+                            <td class="cb-num cb-hide-sm" t-esc="fmtExact(row.avg_invoice)"/>
+                            <td class="cb-num cb-hide-sm" t-esc="fmtExact(row.open_balance)"/>
+                            <td class="cb-num cb-hide-sm">
+                                <t t-esc="row.days_to_pay === null ? '—' : fmtExact(row.days_to_pay, 'float')"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>New customers won</h3></div>
+            <t t-set="acq" t-value="rankChart(data.acquisition || [], 'label', 'customers', 'New customers')"/>
+            <CbChart type="'bar'" labels="acq.labels" datasets="acq.datasets"
+                     unit="'integer'" height="240" legend="false"/>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="ageing" t-value="data.ageing"/>
+            <t t-set="ageingTitle">Receivable ageing (today)</t>
+            <t t-call="cb_analytics.Ageing"/>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Largest overdue balances</h3>
+                <span class="cb-card__meta">Money at risk, worst first</span>
+            </div>
+            <t t-if="hasRows(data.slowest_payers)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>Customer</th><th class="cb-num">Overdue</th>
+                            <th class="cb-num">Oldest</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.slowest_payers" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openCustomerInvoices(row.id, row.name)">
+                            <td>
+                                <div class="cb-cell-main" t-esc="row.name"/>
+                                <div class="cb-cell-sub"><t t-esc="row.invoices"/> open invoices</div>
+                            </td>
+                            <td class="cb-num cb-strong cb-negative" t-esc="fmtExact(row.overdue)"/>
+                            <td class="cb-num"><t t-esc="row.max_days"/> d</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else="">
+                <div class="cb-nodata">
+                    <i class="fa fa-check-circle"/>
+                    <span>Nothing overdue. </span>
+                </div>
+            </t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Customers who went quiet</h3>
+                <span class="cb-card__meta" t-if="state.meta">
+                    No invoice in <t t-esc="state.meta.dormant_days"/> days
+                </span>
+            </div>
+            <t t-if="hasRows(data.dormant)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>Customer</th><th class="cb-num">Lifetime revenue</th>
+                            <th class="cb-num">Silent</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.dormant" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openRecord('res.partner', row.id, row.name)">
+                            <td>
+                                <div class="cb-cell-main" t-esc="row.name"/>
+                                <div class="cb-cell-sub">Last invoice <t t-esc="row.last_invoice"/></div>
+                            </td>
+                            <td class="cb-num cb-strong" t-esc="fmtExact(row.lifetime_revenue)"/>
+                            <td class="cb-num"><t t-esc="row.days_since"/> d</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Purchasing
+     ==================================================================== -->
+<t t-name="cb_analytics.TabPurchasing">
+    <div class="cb-grid">
+        <div t-if="data.orders" class="cb-card cb-col-12 cb-minicards">
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="data.orders.rfq_count"/>
+                <span class="cb-mini__label">Open RFQs</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="data.orders.confirmed_count"/>
+                <span class="cb-mini__label">Confirmed orders</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.orders.confirmed_amount)"/>
+                <span class="cb-mini__label">Committed value</span>
+            </div>
+            <div class="cb-mini" t-att-class="data.orders.late_count ? 'cb-mini cb-mini--warn' : 'cb-mini'">
+                <span class="cb-mini__value" t-esc="data.orders.late_count"/>
+                <span class="cb-mini__label">Late receipts</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="data.orders.to_bill_count"/>
+                <span class="cb-mini__label">Waiting to be billed</span>
+            </div>
+        </div>
+
+        <div class="cb-card cb-col-12">
+            <div class="cb-card__head">
+                <h3>Purchase spend trend</h3>
+                <span class="cb-card__meta">Posted vendor bills, net of refunds</span>
+            </div>
+            <t t-set="spendChart" t-value="rankChart(data.trend || [], 'label', 'spend', 'Spend')"/>
+            <CbChart type="'bar'" labels="spendChart.labels" datasets="spendChart.datasets"
+                     currency="currency" height="280" legend="false"/>
+        </div>
+
+        <div class="cb-card cb-col-8">
+            <div class="cb-card__head">
+                <h3>Top suppliers</h3>
+                <span class="cb-card__meta">Click a row to see their bills</span>
+            </div>
+            <t t-if="hasRows(data.top_suppliers)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>#</th><th>Supplier</th>
+                            <th class="cb-num">Spend</th>
+                            <th class="cb-num cb-hide-sm">Share</th>
+                            <th class="cb-num cb-hide-sm">Bills</th>
+                            <th class="cb-num cb-hide-sm">Owed</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.top_suppliers" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openSupplierBills(row.id, row.name)">
+                            <td class="cb-rank" t-esc="row_index + 1"/>
+                            <td>
+                                <div class="cb-cell-main" t-esc="row.name"/>
+                                <div class="cb-cell-sub">Last bill <t t-esc="row.last_bill"/></div>
+                            </td>
+                            <td class="cb-num cb-strong" t-esc="fmtExact(row.spend)"/>
+                            <td class="cb-num cb-hide-sm">
+                                <t t-esc="fmtExact(row.share, 'percent')"/>
+                                <div class="cb-bar">
+                                    <span t-attf-style="width: {{ Math.min(row.share, 100) }}%;"/>
+                                </div>
+                            </td>
+                            <td class="cb-num cb-hide-sm" t-esc="row.bills"/>
+                            <td class="cb-num cb-hide-sm" t-esc="fmtExact(row.open_balance)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-card cb-col-4">
+            <div class="cb-card__head"><h3>Supply risk</h3></div>
+            <div class="cb-conc">
+                <div t-attf-class="cb-conc__gauge cb-conc__gauge--{{ data.concentration.level }}">
+                    <span class="cb-conc__value" t-esc="fmtExact(data.concentration.top1, 'percent')"/>
+                    <span class="cb-conc__caption">largest supplier</span>
+                </div>
+                <ul class="cb-conc__list">
+                    <li><span>Top 5 share</span>
+                        <strong t-esc="fmtExact(data.concentration.top5, 'percent')"/></li>
+                    <li><span>Suppliers used</span>
+                        <strong t-esc="data.concentration.supplier_count"/></li>
+                    <li><span>HHI index</span>
+                        <strong t-esc="data.concentration.hhi"/></li>
+                </ul>
+                <p class="cb-note">
+                    A high share on one supplier is a continuity risk and weakens
+                    negotiating position.
+                </p>
+            </div>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Most purchased products</h3></div>
+            <t t-if="hasRows(data.top_products)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>Product</th><th class="cb-num">Qty</th>
+                            <th class="cb-num">Spend</th>
+                            <th class="cb-num cb-hide-sm">Avg price</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.top_products" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openProduct(row.id, row.name)">
+                            <td t-esc="row.name"/>
+                            <td class="cb-num" t-esc="fmtExact(row.qty, 'float')"/>
+                            <td class="cb-num cb-strong" t-esc="fmtExact(row.spend)"/>
+                            <td class="cb-num cb-hide-sm" t-esc="fmtExact(row.avg_price)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="ageing" t-value="data.ageing"/>
+            <t t-set="ageingTitle">Payable ageing (today)</t>
+            <t t-call="cb_analytics.Ageing"/>
+        </div>
+
+        <div class="cb-col-12">
+            <t t-set="invoices" t-value="data.largest_bills"/>
+            <t t-set="invoiceTitle">Largest vendor bills</t>
+            <t t-call="cb_analytics.InvoiceTable"/>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Inventory
+     ==================================================================== -->
+<t t-name="cb_analytics.TabInventory">
+    <div class="cb-grid">
+        <div class="cb-card cb-col-12 cb-minicards">
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.valuation.total_value)"/>
+                <span class="cb-mini__label">Estimated stock value</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.valuation.total_qty, 'float')"/>
+                <span class="cb-mini__label">Units on hand</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="data.valuation.product_count"/>
+                <span class="cb-mini__label">Products stocked</span>
+            </div>
+            <div class="cb-mini" t-att-class="hasRows(data.below_reorder) ? 'cb-mini cb-mini--warn' : 'cb-mini'">
+                <span class="cb-mini__value" t-esc="(data.below_reorder or []).length"/>
+                <span class="cb-mini__label">Below reorder point</span>
+            </div>
+            <div class="cb-mini" t-att-class="hasRows(data.negative) ? 'cb-mini cb-mini--danger' : 'cb-mini'">
+                <span class="cb-mini__value" t-esc="(data.negative or []).length"/>
+                <span class="cb-mini__label">Negative stock</span>
+            </div>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Where the capital sits</h3>
+                <span class="cb-card__meta">On-hand value at current cost</span>
+            </div>
+            <t t-if="hasRows(data.top_value)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>Product</th><th class="cb-num">On hand</th>
+                            <th class="cb-num">Value</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.top_value" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openProduct(row.id, row.name)">
+                            <td t-esc="row.name"/>
+                            <td class="cb-num">
+                                <t t-esc="fmtExact(row.qty, 'float')"/>
+                                <span class="cb-uom" t-esc="row.uom"/>
+                            </td>
+                            <td class="cb-num cb-strong" t-esc="fmtExact(row.value)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Dead stock</h3>
+                <span class="cb-card__meta" t-if="state.meta">
+                    No outgoing move in <t t-esc="state.meta.dead_stock_days"/> days
+                </span>
+            </div>
+            <t t-if="hasRows(data.dead_stock)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>Product</th><th class="cb-num">On hand</th>
+                            <th class="cb-num">Value</th><th class="cb-num cb-hide-sm">Idle</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.dead_stock" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openProduct(row.id, row.name)">
+                            <td t-esc="row.name"/>
+                            <td class="cb-num">
+                                <t t-esc="fmtExact(row.qty, 'float')"/>
+                                <span class="cb-uom" t-esc="row.uom"/>
+                            </td>
+                            <td class="cb-num cb-strong" t-esc="fmtExact(row.value)"/>
+                            <td class="cb-num cb-hide-sm">
+                                <t t-esc="row.days_idle === null ? 'never' : row.days_idle + ' d'"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else="">
+                <div class="cb-nodata">
+                    <i class="fa fa-check-circle"/>
+                    <span>Everything on hand has moved recently.</span>
+                </div>
+            </t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Fastest movers</h3></div>
+            <t t-if="hasRows(data.fastest_movers)">
+                <t t-set="moverChart" t-value="rankChart(data.fastest_movers, 'name', 'qty', 'Units shipped')"/>
+                <CbChart type="'horizontalBar'" labels="moverChart.labels"
+                         datasets="moverChart.datasets" unit="'float'" height="300" legend="false"/>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Reorder now</h3></div>
+            <t t-if="hasRows(data.below_reorder)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>Product</th><th class="cb-num">On hand</th>
+                            <th class="cb-num">Minimum</th><th class="cb-num">Short by</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.below_reorder" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openProduct(row.id, row.name)">
+                            <td t-esc="row.name"/>
+                            <td class="cb-num" t-esc="fmtExact(row.qty, 'float')"/>
+                            <td class="cb-num" t-esc="fmtExact(row.min_qty, 'float')"/>
+                            <td class="cb-num cb-strong cb-negative"
+                                t-esc="fmtExact(row.shortfall, 'float')"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else="">
+                <div class="cb-nodata">
+                    <i class="fa fa-check-circle"/>
+                    <span>Nothing below its reorder point.</span>
+                </div>
+            </t>
+        </div>
+
+        <div t-if="hasRows(data.negative)" class="cb-card cb-col-12">
+            <div class="cb-card__head">
+                <h3>Negative stock — needs correcting</h3>
+                <span class="cb-card__meta">
+                    Negative on-hand distorts valuation and reordering
+                </span>
+            </div>
+            <table class="cb-table">
+                <thead><tr><th>Product</th><th class="cb-num">On hand</th></tr></thead>
+                <tbody>
+                    <tr t-foreach="data.negative" t-as="row" t-key="row.id"
+                        class="cb-row-link"
+                        t-on-click="() => this.openProduct(row.id, row.name)">
+                        <td t-esc="row.name"/>
+                        <td class="cb-num cb-negative cb-strong">
+                            <t t-esc="fmtExact(row.qty, 'float')"/>
+                            <span class="cb-uom" t-esc="row.uom"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Finance
+     ==================================================================== -->
+<t t-name="cb_analytics.TabFinance">
+    <div class="cb-grid">
+        <div class="cb-card cb-col-12 cb-minicards">
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.margin.revenue)"/>
+                <span class="cb-mini__label">Revenue</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.margin.cost)"/>
+                <span class="cb-mini__label">Estimated cost of sales</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.margin.margin)"/>
+                <span class="cb-mini__label">Gross margin</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.margin.margin_pct, 'percent')"/>
+                <span class="cb-mini__label">Margin %</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.collection.rate, 'percent')"/>
+                <span class="cb-mini__label">Collected</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.collection.avg_days_to_pay, 'float')"/>
+                <span class="cb-mini__label">Avg days to pay</span>
+            </div>
+        </div>
+
+        <div class="cb-card cb-col-12">
+            <div class="cb-card__head">
+                <h3>Revenue, spend and net</h3>
+                <span class="cb-card__meta">Posted invoices and bills</span>
+            </div>
+            <t t-set="finChart" t-value="dualChart(data.flow || [], [
+                    {key: 'revenue', label: 'Revenue', color: '#00BFA5'},
+                    {key: 'spend', label: 'Spend', color: '#E5556E'},
+                    {key: 'net', label: 'Net', color: '#002244'}])"/>
+            <CbChart type="'line'" labels="finChart.labels" datasets="finChart.datasets"
+                     currency="currency" height="300"/>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="ageing" t-value="data.receivable_ageing"/>
+            <t t-set="ageingTitle">Receivable ageing — money owed to you</t>
+            <t t-call="cb_analytics.Ageing"/>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="ageing" t-value="data.payable_ageing"/>
+            <t t-set="ageingTitle">Payable ageing — money you owe</t>
+            <t t-call="cb_analytics.Ageing"/>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Collection of this period's invoices</h3>
+            </div>
+            <div class="cb-collect">
+                <div class="cb-collect__bar">
+                    <span class="cb-collect__done"
+                          t-attf-style="width: {{ Math.min(data.collection.rate, 100) }}%;"/>
+                </div>
+                <div class="cb-collect__legend">
+                    <span><i class="fa fa-circle cb-ink-teal"/> Collected
+                        <strong t-esc="fmtExact(data.collection.collected)"/></span>
+                    <span><i class="fa fa-circle cb-ink-grey"/> Outstanding
+                        <strong t-esc="fmtExact(data.collection.outstanding)"/></span>
+                </div>
+                <p class="cb-note">
+                    <t t-esc="data.collection.settled"/> of
+                    <t t-esc="data.collection.invoices"/> invoices are fully settled.
+                    Recent periods naturally show a lower rate because payment
+                    terms have not yet elapsed.
+                </p>
+            </div>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Invoices by payment state</h3></div>
+            <t t-if="hasRows(data.payment_states)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>State</th><th class="cb-num">Invoices</th>
+                            <th class="cb-num">Amount</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.payment_states" t-as="row" t-key="row.key">
+                            <td>
+                                <span class="cb-swatch" t-attf-style="background: {{ color(row_index) }};"/>
+                                <t t-esc="row.label"/>
+                            </td>
+                            <td class="cb-num" t-esc="row.invoices"/>
+                            <td class="cb-num cb-strong" t-esc="fmtExact(row.amount)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-col-12">
+            <t t-set="rows" t-value="data.top_expense_accounts"/>
+            <t t-set="rankTitle">Spend by account</t>
+            <t t-set="rankValueKey" t-value="'revenue'"/>
+            <t t-set="rankUnit" t-value="'currency'"/>
+            <t t-set="rankValueHead">Amount</t>
+            <t t-call="cb_analytics.SimpleRank"/>
+        </div>
+    </div>
+</t>
+
+<!-- ====================================================================
+     Point of Sale
+     ==================================================================== -->
+<t t-name="cb_analytics.TabPos">
+    <div class="cb-grid">
+        <div class="cb-card cb-col-12 cb-minicards">
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.summary.takings)"/>
+                <span class="cb-mini__label">Takings</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="data.summary.orders"/>
+                <span class="cb-mini__label">Orders</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="fmt(data.summary.avg_ticket)"/>
+                <span class="cb-mini__label">Average ticket</span>
+            </div>
+            <div class="cb-mini">
+                <span class="cb-mini__value" t-esc="data.summary.sessions"/>
+                <span class="cb-mini__label">Sessions</span>
+            </div>
+        </div>
+
+        <div class="cb-card cb-col-12">
+            <div class="cb-card__head">
+                <h3>Takings trend</h3>
+                <span class="cb-card__meta">
+                    POS receipts, which are mostly not invoiced — so this tab is
+                    measured on POS orders, not on the ledger.
+                </span>
+            </div>
+            <t t-set="posTrend" t-value="rankChart(data.trend || [], 'label', 'takings', 'Takings')"/>
+            <CbChart type="'bar'" labels="posTrend.labels" datasets="posTrend.datasets"
+                     currency="currency" height="280" legend="false"/>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head">
+                <h3>Busiest hours</h3>
+                <span class="cb-card__meta">Your timezone</span>
+            </div>
+            <t t-set="hourChart" t-value="rankChart(data.by_hour || [], 'label', 'takings', 'Takings')"/>
+            <CbChart type="'bar'" labels="hourChart.labels" datasets="hourChart.datasets"
+                     currency="currency" height="260" legend="false"/>
+        </div>
+
+        <div class="cb-card cb-col-6">
+            <div class="cb-card__head"><h3>Top products at the till</h3></div>
+            <t t-if="hasRows(data.top_products)">
+                <table class="cb-table">
+                    <thead>
+                        <tr><th>Product</th><th class="cb-num">Qty</th>
+                            <th class="cb-num">Takings</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="data.top_products" t-as="row" t-key="row.id"
+                            class="cb-row-link"
+                            t-on-click="() => this.openProduct(row.id, row.name)">
+                            <td t-esc="row.name"/>
+                            <td class="cb-num" t-esc="fmtExact(row.qty, 'float')"/>
+                            <td class="cb-num cb-strong" t-esc="fmtExact(row.revenue)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-else=""><t t-call="cb_analytics.NoData"/></t>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="rows" t-value="data.by_cashier"/>
+            <t t-set="rankTitle">Takings by cashier</t>
+            <t t-set="rankValueKey" t-value="'revenue'"/>
+            <t t-set="rankUnit" t-value="'currency'"/>
+            <t t-set="rankValueHead">Takings</t>
+            <t t-call="cb_analytics.SimpleRank"/>
+        </div>
+
+        <div class="cb-col-6">
+            <t t-set="rows" t-value="data.payment_methods"/>
+            <t t-set="rankTitle">Payment methods</t>
+            <t t-set="rankValueKey" t-value="'revenue'"/>
+            <t t-set="rankUnit" t-value="'currency'"/>
+            <t t-set="rankValueHead">Amount</t>
+            <t t-call="cb_analytics.SimpleRank"/>
+        </div>
+
+        <div class="cb-col-12">
+            <t t-set="rows" t-value="data.by_config"/>
+            <t t-set="rankTitle">Takings by point of sale</t>
+            <t t-set="rankValueKey" t-value="'revenue'"/>
+            <t t-set="rankUnit" t-value="'currency'"/>
+            <t t-set="rankValueHead">Takings</t>
+            <t t-call="cb_analytics.SimpleRank"/>
+        </div>
+    </div>
+</t>
+
+</templates>
