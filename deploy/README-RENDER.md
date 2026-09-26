@@ -7,19 +7,16 @@
 | `Dockerfile` | بيبني صورة فيها Python 3.11 + wkhtmltopdf + rtlcss + مكتبات Odoo |
 | `deploy/entrypoint.sh` | بيقرأ `PORT` و `DATABASE_URL` بتوع Render ويشغّل Odoo، وأول مرة بيعمل init للداتابيز |
 | `render.yaml` | Blueprint: ويب سيرفيس + PostgreSQL + Disk دائم للـ filestore |
-| `.dockerignore` | بيصغّر الـ build context ويستبعد إضافات AGPL-3 من صورة الإنتاج |
+| `.dockerignore` | بيصغّر الـ build context؛ Help Desk وField Service ضمن الصورة |
 
 ---
 
 ## ⚖️ ترخيص وإشعارات قانونية
 
-صورة الإنتاج الحالية **لا تشحن ولا تفعّل** إضافات OCA ذات ترخيص AGPL-3
-(Helpdesk وField Service) ولا إضافة `cb_whatsapp_helpdesk`. الاستبعاد مكرر في
-`.dockerignore` و`deploy/excluded-addons.txt` و`deploy/build-lean-addons.sh`.
-
-لا تحذف هذا الاستبعاد ولا تثبّت هذه الإضافات في خدمة متاحة عبر الشبكة إلا بعد
-نشر السورس المطابق تماماً للـ commit المنشور في مكان عام، ووضع رابط **Source
-code** مجاني وبارز لكل المستخدمين. راجع `LEGAL_NOTICES.md` قبل ذلك.
+صورة الإنتاج الحالية تشحن إضافات OCA ذات ترخيص AGPL-3 (Helpdesk وField
+Service) وإضافة `cb_whatsapp_helpdesk` لأنها جزء من التطبيق. يجب نشر السورس
+المطابق تماماً للـ commit المنشور في مكان عام، ووضع رابط **Source code**
+مجاني وبارز لكل المستخدمين. راجع `LEGAL_NOTICES.md` قبل كل نشر.
 
 واجهة CareerBook تعرض إشعار حقوق Odoo وLGPL وإخلاء عدم الانتساب. لا تحذفه أو
 تخفيه عند تخصيص الواجهة.

@@ -4,10 +4,9 @@ whose code is not on the addons path.
 
 WHY THIS EXISTS
 ---------------
-`deploy/excluded-addons.txt` keeps a set of AGPL-3 modules (``helpdesk_mgmt``,
-``fieldservice*``, ``cb_whatsapp_helpdesk``) out of every production image.
-If such a module was **already installed** in the target database before it
-was excluded, the two halves disagree:
+A deployment can keep optional modules out of its addons path while their
+records remain installed in a database. If a module was **already installed**
+in the target database before it was excluded, the two halves disagree:
 
 * the database still holds its menus, actions, views and ``ir_model`` rows;
 * the registry has none of its models, because Odoo cannot find the code.

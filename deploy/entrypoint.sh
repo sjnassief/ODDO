@@ -185,10 +185,9 @@ unset PGUSER PGPASSWORD PGDATABASE PGHOST PGPORT
 # Settings > Apps) — it does NOT install it. To bulk-install extra apps on a
 # brand-new database, set ODOO_INIT_MODULES to a comma list, e.g.:
 #   ODOO_INIT_MODULES=base,web,careerbook_theme,crm,sale_management,account,stock,mrp,hr,hr_timesheet
-# AGPL-3 Helpdesk/Field Service modules are intentionally excluded from the
-# production image. Follow LEGAL_NOTICES.md before making them deployable.
-# Otherwise, install/uninstall any app anytime from Settings > Apps in the UI
-# — every app on the lean path is a normal toggleable Odoo app.
+# Helpdesk and Field Service are included in the production image and remain
+# independently installable from Settings > Apps. Existing installations are
+# upgraded below so menus archived by an earlier excluded build return.
 INIT_MODULES="${ODOO_INIT_MODULES:-base,web,careerbook_theme}"
 
 psql_odoo() {
@@ -247,11 +246,11 @@ fi
 # app stripped every CareerBook stylesheet from the login page, and the
 # pre-PR#13 login views kept lingering on top.
 #
-# To make deployments self-healing, the CareerBook modules are updated on
-# every boot by default (third-party addons are deliberately left out —
-# update those manually). Override with ODOO_UPDATE_MODULES="a,b,c"; set it
-# to "none" to opt out entirely.
-DEFAULT_UPDATE_MODULES="careerbook_theme,careerbook_theme_website,cb_landing,cb_dashboard,cb_dev_guard,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline,cb_whatsapp,cb_whatsapp_sales,cb_whatsapp_helpdesk"
+# To make deployments self-healing, the CareerBook modules and the deployed
+# Helpdesk/Field Service modules are updated on every boot by default (other
+# third-party addons are deliberately left out). Override with
+# ODOO_UPDATE_MODULES="a,b,c"; set it to "none" to opt out entirely.
+DEFAULT_UPDATE_MODULES="careerbook_theme,careerbook_theme_website,cb_landing,cb_dashboard,cb_dev_guard,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline,cb_whatsapp,cb_whatsapp_sales,cb_whatsapp_helpdesk,helpdesk_mgmt,base_territory,fieldservice,fieldservice_stock,fieldservice_sale,fieldservice_account,fieldservice_maintenance"
 UPDATE_MODULES="${ODOO_UPDATE_MODULES:-$DEFAULT_UPDATE_MODULES}"
 case "$UPDATE_MODULES" in
   none|NONE|off|OFF|false|FALSE|0) UPDATE_MODULES="" ;;
