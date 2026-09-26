@@ -65,10 +65,17 @@
                     </div>
                 </div>
 
-                <!-- Attribution -->
+                <!-- Factual platform attribution and non-affiliation notice. -->
                 <div class="o_cb_auth_credit">
-                    Developed by
-                    <a href="https://www.careerbookpro.com" target="_blank"><strong>CareerBook Co</strong></a>
+                    <span class="d-block">
+                        CareerBook platform — built on
+                        <a href="https://www.odoo.com" target="_blank" rel="noopener">Odoo Community</a>
+                    </span>
+                    <span class="d-block o_cb_auth_legal">
+                        Odoo is a registered trademark of Odoo S.A. CareerBook is
+                        independent and is not affiliated with, endorsed by, or
+                        sponsored by Odoo S.A.
+                    </span>
                 </div>
 
             </div>

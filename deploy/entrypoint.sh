@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Odoo 17 (CareerBook) entrypoint — Railway / Render / any Docker host
+# Odoo 19 (CareerBook branding) entrypoint — Railway / Render / any Docker host
 #
 # Reads the platform's PORT + DATABASE_URL and translates them into Odoo flags.
 # Tuned for LOW MEMORY so it fits the smallest possible plan.
@@ -184,7 +184,9 @@ unset PGUSER PGPASSWORD PGDATABASE PGHOST PGPORT
 # deploy/lean-addons.txt only puts it on the addons PATH (visible in
 # Settings > Apps) — it does NOT install it. To bulk-install extra apps on a
 # brand-new database, set ODOO_INIT_MODULES to a comma list, e.g.:
-#   ODOO_INIT_MODULES=base,web,careerbook_theme,crm,sale_management,account,stock,mrp,hr,hr_timesheet,helpdesk_mgmt,fieldservice
+#   ODOO_INIT_MODULES=base,web,careerbook_theme,crm,sale_management,account,stock,mrp,hr,hr_timesheet
+# AGPL-3 Helpdesk/Field Service modules are intentionally excluded from the
+# production image. Follow LEGAL_NOTICES.md before making them deployable.
 # Otherwise, install/uninstall any app anytime from Settings > Apps in the UI
 # — every app on the lean path is a normal toggleable Odoo app.
 INIT_MODULES="${ODOO_INIT_MODULES:-base,web,careerbook_theme}"

@@ -265,7 +265,13 @@ a {
         letter-spacing: .02em;
         color: rgba(255, 255, 255, .55);
 
-        strong { color: rgba(255, 255, 255, .88); font-weight: 600; }
+        .o_cb_auth_legal {
+            max-width: 540px;
+            margin: 6px auto 0;
+            font-size: 10.5px;
+            line-height: 1.45;
+            letter-spacing: 0;
+        }
 
         a {
             color: rgba(0, 191, 165, .95);

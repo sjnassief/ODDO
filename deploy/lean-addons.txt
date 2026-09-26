@@ -159,17 +159,14 @@ mass_mailing
 # Website (public site + portal chrome the theme skins)
 website
 
-# --- OCA community apps (free, MIT/AGPL, live in custom_addons/) -----------
-# Help Desk — OCA/helpdesk's helpdesk_mgmt (Enterprise Helpdesk substitute)
-helpdesk_mgmt
-
-# Field Service — OCA/field-service (Enterprise Field Service substitute)
-base_territory
-fieldservice
-fieldservice_stock
-fieldservice_sale
-fieldservice_account
-fieldservice_maintenance
+# --- AGPL-3 OCA modules ------------------------------------------------------
+# Help Desk and Field Service OCA modules are deliberately NOT included in a
+# production image. They, and the CareerBook WhatsApp/Helpdesk bridge, are
+# listed in deploy/excluded-addons.txt and excluded again by .dockerignore.
+#
+# Before changing that policy, publish the exact deployed Corresponding Source
+# at no charge and expose a prominent source link to every network user. See
+# LEGAL_NOTICES.md.
 
 # --- NOT included (Enterprise-only, no Community equivalent) ---------------
 # - Odoo Studio: proprietary low-code app builder, Enterprise-only, tightly
@@ -195,7 +192,8 @@ fieldservice_maintenance
 #   cb_pos_offline    Keeps the POS selling through an outage
 #   cb_whatsapp       WhatsApp + click-to-call buttons on records
 #   cb_whatsapp_sales     (auto-installs with crm / sale / account)
-#   cb_whatsapp_helpdesk  (auto-installs with helpdesk_mgmt)
+#   cb_whatsapp_helpdesk  (AGPL-3; excluded from production — see
+#                          deploy/excluded-addons.txt)
 #   cb_dev_guard      Password gate for app install/remove and developer
 #                     mode — auto-installs with web. The gate password is
 #                     the database password (DB_PASSWORD on the platform).

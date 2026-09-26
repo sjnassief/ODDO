@@ -4,27 +4,42 @@
     <!-- =====================================================================
          Settings → General Settings → About.
 
-         The stock `res_config_edition` widget hardcodes "Odoo <version>
-         (Community Edition)" and the Odoo S.A. copyright inside an Owl
-         template, so replacing the server-side <div id="about"> block is not
-         enough on its own: wherever the widget still renders (other settings
-         pages, modules that re-add it) the Odoo edition string comes back.
-         Patching the Owl template in "extension" mode removes it everywhere.
+         CareerBook replaces the stock heading while preserving Odoo's
+         copyright and LGPL notice.  The stock `res_config_edition` widget is
+         an Owl template, so the visible legal notice must be restored here as
+         well as in the server-rendered About block.
          ===================================================================== -->
     <!-- Static Owl template names are module-qualified by Odoo's asset
-         loader.  An unqualified t-inherit in this add-on is therefore
+         loader. An unqualified t-inherit in this add-on is therefore
          interpreted as `careerbook_theme.res_config_edition`, which does not
          exist and makes the entire backend JavaScript bundle return 404.
          That leaves /web as a white screen immediately after login. -->
     <t t-inherit="web.res_config_edition" t-inherit-mode="extension" owl="1">
         <xpath expr="//h3" position="replace">
-            <h3 class="px-0">Odoo Platform — Powered by CareerBook</h3>
+            <h3 class="px-0">CareerBook Platform</h3>
         </xpath>
         <xpath expr="//small" position="replace">
             <small>
-                Copyright © CareerBook Co ·
-                <a target="_blank" href="https://www.careerbookpro.com"
-                   style="text-decoration: underline;">careerbookpro.com</a>
+                <span class="d-block">
+                    Copyright © CareerBook Co — CareerBook modifications.
+                </span>
+                <span class="d-block">
+                    Built on
+                    <a target="_blank" rel="noopener" href="https://www.odoo.com"
+                       style="text-decoration: underline;">Odoo Community</a>
+                    — Copyright © 2004
+                    <a target="_blank" rel="noopener" href="https://www.odoo.com"
+                       style="text-decoration: underline;">Odoo S.A.</a>
+                    —
+                    <a id="license" target="_blank" rel="noopener"
+                       href="http://www.gnu.org/licenses/lgpl.html"
+                       style="text-decoration: underline;">GNU LGPL Licensed</a>
+                </span>
+                <span class="d-block mt-1">
+                    Odoo is a registered trademark of Odoo S.A. CareerBook is
+                    independent and is not affiliated with, endorsed by, or
+                    sponsored by Odoo S.A.
+                </span>
             </small>
         </xpath>
     </t>

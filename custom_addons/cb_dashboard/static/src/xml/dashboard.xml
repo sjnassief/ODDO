@@ -171,9 +171,14 @@
                 </div>
 
                 <footer class="cb-dash__footer">
-                    Odoo developed by
-                    <a href="https://www.careerbookpro.com" target="_blank"
-                       rel="noopener"><strong>CareerBook Co</strong></a>
+                    CareerBook platform — built on
+                    <a href="https://www.odoo.com" target="_blank"
+                       rel="noopener">Odoo Community</a>
+                    <span class="d-block small mt-1">
+                        Odoo is a registered trademark of Odoo S.A. CareerBook is
+                        independent and is not affiliated with, endorsed by, or
+                        sponsored by Odoo S.A.
+                    </span>
                 </footer>
             </div>
         </div>

@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl-3.0.html).
 {
+
     'name': 'CareerBook — WhatsApp for Helpdesk',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.0.1',
     'summary': 'Adds the WhatsApp and Call buttons to helpdesk tickets.',
     'description': """
 Bridge module. Installs itself automatically when **CareerBook WhatsApp**
@@ -18,7 +20,8 @@ linked contact.
     'author': 'CareerBook Co',
     'website': 'https://www.careerbookpro.com',
     'category': 'Services/Helpdesk',
-    'license': 'LGPL-3',
+    # This module extends OCA's AGPL-3 helpdesk_mgmt models and views.
+    'license': 'AGPL-3',
     'depends': ['cb_whatsapp', 'helpdesk_mgmt'],
     'data': [
         'data/cb_whatsapp_template_data.xml',

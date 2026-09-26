@@ -28,24 +28,21 @@
     </template>
 
     <!-- =====================================================================
-         Attribution — "Odoo developed by CareerBook Co"
-         Replaces the default "Powered by Odoo" brand promotion everywhere
-         it is rendered (portal footer, reports, etc.).
+         Attribution
+
+         The default Odoo logo is intentionally not used. This is a factual
+         attribution, not a product name or claim of affiliation.
          ===================================================================== -->
     <template id="cb_brand_promotion_message" inherit_id="web.brand_promotion_message"
               name="CareerBook: brand promotion message">
         <xpath expr="//t[@t-set='odoo_logo']" position="replace">
             <t t-set="odoo_logo">
-                <a target="_blank" href="https://www.careerbookpro.com"
-                   class="badge text-bg-light cb_credit">
-                    <img alt="CareerBook"
-                         src="/careerbook_theme/static/src/img/cb_wordmark.png"
-                         style="width: auto; height: 1.15em; vertical-align: baseline;"/>
-                </a>
+                <a target="_blank" rel="noopener" href="https://www.odoo.com"
+                   class="badge text-bg-light cb_credit">Odoo Community</a>
             </t>
         </xpath>
         <xpath expr="//t[@t-set='final_message']" position="replace">
-            <t t-set="final_message">Developed by %s%s</t>
+            <t t-set="final_message">CareerBook platform — built on %s%s</t>
         </xpath>
     </template>
 

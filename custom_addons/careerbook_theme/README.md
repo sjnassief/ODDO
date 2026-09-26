@@ -1,6 +1,6 @@
-# CareerBook Theme — *Odoo developed by CareerBook Co*
+# CareerBook Theme — built on Odoo Community
 
-Re-skins the entire Odoo 17 interface to the **Career Book** brand book
+Re-skins the entire Odoo 19 interface to the **Career Book** brand book
 (Version 3.2 · 2026). Everything below is traced to a specific page of
 `BrandBook.pdf` in the repository root.
 
@@ -70,10 +70,11 @@ naive extraction gets wrong and renders as a black box.
 
 ## Attribution
 
-`web.brand_promotion_message` is overridden so every "Powered by Odoo"
-placement — portal footer, reports, share pages — instead reads
-**"Odoo developed by CareerBook Co"** with the brand lockup. The login screen
-carries the same credit line, and the browser title is `Odoo by CareerBook Co`.
+`web.brand_promotion_message` replaces the default promotional logo with the
+factual statement **"CareerBook platform — built on Odoo Community"**. The
+About, public-footer and sign-in views retain Odoo's copyright and LGPL notice
+where applicable and state that CareerBook is independent of Odoo S.A. The
+browser title is `CareerBook`.
 
 ---
 
