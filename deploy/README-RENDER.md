@@ -1,4 +1,4 @@
-# نشر Odoo 17 (CareerBook) على Render — خطوة بخطوة
+# نشر Odoo 19 (CareerBook) على Render — خطوة بخطوة
 
 الملفات اللي بتعمل ده:
 

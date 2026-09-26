@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Render Blueprint — Odoo 17 (CareerBook) + PostgreSQL + persistent filestore
+# Render Blueprint — Odoo 19 (CareerBook) + PostgreSQL + persistent filestore
 # Deploy: Render Dashboard -> New -> Blueprint -> pick this repo
 # ---------------------------------------------------------------------------
 databases:

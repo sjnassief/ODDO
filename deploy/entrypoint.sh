@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Odoo 17 (CareerBook) entrypoint — Railway / Render / any Docker host
+# Odoo 19 (CareerBook branding) entrypoint — Railway / Render / any Docker host
 #
 # Reads the platform's PORT + DATABASE_URL and translates them into Odoo flags.
 # Tuned for LOW MEMORY so it fits the smallest possible plan.

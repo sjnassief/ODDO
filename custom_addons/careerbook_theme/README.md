@@ -1,6 +1,6 @@
 # CareerBook Theme — built on Odoo Community
 
-Re-skins the entire Odoo 17 interface to the **Career Book** brand book
+Re-skins the entire Odoo 19 interface to the **Career Book** brand book
 (Version 3.2 · 2026). Everything below is traced to a specific page of
 `BrandBook.pdf` in the repository root.
 

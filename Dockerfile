@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Odoo 17 (CareerBook build) — image for Render.com
+# Odoo 19 (CareerBook branding) — image for Render.com
 # ---------------------------------------------------------------------------
 FROM python:3.11-slim-bookworm
 
