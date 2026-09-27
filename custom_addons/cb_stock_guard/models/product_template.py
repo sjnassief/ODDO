@@ -39,3 +39,16 @@ class ProductProduct(models.Model):
         store=False,
         readonly=True,
     )
+    cb_stock_guard_exempt = fields.Boolean(
+        string="Exempt from Stock Guard",
+        compute="_compute_cb_stock_guard_exempt",
+        help="Technical field sent to the Point of Sale. It combines the "
+             "per-product and per-category overselling exceptions.",
+    )
+
+    def _compute_cb_stock_guard_exempt(self):
+        for product in self:
+            product.cb_stock_guard_exempt = bool(
+                product.cb_allow_negative_stock
+                or product.categ_id.cb_allow_negative_stock
+            )

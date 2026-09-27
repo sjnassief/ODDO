@@ -1,0 +1,16 @@
+// CareerBook POS bridge ------------------------------------------------------
+// The source wordmark has a wide natural ratio. Explicit dimensions prevent
+// it from stretching the compact POS header while keeping it sharp on HiDPI
+// touch displays.
+.pos-topheader .cb-pos-logo {
+    width: auto;
+    height: 72% !important;
+    max-width: min(230px, 28vw);
+    object-fit: contain;
+    object-position: left center;
+    cursor: default;
+}
+
+.o_rtl .pos-topheader .cb-pos-logo {
+    object-position: right center;
+}

@@ -106,6 +106,7 @@ export class CbDashboard extends Component {
             candidates.push({
                 type: "app",
                 id: `app-${app.id}`,
+                menuId: app.id,
                 label: app.name,
                 sublabel: app.groupName,
                 app: app,
@@ -115,6 +116,7 @@ export class CbDashboard extends Component {
                 candidates.push({
                     type: "menu",
                     id: `menu-${sub.id}`,
+                    menuId: sub.id,
                     label: sub.name,
                     sublabel: app.name,
                     app: app,
@@ -169,18 +171,42 @@ export class CbDashboard extends Component {
     // Navigation
     // ==================================================================
     openApp(app) {
-        if (app.action) {
-            // `menu` service keeps the breadcrumb and the navbar's current-app
-            // highlight in sync, which a raw doAction would not.
-            this.menuService.selectMenu({ id: app.id, actionID: app.action });
+        // `get_dashboard_data` uses the server-side menu payload, where an
+        // action is represented as e.g. "ir.actions.act_window,42". The web
+        // menu service instead expects its own menu object, whose `actionID`
+        // is the numeric id. Passing the server string here made every app
+        // tile look clickable but do nothing. Resolve the live client menu by
+        // id so navigation also keeps the navbar and breadcrumbs in sync.
+        const menu = this.menuService.getMenu(app.id);
+        if (menu?.actionID) {
+            return this.menuService.selectMenu(menu);
+        }
+
+        // An action-less root app can still occur for a partially configured
+        // custom menu. Keep a safe fallback for that case rather than making
+        // the dashboard a dead end.
+        const actionId = this._actionId(app.action);
+        if (actionId) {
+            return this.action.doAction(actionId, { clearBreadcrumbs: true });
         }
     }
 
     openResult(result) {
         if (result.type === "app") {
-            this.openApp(result.app);
-        } else if (result.action) {
-            this.action.doAction(this._actionId(result.action));
+            return this.openApp(result.app);
+        }
+
+        // Search results point at a child menu. Selecting the client-side
+        // menu object (rather than calling its raw server action) is what
+        // updates Odoo's active-app state correctly.
+        const menu = this.menuService.getMenu(result.menuId);
+        if (menu?.actionID) {
+            return this.menuService.selectMenu(menu);
+        }
+
+        const actionId = this._actionId(result.action);
+        if (actionId) {
+            return this.action.doAction(actionId, { clearBreadcrumbs: true });
         }
     }
 
