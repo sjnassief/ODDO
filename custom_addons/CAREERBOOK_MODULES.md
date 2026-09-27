@@ -1,7 +1,7 @@
 # CareerBook modules
 
 Modules authored for this project (everything under `custom_addons/` whose
-name starts with `cb_`, plus `careerbook_theme`).
+name starts with `cb_`, plus the `careerbook_theme*` branding modules).
 
 ---
 
@@ -31,7 +31,7 @@ button.)
 `render.yaml`, which currently reads:
 
 ```
-base,web,careerbook_theme,cb_dashboard,cb_landing,cb_backup,cb_stock_guard,cb_pos_offline
+base,web,careerbook_theme,careerbook_theme_pos,cb_dashboard,cb_landing,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline
 ```
 
 **Already-deployed database that needs a module updated** — set
@@ -52,9 +52,14 @@ the fact.
 
 * **Covers** Sales Orders, Customer Invoices, Delivery Orders, and the POS
   keypad (via the auto-installing `cb_stock_guard_pos` bridge).
-* **Two layers** — an `@api.onchange` that clamps the value live and warns,
-  plus an `@api.constrains` backstop for imports and API writes that never
-  fire an onchange.
+* **POS protection has two layers** — a live keypad/cart check for the
+  cashier and an `@api.constrains` server backstop for synchronised/offline
+  orders. A guarded POS receipt now creates its stock picking immediately,
+  so inventory falls as soon as payment is confirmed rather than at session
+  closing.
+* **Other documents** use an `@api.onchange` that clamps the value live and
+  warns, plus an `@api.constrains` backstop for imports and API writes that
+  never fire an onchange.
 * **Same-document awareness** — splitting one product across several lines
   cannot slip past the limit.
 * **UoM-correct** — a line in "Dozens" is converted before comparison, so a
@@ -167,6 +172,10 @@ persistent **Sign In** CTA.
 ---
 
 ## `careerbook_theme` — layout corrections
+
+`careerbook_theme_pos` auto-installs when both the CareerBook theme and POS
+are present. POS has a separate asset bundle, so this bridge replaces the
+stock Odoo header mark with the CareerBook wordmark there too.
 
 Added `static/src/scss/cb_fixes.scss`, loaded last in the backend bundle. It
 fixes the "lines through text and things overlapping" symptom, which traced

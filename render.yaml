@@ -70,7 +70,7 @@ services:
         #                       reports Community does not ship, with XLSX/PDF
         #                       export and drill-through. Depends on `account`
         #                       only; cb_analytics links into it when present)
-        value: base,web,website,careerbook_theme,cb_dashboard,cb_analytics,cb_accounting,cb_landing,cb_backup,cb_stock_guard,cb_pos_offline,cb_whatsapp,cb_dev_guard,account,l10n_eg,sale_management,purchase,point_of_sale,hr_expense,crm,helpdesk_mgmt,fieldservice
+        value: base,web,website,careerbook_theme,careerbook_theme_pos,cb_dashboard,cb_analytics,cb_accounting,cb_landing,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline,cb_whatsapp,cb_dev_guard,account,l10n_eg,sale_management,purchase,point_of_sale,hr_expense,crm,helpdesk_mgmt,fieldservice
       - key: ODOO_WITHOUT_DEMO
         value: all
       - key: ODOO_WORKERS

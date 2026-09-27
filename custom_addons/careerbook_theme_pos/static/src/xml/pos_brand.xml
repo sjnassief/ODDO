@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- The POS owns a separate Owl asset bundle, so the backend theme cannot
+         reach this header without this bridge. Keep the debug click handler
+         from core for developers; only the displayed brand changes. -->
+    <t t-name="careerbook_theme_pos.Navbar" t-inherit="point_of_sale.Navbar"
+       t-inherit-mode="extension">
+        <xpath expr="//img[hasclass('pos-logo')]" position="replace">
+            <img class="pos-logo cb-pos-logo h-75 ms-3 me-auto align-self-center"
+                 t-on-click="() => debug.toggleWidget()"
+                 src="/careerbook_theme/static/src/img/cb_wordmark.png"
+                 alt="CareerBook"/>
+        </xpath>
+    </t>
+</templates>
