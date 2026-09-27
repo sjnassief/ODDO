@@ -31,7 +31,7 @@ button.)
 `render.yaml`, which currently reads:
 
 ```
-base,web,careerbook_theme,careerbook_theme_pos,cb_dashboard,cb_landing,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline
+base,web,careerbook_theme,careerbook_theme_pos,cb_dashboard,cb_landing,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline,cb_pos_discounts
 ```
 
 **Already-deployed database that needs a module updated** — set
@@ -94,6 +94,27 @@ human to retry. This closes those gaps.
 site data loses them, two offline tills cannot see each other's stock, and
 integrated payment terminals need their own connection (cash and manual card
 entry keep working).
+
+---
+
+## `cb_pos_discounts` — cashier-entered POS discounts
+
+Adds **Order discount** and **Product discount** controls directly to the POS
+cashier screen. Each prompts for either a **percentage** or a **fixed monetary
+amount** — no product configuration or backend form is part of the cashier
+workflow.
+
+* A product discount updates only the selected ticket line. A fixed amount is
+  converted to that line's equivalent percentage, capped at 100%.
+* An order discount is applied across the current ticket. The module creates
+  hidden negative discount lines split by tax group, so tax totals, receipts,
+  and invoices stay accurate on tickets with mixed tax rates.
+* Entering another order discount replaces the prior ticket-level one; entering
+  zero clears it. Values larger than the eligible ticket or line total are
+  safely capped at a 100% reduction.
+* The technical **POS Cashier Discount** service product is provisioned
+  automatically, loaded only as a special POS product, and never appears as a
+  product tile for sale.
 
 ---
 

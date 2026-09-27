@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Visible in the normal POS control row and in the mobile "More" panel. -->
+    <t t-name="cb_pos_discounts.OrderDiscountButton">
+        <button class="control-button cb-pos-discount-btn btn btn-light rounded-0 fw-bolder"
+                t-on-click="() => this.click()">
+            <i class="fa fa-tags me-1" role="img" aria-label="Order discount" title="Order discount"/>
+            <span>Order discount</span>
+        </button>
+    </t>
+
+    <t t-name="cb_pos_discounts.LineDiscountButton">
+        <button class="control-button cb-pos-discount-btn btn btn-light rounded-0 fw-bolder"
+                t-on-click="() => this.click()">
+            <i class="fa fa-tag me-1" role="img" aria-label="Product discount" title="Product discount"/>
+            <span>Product discount</span>
+        </button>
+    </t>
+</templates>

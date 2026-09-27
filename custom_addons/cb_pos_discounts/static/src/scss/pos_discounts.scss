@@ -1,0 +1,9 @@
+.pos .control-button.cb-pos-discount-btn {
+    color: #702f85;
+
+    &:hover,
+    &:focus {
+        color: #fff;
+        background-color: #702f85;
+    }
+}

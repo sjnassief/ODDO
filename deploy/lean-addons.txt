@@ -195,6 +195,7 @@ cb_whatsapp_helpdesk
 #   cb_stock_guard    Blocks overselling as quantities are typed
 #   cb_stock_guard_pos  (auto-installs with point_of_sale)
 #   cb_pos_offline    Keeps the POS selling through an outage
+#   cb_pos_discounts  Cashier-side percentage/fixed POS discounts
 #   cb_whatsapp       WhatsApp + click-to-call buttons on records
 #   cb_whatsapp_sales     (auto-installs with crm / sale / account)
 #   cb_whatsapp_helpdesk  (AGPL-3; available when Help Desk and WhatsApp
