@@ -340,6 +340,32 @@ else
   echo ">> Database already initialised -> skipping install pass."
 fi
 
+# --- pass 1.5: asset health check -------------------------------------------
+# A stylesheet that fails to compile, or a bundle whose module is not loaded
+# in this database, renders the page completely unstyled while the browser
+# shows *no* error (Odoo serves a 200 stub) — or, when the bundle resolves
+# empty, an "AssetsLoadingError" for /web/assets/<version>/<bundle>.min.css.
+# Both live in the database state, not in the repo, so the only way to know is
+# to build the bundles here and print the compiler error.
+#
+# Runs after a module install/update (the moment assets can break), or when
+# ODOO_ASSET_CHECK=1 forces it. Never blocks the boot: a failure is logged and
+# the server starts with whatever it has.
+#
+#   ODOO_ASSET_CHECK=0   skip it entirely
+#   ODOO_ASSET_CHECK=1   always run it, even when nothing was updated
+#   ODOO_ASSET_CHECK_TIMEOUT  seconds (default 600)
+if [[ "${ODOO_ASSET_CHECK:-auto}" != "0" && ( "${ODOO_ASSET_CHECK:-auto}" == "1" || "$PASS1_KIND" != "none" ) ]]; then
+  echo ">> Pass 1.5: checking that the CSS bundles still compile..."
+  if ! timeout -k 15 "${ODOO_ASSET_CHECK_TIMEOUT:-600}" python3 /opt/odoo/deploy/asset_check.py \
+      "${COMMON_FLAGS[@]}"; then
+    echo ">> !! asset check could not run to completion (see above). The site"
+    echo ">> !! keeps serving; run it again with ODOO_ASSET_CHECK=1 to inspect."
+  fi
+else
+  echo ">> asset check skipped (ODOO_ASSET_CHECK=${ODOO_ASSET_CHECK:-auto}, pass1=${PASS1_KIND})"
+fi
+
 # --- pass 2: serve ----------------------------------------------------------
 stop_placeholder   # free $PORT for the real server
 echo ">> Pass 2/2: starting Odoo HTTP server on 0.0.0.0:${PORT}"

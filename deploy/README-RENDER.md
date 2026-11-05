@@ -95,3 +95,51 @@ docker run --rm -p 8069:8069 --link oddo-db \
   -e DATABASE_URL="postgres://odoo:odoo@oddo-db:5432/odoo" -e PORT=8069 oddo
 # افتح http://localhost:8069
 ```
+
+---
+
+## الصفحة بتطلع "بايظة" (من غير ألوان/تنسيق) أو `AssetsLoadingError`
+
+الحالة دي ليها سببين بس، والاتنين مش في الكود — في **حالة الداتابيز**:
+
+1. **الـ SCSS فشل في الترجمة.** Odoo بيبلع الخطأ ويقدّم ملف CSS بديل فيه
+   `body::before { content: "A css error occured ..." }` — يعني الصفحة بتطلع
+   من غير أي تنسيق، ومفيش خطأ ظاهر في المتصفح (Status 200).
+2. **الـ bundle فاضي بالنسبة للداتابيز دي.** محتوى الـ bundle بيتقرأ من
+   manifests الموديولات **المحمّلة في الـ registry**، وموديولات Website بتشيل
+   أي موديول متسجّل تحت تصنيف "Theme" من كل الـ bundles بتاعة الموقع إلا لو هو
+   `theme_id` بتاع الموقع. ساعتها `/web/assets/.../<bundle>.min.css` بيرجّع
+   **404**، والمتصفح بيقول `AssetsLoadingError`.
+
+عشان تعرف السبب بالظبط من غير تخمين، الـ entrypoint بيشغّل فحص تلقائي بعد أي
+تحديث للموديولات (`deploy/asset_check.py`) وبيكتب في اللوج سطر لكل bundle:
+
+```
+>> asset check: ok   web.assets_frontend                                    712 stylesheets
+>> asset check: FAIL careerbook_theme   NOT LOADED in this registry -> its stylesheets are dropped from every bundle
+>> asset check: FAIL web.assets_frontend [RTL]                               96 stylesheets, compile failed -> ...
+      | Error: Undefined variable: "$o-gray-200".
+```
+
+| المتغير | المعنى |
+|---|---|
+| `ODOO_ASSET_CHECK=0` | اقفل الفحص خالص (أسرع بوت) |
+| `ODOO_ASSET_CHECK=1` | شغّله في كل بوت، مش بس بعد تحديث الموديولات |
+| `ODOO_ASSET_CHECK_TIMEOUT` | أقصى مدة بالثواني (افتراضي 600) |
+
+الفحص **مش بيمنع البوت** مهما حصل: بيسجّل ويسيب السيرفر يشتغل.
+
+### لو الفحص مش متاح (بوت قديم) — تشخيص يدوي سريع
+
+1. من **Settings → Apps** اتأكد إن `careerbook_theme` و `cb_landing` حالتهم
+   **Installed** (لو واحدة منهم `To Upgrade` يبقى الـ pass بتاع التحديث فشل،
+   واللوج هيقول `!! Pass 1/2 UPDATE FAILED`).
+2. من **Settings → Apps** دوّر على التصنيف: `careerbook_theme` لازم يكون
+   **Administration** مش **Theme**.
+3. اعمل deploy جديد (الـ pass بيعيد تحديث موديولات CareerBook كل بوت)، وبعدين
+   افتح المتصفح على **incognito** أو استخدم `Ctrl+Shift+R` لأن روابط الـ assets
+   متخزنة بـ `immutable`.
+4. لو الـ bundle معيّن لسه 404: التحديث محتاج يمسّ الموديول صاحب الـ bundle
+   نفسه. ضيفه لـ `ODOO_UPDATE_MODULES` مرة واحدة، مثال:
+   `ODOO_UPDATE_MODULES=careerbook_theme,cb_landing,web_editor,website`
+   وبعد ما يظبط شيل المتغير (أو رجّعه لـ `none`).
