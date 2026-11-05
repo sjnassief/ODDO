@@ -155,7 +155,12 @@
                      t-attf-style="border-bottom: 1px solid {{ company.primary_color or '#002244' }};"/>
                 <table class="cb_footer_table">
                     <tr>
-                        <td class="cb_footer_text cb_footer_left" t-field="company.report_footer"/>
+                        <!-- The widget has to sit on a span *inside* the cell:
+                             ir_qweb asserts that t-field is not used on td
+                             ("QWeb widgets do not work correctly on 'td'"). -->
+                        <td class="cb_footer_text cb_footer_left">
+                            <span t-field="company.report_footer"/>
+                        </td>
                         <td t-if="report_type == 'pdf' and company.cb_invoice_page_numbers"
                             class="cb_footer_page">
                             <span class="page"/> / <span class="topage"/>
@@ -180,32 +185,35 @@
                  t-att-style="report_header_style">
                 <table class="cb_sidebar_table">
                     <tr>
-                        <td class="cb_sidebar_spine"
+                        <td class="cb_sidebar_spine" width="17mm"
                             t-attf-style="background-color: {{ company.primary_color or '#002244' }};">
-                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
-                                 class="cb_sidebar_logo" alt="Logo"/>
-                            <div t-if="not company.logo" class="cb_sidebar_initials" t-out="company.name"/>
+                            <div class="cb_sidebar_logo_box">
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                                     class="cb_sidebar_logo" alt="Logo"/>
+                                <div t-if="not company.logo" class="cb_sidebar_initials"
+                                     t-out="(company.name or '')[:2]">CB</div>
+                            </div>
                         </td>
                         <td class="cb_sidebar_data" name="company_address">
-                            <div class="cb_sidebar_name" t-out="company.name"/>
+                            <div class="cb_sidebar_name" t-out="company.name">Company name</div>
                             <table class="cb_sidebar_columns">
                                 <tr>
-                                    <td class="cb_sidebar_col">
+                                    <td class="cb_sidebar_col" width="55%">
                                         <div class="cb_sidebar_label">Address</div>
-                                        <div t-if="not company.is_company_details_empty">
+                                        <div class="cb_sidebar_value" t-if="not company.is_company_details_empty">
                                             <span t-field="company.company_details"/>
                                         </div>
-                                        <div t-else="">
+                                        <div class="cb_sidebar_value" t-else="">
                                             <span t-field="company.partner_id"
                                                   t-options='{"widget": "contact", "fields": ["address"], "no_marker": true}'/>
                                         </div>
                                     </td>
-                                    <td class="cb_sidebar_col">
+                                    <td class="cb_sidebar_col cb_sidebar_col_contact" width="45%">
                                         <div class="cb_sidebar_label">Contact</div>
-                                        <div t-if="company.phone" t-field="company.phone"/>
-                                        <div t-if="company.email" t-field="company.email"/>
-                                        <div t-if="company.website" t-field="company.website"/>
-                                        <div t-if="forced_vat">
+                                        <div class="cb_sidebar_value" t-if="company.phone" t-field="company.phone"/>
+                                        <div class="cb_sidebar_value" t-if="company.email" t-field="company.email"/>
+                                        <div class="cb_sidebar_value" t-if="company.website" t-field="company.website"/>
+                                        <div class="cb_sidebar_value" t-if="forced_vat">
                                             <t t-esc="company.country_id.vat_label or 'Tax ID'"/>: <span t-esc="forced_vat"/>
                                         </div>
                                     </td>
@@ -228,11 +236,12 @@
             <div t-attf-class="footer o_cb_footer cb_sidebar_footer o_company_#{company.id}_layout">
                 <table class="cb_sidebar_footer_table">
                     <tr>
-                        <td class="cb_sidebar_footer_spine"
+                        <td class="cb_sidebar_footer_spine" width="17mm"
                             t-attf-style="background-color: {{ company.primary_color or '#002244' }};">
                             <span t-if="report_type == 'pdf' and company.cb_invoice_page_numbers" class="cb_sidebar_page">
                                 <span class="page"/> / <span class="topage"/>
                             </span>
+                            <span t-else="" class="cb_sidebar_page">&#160;</span>
                         </td>
                         <td class="cb_sidebar_footer_text">
                             <span class="cb_footer_text" t-field="company.report_footer"/>

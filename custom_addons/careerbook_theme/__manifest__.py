@@ -8,7 +8,7 @@
     #   every database without account/calendar/payment, libsass aborted the
     #   whole backend bundle, so Odoo served the "A css error occured" stub
     #   and the entire back office rendered unstyled.
-    'version': '17.0.1.2.1',
+    'version': '17.0.1.2.2',
     'summary': 'Modern CareerBook brand identity for the Odoo Community backend & portal',
     'description': """
 CareerBook Theme
@@ -19,7 +19,7 @@ Re-skins the whole Odoo user interface to the **Career Book** brand book
 and a modern, flat, high-contrast layout.
 
 Implements
-----------
+-----------
 * **Color system** — Navy ``#002244`` primary, Teal ``#00BFA5`` accent,
   Medium Gray ``#757575`` secondary text, Off-White ``#FAFAFA`` surfaces.
 * **Typography** — Saira (closest libre match to *Eurostile Round*) for Latin,
@@ -39,7 +39,15 @@ Implements
   `t-att-style="… {{ company.primary_color }} …"` compiled the CSS as Python and
   the layout preview died with `SyntaxError: invalid decimal literal`;
   interpolation belongs to `t-attf-style`, and `deploy/check_report_views.py`
-  now refuses the pattern anywhere under `custom_addons/`.
+  now refuses the pattern anywhere under `custom_addons/`. 17.0.1.2.2 repairs
+  the next one of the same family: the *Compact* footer put `t-field` on the
+  `<td>` itself, and `ir_qweb._compile_directive_field` asserts against that
+  (`QWeb widgets do not work correctly on 'td' elements`) — a widget renders
+  markup *inside* the node, so the node has to be a `<span>`. The same release
+  gives the *Sidebar* header a fixed table layout (a wide logo used to win the
+  column and shove the address columns into each other), turns the monogram
+  into two letters instead of spilling the company name over the data, and
+  stops the totals rule from being printed across the word "Total".
 * **Configurable invoices** — nine switches on the company (discount and tax
   columns, line numbers, total in words, payment term note, payment QR code,
   bank account, page numbers, notes) in Settings → Invoicing.

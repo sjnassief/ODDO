@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.8.1',
+    'version': '17.0.1.8.2',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -32,7 +32,7 @@ Command-line runs (``odoo-bin -i/-u`` used by the deploy entrypoint) carry
 no HTTP request and are never blocked.
 
 The technical administrator
----------------------------
+----------------------------
 The gate belongs to **one** account, ``me@shadyjad.com`` — the CareerBook
 technical administrator — not to the administrator group:
 
@@ -48,7 +48,7 @@ technical administrator — not to the administrator group:
   request.
 
 Limited administrators
-----------------------
+-----------------------
 Settings administrators are administrators, but they are not the technical
 administrator. They keep the Settings app, the general settings and the users
 list; they lose everything that can undo the protection:
@@ -75,7 +75,7 @@ maintained: "limited" is the default, the technical administrator is the
 exception.
 
 Making somebody an administrator
---------------------------------
+---------------------------------
 Nothing to configure, and no database script: this module ships the group
 that *grants* the Settings app — ``cb_dev_guard.group_limited_admin``,
 "CareerBook Administrator" (it implies ``base.group_system``, which is what
@@ -101,7 +101,7 @@ of logins for which the box is ticked on every boot. Leave it unset and the
 module grants nothing by itself — the interface is the normal way.
 
 Three repairs learned from a production deploy log (17.0.1.7.0)
--------------------------------------------------------------
+----------------------------------------------------------------
 * **The revoked-groups step never ran.** ``groups.mapped('complete_name')``
   raised ``KeyError`` — ``res.groups`` spells that field ``full_name``;
   ``complete_name`` belongs to ``ir.ui.menu``. The error was raised while the
@@ -211,12 +211,12 @@ refused by the access rights (``security/cb_dev_guard_security.xml``), which is
 where it belongs.
 
 Adding a language failed with `int('')` (17.0.1.8.1)
-----------------------------------------------------
+-----------------------------------------------------
 
 Settings → Translations → *Add Languages* returned a bare ``RPC_ERROR``:
 
     File "/opt/odoo/odoo/tools/translate.py", line 767, in __iter__
-        'res_id': int(line_number),
+    'res_id': int(line_number),
     ValueError: invalid literal for int() with base 10: ''
 
 The traceback names no module, because the failing file is one of the **.po files
@@ -232,8 +232,31 @@ as code) were rewritten too, so Arabic menus actually translate.
 ``deploy/check_translations.py`` and ``test_translation_files_can_be_loaded`` now
 refuse a ``.po`` Odoo cannot read.
 
+`t-field` on a table cell aborts the whole template (17.0.1.8.2)
+-----------------------------------------------------------------
+
+The Compact document layout shipped its footer as
+
+    <td class="cb_footer_text" t-field="company.report_footer"/>
+
+and Odoo refuses that in `ir_qweb._compile_directive_field`
+(`odoo/addons/base/models/ir_qweb.py`):
+
+    AssertionError: QWeb widgets do not work correctly on 'td' elements
+    Template: careerbook_theme.external_layout_cb_compact
+    Path: /t/div[3]/table/tr/td[1]
+
+A widget renders markup *inside* the node and the parser would not accept
+`td > td`, so the value has to live one node deeper — `<td><span t-field=.../></td>`.
+The assertion is raised while the template is compiled, i.e. *before* any record
+is read: *Configure your document layout* and every invoice PDF using that layout
+died, for every company. `deploy/check_report_views.py` gained a `field widgets`
+section that mirrors Odoo's list of forbidden tags (`table`, `tr`, `td`, `li`,
+`ul`, …) over every `custom_addons/**.xml`, and
+`test_field_widgets_are_never_on_a_table_element` keeps it honest.
+
 Orphaned menus
---------------
+---------------
 It also reconciles the database with the addons path at every boot. A module
 excluded from the image (see ``deploy/excluded-addons.txt``) but still marked
 *installed* in the database leaves its menus behind while its models are
