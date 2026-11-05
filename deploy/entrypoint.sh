@@ -57,6 +57,19 @@ fi
 
 mkdir -p "$DATA_DIR/filestore" "$DATA_DIR/sessions"
 
+# --- is the data dir actually persistent? -----------------------------------
+# ir_attachment keeps its row in Postgres and its bytes under $DATA_DIR/filestore.
+# Without a mounted volume the container starts with an EMPTY filestore while
+# the rows survive, and Odoo answers 500 for every /web/image and every
+# /web/assets request (missing file) — an unstyled, logo-less site. Detect it
+# here so the cause is in the log instead of a mystery.
+if [[ "$(stat -c '%d' "$DATA_DIR" 2>/dev/null)" == "$(stat -c '%d' / 2>/dev/null)" ]]; then
+  echo ">> !! $DATA_DIR is NOT on a separate volume — its contents are lost on"
+  echo ">> !! every deploy (uploads, favicon, logo, compiled assets)."
+  echo ">> !! Mount a Railway Volume / Render Disk at $DATA_DIR (or set"
+  echo ">> !! ODOO_DATA_DIR to the mounted path). See deploy/README-RAILWAY.md."
+fi
+
 # --- placeholder web server (closes the 502 window) -------------------------
 # The platform healthchecks $PORT from the moment the container starts, but
 # Odoo only binds it after the (possibly long) module install. Until then this
@@ -355,6 +368,20 @@ fi
 #   ODOO_ASSET_CHECK=0   skip it entirely
 #   ODOO_ASSET_CHECK=1   always run it, even when nothing was updated
 #   ODOO_ASSET_CHECK_TIMEOUT  seconds (default 600)
+# --- pass 1.4: filestore health ---------------------------------------------
+# Deletes the attachment rows whose file is missing (a wiped data dir), so the
+# compiled assets are rebuilt instead of answering 500. See
+# deploy/filestore_check.py for what is deleted and what is only reported.
+if [[ "${ODOO_FILESTORE_CHECK:-auto}" != "0" ]]; then
+  echo ">> Pass 1.4: checking the filestore against ir_attachment..."
+  if ! timeout -k 10 "${ODOO_FILESTORE_CHECK_TIMEOUT:-300}" python3 /opt/odoo/deploy/filestore_check.py \
+      "${COMMON_FLAGS[@]}"; then
+    echo ">> !! filestore check could not run (see above)."
+  fi
+else
+  echo ">> filestore check skipped (ODOO_FILESTORE_CHECK=0)"
+fi
+
 if [[ "${ODOO_ASSET_CHECK:-auto}" != "0" && ( "${ODOO_ASSET_CHECK:-auto}" == "1" || "$PASS1_KIND" != "none" ) ]]; then
   echo ">> Pass 1.5: checking that the CSS bundles still compile..."
   if ! timeout -k 15 "${ODOO_ASSET_CHECK_TIMEOUT:-600}" python3 /opt/odoo/deploy/asset_check.py \

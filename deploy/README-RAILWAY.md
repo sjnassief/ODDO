@@ -64,6 +64,46 @@ Railway بيمسح ملفات الحاوية مع كل نشر جديد. يعني
 الحل: Settings → **Volumes** → **Add Volume** → المسار: `/var/lib/odoo`
 التكلفة: `$0.15` لكل جيجا في الشهر (يعني ٣ جيجا ≈ ٤٥ سنت).
 
+### لو الفوليوم مش موجود بيحصل إيه بالظبط
+
+`ir.attachment` بيسيب **الصف** في Postgres والـ**بايتس** على الديسك في
+`/var/lib/odoo/filestore/<db>/<xx>/<sha1>`. من غير فوليوم، الحاوية بتقوم
+بـ filestore **فاضي** والصفوف موجودة، فأودو بيحاول يقرأ ملف مش موجود ويرمي:
+
+```
+FileNotFoundError: [Errno 2] No such file or directory:
+  '/var/lib/odoo/filestore/railway/d0/d09086a0794cf3070f12e742f27126254b4e2b5a'
+```
+
+وده بيضرب حاجتين:
+
+* `/web/image/...` → **500** لكل صورة/لوجو/فافيكون/أفاتار مرفوع،
+* `/web/assets/<version>/<bundle>.min.css` → **500** كذلك، لأن الـbundles
+  المترجمة نفسها attachments. المتصفح بيقول `AssetsLoadingError` والصفحة
+  بتظهر **من غير أي تنسيق** (وده كان سبب اللاندنج واللوج إن البايظين).
+
+### الفحص والإصلاح التلقائي
+
+الـ entrypoint بقى بيشغّل `deploy/filestore_check.py` في كل بوت (Pass 1.4):
+
+```
+>> filestore: 1,284 attachment(s) in the database, 1,284 missing from the disk (96 compiled assets, 1,188 uploads)
+>> filestore: deleted 1,284 unreachable attachment row(s) — 96 compiled asset(s) will be rebuilt on the next page view
+>> filestore: 1,188 upload(s) were already lost; they now show the default placeholder instead of a 500.
+```
+
+* صفوف **الـassets** المكسورة بتتحذف دايمًا — أودو بيعيد بناءها من الموديولات
+  في أول زيارة، وده اللي بيرجّع التنسيق.
+* المرفقات التانية بتتحذف بس لو الديسك باين إنه اتمسح (أكتر من نصّها ناقص) أو
+  لو حطيت `ODOO_FILESTORE_REPAIR=1`؛ غير كده بتتبلّغ بس.
+* قايمة اللي اتحذف بتتكتب في `/var/lib/odoo/filestore-repair-<db>.json`.
+* `ODOO_FILESTORE_CHECK=0` بيقفل الفحص، و `ODOO_FILESTORE_REPAIR=0` بيخليه
+  يبلّغ من غير حذف.
+
+> الصور اللي كانت مرفوعة قبل ما تضيف الفوليوم **ضاعت خلاص** (مكانها على الديسك
+> اللي اتمسح). بعد الإصلاح هتظهر Placeholder بدل 500، وترفع اللوجو/الفافيكون
+> تاني مرة واحدة وبعدها مش هيتأثروا بأي نشر.
+
 ---
 
 ## إزاي تخلي الفاتورة أقل
