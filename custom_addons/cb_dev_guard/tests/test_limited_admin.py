@@ -25,6 +25,14 @@ from ..models import cb_limited_admin, cb_tech_admin
 TECH_LOGIN = 'me@shadyjad.com'
 
 
+COMMENT_RE = re.compile(r'<!--.*?-->', re.DOTALL)
+
+
+def _xml_without_comments(source):
+    """Drop XML comments: our files document the *wrong* snippets too."""
+    return COMMENT_RE.sub('', source)
+
+
 @tagged('post_install', '-at_install')
 class TestLimitedAdmin(TransactionCase):
 
@@ -910,7 +918,7 @@ class TestLimitedAdmin(TransactionCase):
                     continue
                 path = os.path.join(folder, name)
                 with open(path, encoding='utf-8') as handle:
-                    source = handle.read()
+                    source = _xml_without_comments(handle.read())
                 checked += 1
                 for match in re.finditer(r't-att-(?!f-)([a-z-]+)="([^"]*)"', source):
                     if '{{' in match.group(2) or '#{' in match.group(2):
@@ -923,3 +931,55 @@ class TestLimitedAdmin(TransactionCase):
             offenders, [],
             'interpolation belongs to t-attf-*, otherwise QWeb compiles the '
             'value as Python and the template cannot be rendered')
+
+    def test_field_widgets_are_never_on_a_table_element(self):
+        """`t-field` on a `<td>` aborts the template at compile time.
+
+        17.0.1.2.1 shipped the Compact footer as
+
+            <td class="cb_footer_text" t-field="company.report_footer"/>
+
+        and Odoo's ``ir_qweb._compile_directive_field`` raised
+
+            AssertionError: QWeb widgets do not work correctly on 'td' elements
+            Template: careerbook_theme.external_layout_cb_compact
+
+        so *Configure your document layout* and every invoice PDF using that
+        layout died. A widget renders markup inside the node, and the parser
+        will not accept ``td > td``; the value has to come one node deeper:
+
+            <td class="cb_footer_text"><span t-field="company.report_footer"/></td>
+
+        The forbidden tags are the ones Odoo asserts on. Static check: the
+        failure happens while the template is compiled, before any record is
+        read. ``deploy/check_report_views.py`` keeps the same list.
+        """
+        forbidden = ('table', 'tbody', 'thead', 'tfoot', 'tr', 'td',
+                     'li', 'ul', 'ol', 'dl', 'dt', 'dd')
+        module_root = os.path.dirname(os.path.dirname(
+            os.path.abspath(cb_limited_admin.__file__)))
+        custom_addons = os.path.dirname(module_root)
+        pattern = re.compile(
+            r'<(%s)\b([^>]*)>' % '|'.join(forbidden), re.IGNORECASE)
+        offenders = []
+        checked = 0
+        for folder, _dirs, files in os.walk(custom_addons):
+            for name in sorted(files):
+                if not name.endswith('.xml'):
+                    continue
+                path = os.path.join(folder, name)
+                with open(path, encoding='utf-8') as handle:
+                    source = _xml_without_comments(handle.read())
+                checked += 1
+                for match in pattern.finditer(source):
+                    if 't-field=' not in match.group(2):
+                        continue
+                    offenders.append('<%s …> in %s' % (
+                        match.group(1),
+                        os.path.relpath(path, custom_addons)))
+        if not checked:
+            self.skipTest("no xml file in this checkout")
+        self.assertEqual(
+            offenders, [],
+            'QWeb widgets cannot render on a table or list element: the '
+            'template fails to compile and takes the whole report with it')

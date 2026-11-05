@@ -322,12 +322,74 @@ def check_qweb_attributes():
     return ok
 
 
+#: `ir_qweb._compile_directive_field` refuses these: a widget renders markup
+#: *inside* the node, and the HTML parser would not accept `td > td`.
+WIDGET_FORBIDDEN_TAGS = frozenset((
+    'table', 'tbody', 'thead', 'tfoot', 'tr', 'td',
+    'li', 'ul', 'ol', 'dl', 'dt', 'dd',
+))
+
+
+def check_field_widgets():
+    """`t-field` on a table cell / list item crashes the whole template.
+
+        AssertionError: QWeb widgets do not work correctly on 'td' elements
+        Template: careerbook_theme.external_layout_cb_compact
+        Path: /t/div[3]/table/tr/td[1]
+        Node: <td class="cb_footer_text" t-field="company.report_footer"/>
+
+    17.0.1.2.1 shipped exactly that one line, and the Footer of the Compact
+    layout - i.e. every invoice PDF of every company using it - stopped
+    rendering. The fix is always to move the widget one node deeper:
+
+        <td class="cb_footer_text"><span t-field="company.report_footer"/></td>
+
+    Odoo's own assert lives in `odoo/addons/base/models/ir_qweb.py`
+    (`_compile_directive_field`); this keeps the two in sync.
+    """
+    ok = True
+    scanned = 0
+    for path in sorted(glob.glob(os.path.join(
+            ROOT, 'custom_addons', '**', '*.xml'), recursive=True)):
+        try:
+            tree = etree.parse(path)
+        except etree.XMLSyntaxError:
+            continue
+        scanned += 1
+        problems = []
+        for element in tree.getroot().iter():
+            if not isinstance(element.tag, str):
+                continue
+            if 't-field' not in element.attrib:
+                continue
+            tag = element.tag.split('}')[-1].lower()
+            if tag in WIDGET_FORBIDDEN_TAGS:
+                problems.append(
+                    f'<{tag} t-field="{element.get("t-field")}"> — QWeb '
+                    f'widgets cannot render on a {tag}; wrap it in a '
+                    f'<span t-field="..."/> inside the cell')
+            elif tag == 't':
+                problems.append(
+                    f'<t t-field="{element.get("t-field")}"> — t-field needs a '
+                    f'real HTML node, not a <t>')
+        if problems:
+            ok = False
+            print(f'  [FAIL] {os.path.relpath(path, ROOT)}')
+            for problem in problems[:8]:
+                print(f'         · {problem}')
+    if ok:
+        print(f'  [OK]   {scanned} data file(s): no t-field on a table/list '
+              f'element')
+    return ok
+
+
 def main():
     sections = [
         ('inheritance specs', check_targets),
         ('company fields', check_fields),
         ('document layouts', check_layouts),
         ('qweb attributes', check_qweb_attributes),
+        ('field widgets', check_field_widgets),
         ('data file schema', check_schema),
     ]
     failures = 0

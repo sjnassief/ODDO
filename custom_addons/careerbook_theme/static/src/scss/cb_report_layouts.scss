@@ -104,6 +104,9 @@
 .cb_compact {
     .cb_compact_table {
         width: 100%;
+        /* fixed: without it the browser honours the *logo's* intrinsic width
+           and the logo cell eats the column the company data lives in. */
+        table-layout: fixed;
         border-collapse: collapse;
 
         td {
@@ -114,11 +117,15 @@
 
     .cb_compact_logo {
         width: 34%;
+        padding-right: 6mm;
     }
 
     .cb_compact_logo_img {
+        display: block;
+        width: auto;
+        height: auto;
         max-height: 40px;
-        max-width: 165px;
+        max-width: 100%;
     }
 
     .cb_compact_data {
@@ -180,77 +187,105 @@
 
 /* -------------------------------------------------------------------------
  * Sidebar - colour block carries the logo (and the page number)
+ *
+ * Both tables use ``table-layout: fixed`` with widths given in mm on the
+ * cells. With ``table-layout: auto`` a wide logo image wins the column and
+ * the two address columns collapse into each other - which is exactly what
+ * the preview showed: the logo box overlapped the company name and the
+ * "Contact" column was pushed to the page edge.
  * ---------------------------------------------------------------------- */
 .cb_sidebar {
     .cb_sidebar_table {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
 
-        td {
+        > tr > td,
+        > tbody > tr > td {
             padding: 0;
-            vertical-align: middle;
+            vertical-align: top;
         }
     }
 
     .cb_sidebar_spine {
-        width: 104px;
-        height: 62px;
+        width: 17mm;
+        padding: 3mm 1.5mm;
         text-align: center;
         vertical-align: middle;
-        padding: 6px;
+        overflow: hidden;
+    }
+
+    /* The logo never gets a vote on the column width. */
+    .cb_sidebar_logo_box {
+        width: 14mm;
+        max-width: 14mm;
+        margin: 0 auto;
+        overflow: hidden;
     }
 
     .cb_sidebar_logo {
-        max-height: 46px;
-        max-width: 88px;
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 14mm;
+        max-height: 11mm;
+        margin: 0 auto;
     }
 
+    /* Monogram, not the company name: the box is 14mm wide and the name is
+       not, so a full name used to spill over the company data next to it. */
     .cb_sidebar_initials {
         color: #ffffff;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .1em;
-        text-transform: uppercase;
-        line-height: 1.2;
-    }
-
-    .cb_sidebar_data {
-        padding-left: 12px;
-        vertical-align: top;
-    }
-
-    .cb_sidebar_name {
         font-size: 14px;
         font-weight: 700;
         letter-spacing: .06em;
         text-transform: uppercase;
+        line-height: 1.1;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .cb_sidebar_data {
+        padding-left: 4mm;
+        vertical-align: top;
+    }
+
+    .cb_sidebar_name {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
         color: #002244;
         line-height: 1.3;
+        margin-bottom: 2mm;
     }
 
     .cb_sidebar_columns {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
-        margin-top: 3px;
 
         td {
-            width: 50%;
             vertical-align: top;
-            padding: 0 8px 0 0;
+            padding: 0;
         }
     }
 
+    .cb_sidebar_col {
+        padding-right: 4mm;
+    }
+
     .cb_sidebar_label {
-        font-size: 8px;
-        letter-spacing: .14em;
+        font-size: 7px;
+        letter-spacing: .16em;
         text-transform: uppercase;
         color: #00bfa5;
         font-weight: 700;
         margin-bottom: 1px;
     }
 
-    .cb_sidebar_col {
-        font-size: 10px;
+    .cb_sidebar_value {
+        font-size: 9.5px;
         line-height: 1.45;
         color: #4a5568;
 
@@ -263,6 +298,7 @@
 .cb_sidebar_footer {
     .cb_sidebar_footer_table {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
 
         td {
@@ -272,8 +308,8 @@
     }
 
     .cb_sidebar_footer_spine {
-        width: 104px;
-        height: 16px;
+        width: 17mm;
+        height: 5mm;
         text-align: center;
         color: #ffffff;
         font-size: 9px;
@@ -285,7 +321,7 @@
     }
 
     .cb_sidebar_footer_text {
-        padding-left: 12px;
+        padding-left: 4mm;
 
         .cb_footer_doc {
             text-transform: uppercase;
@@ -373,5 +409,53 @@
 
     .cb_footer_page {
         text-align: left;
+    }
+}
+
+/* -------------------------------------------------------------------------
+ * Totals - the amount must never sit *on* a rule
+ *
+ * `#total` comes from `account.report_invoice_document`: a wrapper div that
+ * carries the rule, and inside it a `table-sm` whose rows lose their padding
+ * in the PDF, so the rule ends up printed across the word "Total". Give the
+ * cells their own vertical padding and draw the separating rules on the cells,
+ * which do not grow with the invoice.
+ * ---------------------------------------------------------------------- */
+.o_report_layout_cb_modern,
+.o_report_layout_cb_compact,
+.o_report_layout_cb_sidebar {
+    #total {
+        page-break-inside: avoid;
+
+        table {
+            table-layout: auto;
+            border-collapse: collapse;
+        }
+
+        td {
+            vertical-align: middle;
+            padding-top: 2px;
+            padding-bottom: 2px;
+        }
+
+        /* Odoo draws both rules with `border-black td { border-top: … !important }`,
+           so overriding them needs `!important` too. The padding is what
+           actually matters: without it the rule is printed across the caps. */
+        tr.o_subtotal > td {
+            border-top: 1px solid #cfd8e3 !important;
+            padding-top: 5px;
+        }
+
+        tr.o_total > td {
+            border-top: 2px solid #002244 !important;
+            padding-top: 6px;
+            padding-bottom: 3px;
+        }
+
+        .o_total,
+        .o_total strong {
+            font-size: 11px;
+            font-weight: 700;
+        }
     }
 }

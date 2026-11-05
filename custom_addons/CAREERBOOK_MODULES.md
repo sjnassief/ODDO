@@ -759,6 +759,63 @@ files of `custom_addons/` pass; the suite keeps it that way
 (`test_translation_files_can_be_loaded`,
 `test_layouts_never_interpolate_in_a_python_attribute`).
 
+### `t-field` on a `<td>` killed the Compact layout (careerbook_theme 17.0.1.2.2)
+
+*Configure your document layout* — and every invoice PDF using **CareerBook
+Compact** — answered with
+
+```
+AssertionError: QWeb widgets do not work correctly on 'td' elements
+Template: careerbook_theme.external_layout_cb_compact
+Path: /t/div[3]/table/tr/td[1]
+Node: <td class="cb_footer_text cb_footer_left" t-field="company.report_footer"/>
+```
+
+`ir_qweb._compile_directive_field` (`odoo/addons/base/models/ir_qweb.py:2119`)
+refuses `t-field` on `table`, `tbody`, `thead`, `tfoot`, `tr`, `td`, `th`,
+`caption`, `colgroup`, `col`, `li`, `ul`, `ol`, `dl`, `dt`, `dd`: the widget
+renders markup *inside* the node, and the parser would not accept `td > td`.
+The value goes one node deeper — one line, but the layout cannot render without
+it:
+
+```xml
+<td class="cb_footer_text cb_footer_left">
+    <span t-field="company.report_footer"/>
+</td>
+```
+
+Modern and Sidebar already had the `<span>`; Compact was the only one with the
+attribute on the cell. The assertion fires while the template is **compiled**,
+so it takes the whole `web.report_invoice_wizard_preview` down, not just the
+footer — which is why the dialog itself crashed.
+
+Three visual defects came with the same screenshots and are fixed in the same
+release:
+
+* **A wide logo won the Sidebar column.** `table-layout` was `auto`, so the
+  logo's intrinsic width beat the 17 mm cell and the two address columns were
+  pushed into each other (the "Contact" label ended up at the page edge). Both
+  Sidebar tables are `table-layout: fixed` now, with the widths on the cells,
+  and the logo is capped at `14 × 11 mm` inside an `overflow: hidden` box.
+* **The monogram printed the whole company name** inside that 14 mm box.
+  `cb_sidebar_initials` is two letters now (`(company.name or '')[:2]`).
+* **The totals rule was printed across the word "Total".** Odoo draws it with
+  `.border-black td { border-top: 1px solid black !important }`, and without
+  vertical padding the rule lands on the caps. `#total tr.o_total > td` /
+  `tr.o_subtotal > td` now carry their own padding (and a 2 px brand rule for
+  the total), with `!important` because Odoo's rule has it too.
+
+```sh
+python3 deploy/check_report_views.py     # new "field widgets" section
+```
+
+It mirrors Odoo's list of forbidden tags over all 119 XML files of
+`custom_addons/`, next to the `qweb attributes` section that catches the
+`t-att-style` family; `test_field_widgets_are_never_on_a_table_element` runs the
+same check inside the test suite, and the two static tests now strip XML
+comments first — the files document the *broken* snippets, and a naive grep
+flagged them.
+
 ### Richer invoices and three document layouts (17.0.1.8.0)
 
 The stock invoice prints one way; `careerbook_theme` adds
