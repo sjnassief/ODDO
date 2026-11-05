@@ -5,8 +5,8 @@ The suite checks the three enforcement layers separately, because each of
 them is what stops a different kind of attempt:
 
 * ``ir.model.access`` — no user creation/deletion, no website writing;
-* ``res.users.write`` — no group assignment, no password reset on somebody
-  else, no archiving;
+* ``res.users.write`` — editing anybody (name, e-mail, password, language) is
+  allowed, but granting a level above one's own and archiving are not;
 * ``models/cb_limited_admin.py`` — the group/menu reconciliation that makes
   the UI match (Apps, Technical, Website) and that a restart cannot undo.
 """
@@ -316,6 +316,74 @@ class TestLimitedAdmin(TransactionCase):
         public.write({'groups_id': [Command.link(no_one.id)]})
         self.policy.cb_apply()
         self.assertIn(no_one, public.groups_id)
+
+    # ------------------------------------------------------------------
+    # what a limited administrator may edit on other accounts (17.0.1.6.0)
+    # ------------------------------------------------------------------
+    def test_limited_administrator_can_edit_names_and_passwords(self):
+        with self._as_web_request():
+            self.env['res.users'].with_user(self.limited).browse(
+                self.other.id).write({
+                    'name': 'Renamed by the admin',
+                    'login': 'renamed.someone@example.com',
+                    'password': 'a-password-they-will-change',
+                })
+        self.assertEqual(self.other.name, 'Renamed by the admin')
+        self.assertEqual(self.other.login, 'renamed.someone@example.com')
+
+    def test_limited_administrator_cannot_archive_a_user(self):
+        """Archiving is the deletion the records still show."""
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.env['res.users'].with_user(self.limited).browse(
+                self.other.id).write({'active': False})
+
+    def test_limited_administrator_can_grant_a_group_he_holds(self):
+        business = self.env['res.groups'].create({'name': 'Sales Manager'})
+        self.limited.write({'groups_id': [Command.link(business.id)]})
+        with self._as_web_request():
+            self.env['res.users'].with_user(self.limited).browse(
+                self.other.id).write(
+                    {'groups_id': [Command.link(business.id)]})
+        self.assertIn(business, self.other.groups_id)
+
+    def test_limited_administrator_cannot_grant_a_level_above_his(self):
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.env['res.users'].with_user(self.limited).browse(
+                self.other.id).write({'groups_id': [Command.link(
+                    self.group_tech.id)]})
+
+    def test_limited_administrator_cannot_grant_to_himself(self):
+        """The same rule from the other side: no self-promotion."""
+        business = self.env['res.groups'].create({'name': 'Warehouse Manager'})
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.env['res.users'].with_user(self.limited).browse(
+                self.limited.id).write(
+                    {'groups_id': [Command.link(business.id)]})
+
+    def test_technical_administrator_login_cannot_be_taken(self):
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.env['res.users'].with_user(self.limited).browse(
+                self.other.id).write({'login': TECH_LOGIN})
+
+    def test_technical_administrator_is_invisible_to_a_limited_administrator(self):
+        found = self.env['res.users'].with_user(self.limited).search(
+            [('login', '=', TECH_LOGIN)])
+        self.assertFalse(found)
+
+    def test_settings_page_count_skips_the_technical_administrator(self):
+        settings = self.env['res.config.settings'].new({})
+        everyone = self.env['res.users'].sudo().search_count(
+            [('share', '=', False)])
+        self.assertEqual(settings.active_user_count, everyone - 1,
+                         "the technical administrator must not be counted")
+
+    def test_settings_page_hides_invite_and_default_rights(self):
+        """Inviting users and the default-rights template are power switches."""
+        if 'active_user_count' not in self.env['res.config.settings']._fields:
+            self.skipTest("base_setup is not installed in this database")
+        view = self.env.ref('base_setup.res_config_settings_view_form')
+        arch = self.env['res.config.settings'].get_view(view.id, 'form')['arch']
+        self.assertIn('groups="cb_dev_guard.group_tech_admin"', arch)
 
     # ------------------------------------------------------------------
     # fail-safe behaviour

@@ -376,8 +376,8 @@ maintainer if you want those masked as well.
 ### Limited administrators (17.0.1.4.0)
 
 Every Settings administrator **except** `me@shadyjad.com` is a *limited
-administrator*: they keep the Settings app, the general settings, the users
-list and their own password, and lose every switch that could undo the lock.
+administrator*: they run the project from Settings and lose every switch that
+could undo the lock.
 
 | What | How it is enforced |
 |---|---|
@@ -385,7 +385,8 @@ list and their own password, and lose every switch that could undo the lock.
 | **Technical** menus (server actions, views, sequences, parameters) | menu re-pointed + `base.group_no_one` removed from their account on every boot |
 | **Developer mode** | `?debug=…` swallowed by `ir.http._handle_debug`; the *Developer Tools* block is hidden from the Settings page (CSS class set from `session_info`) |
 | **Creating / deleting users** | `ir.model.access` for `base.group_erp_manager` loses `create` and `unlink`; the technical administrator gets them back through a row on `group_tech_admin`. Odoo then removes the *New* / *Invite* / *Delete* buttons by itself |
-| **Groups, companies, passwords of others, archiving** | the *Access Rights* tab is only rendered for the technical administrator, and `res.users.write` refuses `groups_id`, `login`, `password`, `active`, `share`, `company_id(s)` for anybody else (own password still allowed). `res.groups` itself is closed too: a limited administrator cannot create or delete a group, cannot rewrite `implied_ids`, and cannot touch the membership of the four groups that hand out power — otherwise one RPC call (`res.groups.write([tech_group], {'users': [(4, me)]})`) would undo the whole policy |
+| **Archiving users, and any level above their own** | `res.users.write` refuses `active` (archiving is a deletion the records still show), refuses a `login` equal to `me@shadyjad.com` (the identity would otherwise be taken over by renaming), and validates every `groups_id` addition against the writer's *own* groups: a level he does not hold is refused. The check is dynamic, so a group added later anywhere is closed by default. `res.groups` itself is closed too — no creating/deleting groups, no `implied_ids` rewrites, no membership writes on the four power groups — otherwise one RPC call (`res.groups.write([tech_group], {'users': [(4, me)]})`) would undo the whole policy |
+| **What a limited administrator *can* do (17.0.1.6.0)** | everything else on the users list: name, e-mail, login, password, language, timezone, company, signature — and handing out access rights he holds himself (a Sales Manager, an Accountant, his own level). The *Invite New Users* box and the *Default Access Rights* template are hidden from his Settings page, because both hand out levels to accounts that do not exist yet |
 | **Website app, website settings, front-end editor** | `website` implies its *designer* group on `base.group_system`, i.e. every Settings user was a website designer. That implication is moved to `group_tech_admin`, so the app menu (declared for `base.group_user`!), the settings block, the *Edit* button and the write access on `website` all disappear for limited administrators |
 
 The policy is **reconciled on every server start and every module update**
@@ -422,6 +423,21 @@ line of code and **without needing the web interface**:
 Both are read on every boot; the revoked groups are not handed back
 automatically (the policy does not record who had them — grant them by hand if
 you need to).
+
+### Why does this administrator see *that*? (17.0.1.6.0)
+
+A deployment has no shell, so the module answers the question over HTTP:
+
+```
+https://<your-odoo>/cb_dev_guard/whoami
+```
+
+It returns JSON for the account that asks — the groups it holds, which of the
+guarded groups it has, the Settings menus it can reach, how many users it
+actually sees (against the count printed on the Settings page), whether the
+actions behind *Manage Users* / *Add Languages* / *Manage Companies* are
+readable for it, and whether it can open the Settings form at all. Read-only,
+and restricted to Settings administrators; it never describes anybody else.
 
 ### Making an administrator (17.0.1.5.0)
 
