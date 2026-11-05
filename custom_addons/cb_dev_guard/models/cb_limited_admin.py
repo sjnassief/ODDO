@@ -45,6 +45,23 @@ rewrite them:
    everybody else — which also undoes a hand-added membership on the next
    server start.
 
+Fail-safe rules (learned the hard way)
+--------------------------------------
+Hiding a menu behind a group that ends up **empty** hides it from everybody,
+including the technical administrator — a self-inflicted lock-out. And a
+policy that raises while loading a data file aborts ``-u``, which leaves the
+database half-updated. Therefore:
+
+* if the technical administrator account cannot be found, **nothing** is
+  touched and an error says why (see ``0.`` below);
+* each step runs isolated: one failing step is logged and the others still
+  apply, so the menu hiding can never be the *consequence* of a crash;
+* the data file calls :meth:`cb_apply_safe`, which swallows exceptions;
+* two kill switches put everything back, without a code change and without
+  the web interface: the environment variable ``ODOO_CB_LIMITED_ADMIN=0``
+  (set it in Railway/Render and restart) or the system parameter
+  ``cb_dev_guard.limited_admin`` set to ``0``.
+
 Nothing here deletes data: group membership and menu visibility are
 reconciled, not destroyed. Putting a user back into a revoked group by hand
 works until the next boot; give them ``group_tech_admin`` instead if they
@@ -52,9 +69,11 @@ really need the power.
 """
 
 import logging
+import os
 
 from odoo import Command, api, models
 
+from ..hooks import restore_original_records
 from .cb_tech_admin import TECH_ADMIN_LOGIN, tech_admin_ids
 
 _logger = logging.getLogger(__name__)
@@ -72,6 +91,12 @@ REVOKED_GROUPS = (
     'website.group_website_restricted_editor',  # front-end editor
 )
 
+#: The Settings app itself. It must stay reachable by every Settings
+#: administrator: the policy hides the Apps menu, and a menu that happens to
+#: be *nested under* the Apps menu would disappear with it — which is how the
+#: Settings app vanished from a customer database that had re-parented it.
+SETTINGS_MENU = 'base.menu_administration'
+
 #: Menus that must only be reachable by the technical administrator.
 TECH_ADMIN_ONLY_MENUS = (
     ('base.menu_management', 'Apps'),
@@ -79,15 +104,31 @@ TECH_ADMIN_ONLY_MENUS = (
     ('website.menu_website_configuration', 'Website'),
 )
 
+#: Kill switches: environment first (reachable from the hosting dashboard),
+#: then a system parameter (reachable from the interface or from SQL).
+POLICY_PARAM = 'cb_dev_guard.limited_admin'
+POLICY_ENV_VAR = 'ODOO_CB_LIMITED_ADMIN'
+_SWITCHED_OFF = ('0', 'false', 'off', 'no', 'disabled')
+
+
+def _policy_switched_off(env):
+    """``'environment'`` / ``'parameter'`` when the policy is disabled."""
+    if (os.environ.get(POLICY_ENV_VAR) or '').strip().lower() in _SWITCHED_OFF:
+        return 'environment'
+    value = env['ir.config_parameter'].sudo().get_param(POLICY_PARAM, '1')
+    if str(value).strip().lower() in _SWITCHED_OFF:
+        return 'parameter'
+    return False
+
 
 class CbLimitedAdmin(models.AbstractModel):
     _name = 'cb.limited.admin'
     _description = 'Limited administrator policy'
 
     # ------------------------------------------------------------------
-    # Two entry points: the data file (<function>) for every module
-    # install/update, and _register_hook for every server start — the second
-    # is what repairs the damage done by a later `-u website`.
+    # Three entry points: the data file (<function>) for every module
+    # install/update, _register_hook for every server start, and the shell
+    # for a manual repair.
     # ------------------------------------------------------------------
     def _register_hook(self):
         super()._register_hook()
@@ -99,6 +140,24 @@ class CbLimitedAdmin(models.AbstractModel):
                 "cb_dev_guard: could not apply the limited-administrator policy")
 
     @api.model
+    def cb_apply_safe(self):
+        """``cb_apply`` that never raises — this is what the data file calls.
+
+        An exception inside a ``<function>`` aborts ``-u cb_dev_guard``, i.e.
+        interrupts a deployment half-way. The policy is housekeeping: it must
+        not be able to do that.
+        """
+        try:
+            return self.sudo().cb_apply()
+        except Exception:
+            _logger.exception(
+                "cb_dev_guard: the limited-administrator policy failed; the "
+                "database is left as it was for this step. Set %s=0 in the "
+                "environment to switch the policy off entirely.",
+                POLICY_ENV_VAR)
+            return {}
+
+    @api.model
     def cb_apply(self):
         """Make the database match the policy. Idempotent, cheap when clean.
 
@@ -106,73 +165,238 @@ class CbLimitedAdmin(models.AbstractModel):
         was already correct), which is what the tests assert on.
         """
         env = self.env
+
+        # 0. kill switch: give the records back and stop touching anything
+        off = _policy_switched_off(env)
+        if off:
+            restored = self.cb_restore()
+            if restored:
+                _logger.warning(
+                    "cb_dev_guard: the limited-administrator policy is switched "
+                    "off by the %s; restored: %s",
+                    off, ", ".join(sorted(restored)))
+            return restored
+
         group = env.ref(TECH_ADMIN_GROUP, raise_if_not_found=False)
-        system = env.ref(SYSTEM_GROUP, raise_if_not_found=False)
-        if not group or not system:
+        if not group:
             # Module not fully loaded yet (or base half-installed).
             return {}
 
-        changes = {}
+        # The technical administrator is the only account the policy trusts.
+        # Without it, hiding the Apps/Technical/Website menus would hide them
+        # from *everybody*: refuse to touch anything and say why.
         tech_ids = set(tech_admin_ids(env))
+        if not tech_ids:
+            _logger.error(
+                "cb_dev_guard: no account with the login %r — the "
+                "limited-administrator policy is NOT applied, because the Apps, "
+                "Technical and Website menus are only offered to that account "
+                "and the database would be locked out. Create it (or fix the "
+                "hard-coded login in models/cb_tech_admin.py), or set %s=0 to "
+                "switch the policy off on purpose.",
+                TECH_ADMIN_LOGIN, POLICY_ENV_VAR)
+            return {}
 
-        # 1. the group holds the technical administrator and nobody else
-        if tech_ids and set(group.users.ids) != tech_ids:
-            group.write({'users': [Command.set(sorted(tech_ids))]})
-            changes['members'] = sorted(tech_ids)
-
-        # 2. the website designer implication moves from Settings to us
-        designer = env.ref(WEBSITE_DESIGNER_GROUP, raise_if_not_found=False)
-        if designer:
-            if designer in system.implied_ids:
-                system.write({'implied_ids': [Command.unlink(designer.id)]})
-                changes['designer_implied_by_settings'] = False
-            if designer not in group.implied_ids:
-                group.write({'implied_ids': [Command.link(designer.id)]})
-                changes['designer_implied_by_tech_admin'] = True
-
-        # 3. nobody else keeps a revoked group
-        revoked = env['res.groups'].browse([
-            g.id for g in (env.ref(xmlid, raise_if_not_found=False)
-                           for xmlid in REVOKED_GROUPS)
-            if g
-        ])
-        if revoked:
-            others = env['res.users'].sudo().with_context(
-                active_test=False).search([('id', 'not in', list(tech_ids) or [0])])
-            offenders = others.filtered(lambda user: revoked & user.groups_id)
-            if offenders:
-                for user in offenders:
-                    user.write({'groups_id': [
-                        Command.unlink(g.id) for g in revoked & user.groups_id
-                    ]})
-                changes['groups_revoked_from'] = offenders.mapped('login')
-
-        # 4. Settings administrators keep the users list, not the create and
-        # delete bits (Odoo hides the "New"/"Invite"/"Delete" buttons once
-        # the access rights refuse the operation). Re-applied here because
-        # `-u base` re-imports its own CSV.
-        access = env.ref(
-            'base.access_res_users_group_erp_manager', raise_if_not_found=False)
-        if access and (access.perm_create or access.perm_unlink):
-            access.write({'perm_create': False, 'perm_unlink': False})
-            changes['res_users_create'] = 'technical administrator only'
-
-        # 5. the menus only the technical administrator may see
-        for xmlid, label in TECH_ADMIN_ONLY_MENUS:
-            menu = env.ref(xmlid, raise_if_not_found=False)
-            if not menu:
-                continue        # module not installed in this database
-            if set(menu.groups_id.ids) != {group.id}:
-                menu.write({'groups_id': [Command.set([group.id])]})
-                changes.setdefault('menus', []).append(label)
+        changes = {}
+        steps = (
+            ('members', lambda: self._cb_step_members(group, tech_ids)),
+            ('website_groups', self._cb_step_website_groups),
+            ('revoked_groups', lambda: self._cb_step_revoked_groups(tech_ids)),
+            ('res_users_access', self._cb_step_users_access),
+            ('settings_menu', self._cb_step_settings_menu),
+            ('menus', lambda: self._cb_step_menus(group)),
+            ('settings_visible', lambda: self._cb_verify_settings_visible(tech_ids)),
+        )
+        for label, step in steps:
+            try:
+                outcome = step()
+            except Exception:
+                # One bad step must not cost the others — and above all it
+                # must not abort a deployment.
+                _logger.exception(
+                    "cb_dev_guard: step %r of the limited-administrator policy "
+                    "failed; continuing with the remaining steps", label)
+                continue
+            if outcome:
+                changes[label] = outcome
 
         if changes:
             # load_menus() and has_group() are ormcached per user: without
             # this the old visibility survives until the next restart.
             env.registry.clear_cache()
             _logger.info(
-                "cb_dev_guard: limited-administrator policy applied: %s",
-                ", ".join(sorted(changes)))
+                "cb_dev_guard: limited-administrator policy applied: %s "
+                "(technical administrator: %s)",
+                ", ".join(sorted(changes)), ", ".join(sorted(
+                    env['res.users'].sudo().browse(sorted(tech_ids)).mapped('login'))))
+        return changes
+
+    # ------------------------------------------------------------------
+    # Steps (each one idempotent and cheap when the database is clean)
+    # ------------------------------------------------------------------
+    def _cb_step_members(self, group, tech_ids):
+        """``group_tech_admin`` holds the technical administrator, nobody else."""
+        if set(group.users.ids) == tech_ids:
+            return False
+        group.write({'users': [Command.set(sorted(tech_ids))]})
+        return sorted(tech_ids)
+
+    def _cb_step_website_groups(self):
+        """Move the website-designer implication off the Settings group."""
+        env = self.env
+        group = env.ref(TECH_ADMIN_GROUP)
+        system = env.ref(SYSTEM_GROUP)
+        designer = env.ref(WEBSITE_DESIGNER_GROUP, raise_if_not_found=False)
+        if not designer:
+            return False
+        changed = []
+        if designer in system.implied_ids:
+            system.write({'implied_ids': [Command.unlink(designer.id)]})
+            changed.append('removed_from_settings')
+        if designer not in group.implied_ids:
+            group.write({'implied_ids': [Command.link(designer.id)]})
+            changed.append('given_to_tech_admin')
+        return changed
+
+    def _cb_step_revoked_groups(self, tech_ids):
+        """Nobody but the technical administrator keeps a revoked group."""
+        env = self.env
+        revoked = env['res.groups'].browse([
+            g.id for g in (env.ref(xmlid, raise_if_not_found=False)
+                           for xmlid in REVOKED_GROUPS)
+            if g
+        ])
+        if not revoked:
+            return False
+        others = env['res.users'].sudo().with_context(
+            active_test=False).search([('id', 'not in', list(tech_ids) or [0])])
+        offenders = others.filtered(lambda user: revoked & user.groups_id)
+        if not offenders:
+            return False
+        for user in offenders:
+            user.write({'groups_id': [
+                Command.unlink(g.id) for g in revoked & user.groups_id
+            ]})
+        return offenders.mapped('login')
+
+    def _cb_step_users_access(self):
+        """Settings administrators keep the users list, not create/delete.
+
+        Odoo hides the *New* / *Invite* / *Delete* buttons by itself once the
+        access rights refuse the operation. Re-applied here because
+        ``-u base`` re-imports its own CSV.
+        """
+        access = self.env.ref(
+            'base.access_res_users_group_erp_manager', raise_if_not_found=False)
+        if not access or not (access.perm_create or access.perm_unlink):
+            return False
+        access.write({'perm_create': False, 'perm_unlink': False})
+        return 'technical administrator only'
+
+    def _cb_step_menus(self, group):
+        """Hide the menus only the technical administrator may see.
+
+        Guarded on purpose: a menu pointed at an **empty** group is a menu
+        nobody sees, technical administrator included.
+        """
+        if not group.users:
+            _logger.error(
+                "cb_dev_guard: %s is empty — leaving the Apps/Technical/Website "
+                "menus visible rather than hiding them from everybody",
+                TECH_ADMIN_GROUP)
+            return False
+        settings = self.env.ref(SETTINGS_MENU, raise_if_not_found=False)
+        changed = []
+        for xmlid, label in TECH_ADMIN_ONLY_MENUS:
+            menu = self.env.ref(xmlid, raise_if_not_found=False)
+            if not menu:
+                continue        # module not installed in this database
+            if settings and settings.parent_id and \
+                    settings.parent_id.id == menu.id:
+                _logger.error(
+                    "cb_dev_guard: not hiding the %s menu — the Settings app is "
+                    "nested under it and would disappear for every limited "
+                    "administrator", label)
+                continue
+            if set(menu.groups_id.ids) != {group.id}:
+                menu.write({'groups_id': [Command.set([group.id])]})
+                changed.append(label)
+        return changed
+
+    def _cb_step_settings_menu(self):
+        """Keep the Settings app at the root of the menu tree.
+
+        Odoo only renders a menu when its whole ancestor chain is visible, and
+        the policy hides the Apps menu for everybody but the technical
+        administrator. A database where ``base.menu_administration`` was
+        nested under ``base.menu_management`` (a customization, a migration,
+        a theme) therefore lost the Settings app for every limited
+        administrator the moment the Apps menu was hidden. Stock Odoo
+        declares Settings as a top-level menu; this puts it back there.
+        """
+        settings = self.env.ref(SETTINGS_MENU, raise_if_not_found=False)
+        if not settings or not settings.parent_id:
+            return False
+        former = settings.parent_id
+        settings.write({'parent_id': False})
+        _logger.warning(
+            "cb_dev_guard: the Settings app was nested under %r; moved it back "
+            "to the top level. A menu nested under the Apps menu disappears "
+            "for everybody who cannot see the Apps menu.",
+            former.complete_name)
+        return 'moved to the root (was under %s)' % former.complete_name
+
+    def _cb_verify_settings_visible(self, tech_ids):
+        """Last line of defence: can a Settings administrator still see it?
+
+        Checked with Odoo's own visibility computation, on a real Settings
+        administrator (not the technical one). If the Settings app is not in
+        the resulting menu tree, the log names the ancestor responsible, so
+        the next report is a diagnosis instead of a guess.
+        """
+        env = self.env
+        settings = env.ref(SETTINGS_MENU, raise_if_not_found=False)
+        system = env.ref(SYSTEM_GROUP, raise_if_not_found=False)
+        if not settings or not system:
+            return False
+        sample = env['res.users'].sudo().with_context(active_test=False).search(
+            [('groups_id', 'in', system.ids),
+             ('id', 'not in', sorted(tech_ids) or [0])], limit=1)
+        if not sample:
+            return False
+        visible = env['ir.ui.menu'].with_user(sample)._visible_menu_ids()
+        if settings.id in visible:
+            return False
+        # Name the ancestor whose groups exclude the sample user: that is the
+        # record to look at, and the policy never writes it.
+        culprit, node = settings, settings
+        while node:
+            if node.groups_id and not (node.groups_id & sample.groups_id):
+                culprit = node
+            node = node.parent_id
+        _logger.error(
+            "cb_dev_guard: %r cannot see the Settings app any more. The menu "
+            "blocking it is %r (groups: %s) — check its parent chain. The "
+            "limited-administrator policy does not write that record.",
+            sample.login, culprit.complete_name,
+            ", ".join(culprit.groups_id.mapped('name')) or "none")
+        return False
+
+    # ------------------------------------------------------------------
+    # Undo
+    # ------------------------------------------------------------------
+    @api.model
+    def cb_restore(self):
+        """Give ``base`` and ``website`` their records back (idempotent).
+
+        Used by both kill switches, and shared with the uninstall hook. The
+        revoked groups are not handed back: the policy does not record who
+        had them, and re-granting access on its own would be worse than
+        asking.
+        """
+        changes = restore_original_records(self.env.sudo())
+        if changes:
+            self.env.registry.clear_cache()
         return changes
 
     # ------------------------------------------------------------------
@@ -185,8 +409,11 @@ class CbLimitedAdmin(models.AbstractModel):
         designer = env.ref(WEBSITE_DESIGNER_GROUP, raise_if_not_found=False)
         return {
             'tech_admin_login': TECH_ADMIN_LOGIN,
+            'switched_off_by': _policy_switched_off(env) or False,
             'group': group.id if group else False,
             'members': sorted(group.users.mapped('login')) if group else [],
+            'settings_menu_parent': env.ref(SETTINGS_MENU).parent_id.complete_name
+                if env.ref(SETTINGS_MENU, raise_if_not_found=False) else False,
             'settings_implies_designer': bool(
                 designer and system and designer in system.implied_ids),
             'menus': {

@@ -408,6 +408,49 @@ it lasts until the next reconciliation, which keeps only the account whose
 login is hard-coded in the module. That is deliberate: the policy is defined
 by source code, not by a checkbox in the database.
 
+**Two kill switches** (17.0.1.4.1) put the database back to stock Odoo — Apps
+menu for the Settings group, Technical menu for Technical Features,
+`create`/`unlink` on `res.users`, Website menu for every internal user and the
+website-designer implication back on `base.group_system` — without touching a
+line of code and **without needing the web interface**:
+
+| Switch | How |
+|---|---|
+| environment | set `ODOO_CB_LIMITED_ADMIN=0` on the service (Railway / Render) and restart |
+| system parameter | Technical → Parameters → System Parameters: `cb_dev_guard.limited_admin = 0` |
+
+Both are read on every boot; the revoked groups are not handed back
+automatically (the policy does not record who had them — grant them by hand if
+you need to).
+
+**The Settings app must stay at the root of the menu tree** (17.0.1.4.2). Odoo
+only renders a menu when its whole ancestor chain is visible, and the Apps menu
+is hidden from every limited administrator — so a database where
+`base.menu_administration` had been re-parented *under* `base.menu_management`
+lost the Settings app for them (the technical administrator kept it, because he
+still sees Apps). Stock Odoo declares Settings as a top-level menu; the policy
+puts it back there, refuses to hide a menu that is an ancestor of the Settings
+app, and afterwards verifies with Odoo's own visibility computation that a real
+Settings administrator can still see Settings — logging the blocking ancestor
+by name if not.
+
+**Fail-safe rules**, because a hidden menu is worse than a visible one:
+
+* if the account `me@shadyjad.com` cannot be found, the policy applies
+  **nothing** and logs an error — the Apps/Technical/Website menus are only
+  offered to that account, and hiding them behind an empty group would hide
+  them from everybody;
+* if `cb_dev_guard.group_tech_admin` is empty, the menus are left alone
+  (`cb_dev_guard: ... is empty — leaving the menus visible ...`);
+* every step runs isolated: one failing step is logged and the others still
+  apply;
+* the data file calls `cb_apply_safe`, so an exception can never abort a
+  `-u` deployment;
+* every run that changes something logs
+  `cb_dev_guard: limited-administrator policy applied: …` with the login of
+  the technical administrator — that line is the first thing to look at when
+  a menu or a button is missing.
+
 **Do not delete the accounts Odoo creates by itself** — `public`,
 `portal_template` / `portaltemplate`, `__system__` (uid 1, OdooBot) and
 `default`. They are referenced by `ir.model.data` and by the portal and

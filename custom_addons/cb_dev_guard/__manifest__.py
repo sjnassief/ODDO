@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.4.0',
+    'version': '17.0.1.4.2',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -70,6 +70,19 @@ The policy is reconciled on every server start and every module update
 implication does not survive a restart, and no list of logins has to be
 maintained: "limited" is the default, the technical administrator is the
 exception.
+
+Two kill switches bring the database back to stock Odoo without a code
+change, and each gives ``base``/``website`` their records back (menus,
+access rights, designer implication):
+
+* ``ODOO_CB_LIMITED_ADMIN=0`` in the environment of the service (Railway /
+  Render), then restart — no interface needed at all;
+* the system parameter ``cb_dev_guard.limited_admin = 0``.
+
+If the account whose login is hard-coded in ``models/cb_tech_admin.py``
+cannot be found, the policy applies **nothing** and logs an error: hiding the
+Apps, Technical and Website menus behind a group that is empty would hide
+them from everybody, technical administrator included.
 
 The login is hard-coded in ``models/cb_tech_admin.py`` on purpose: a config
 parameter or a security group would be editable by the very administrators
