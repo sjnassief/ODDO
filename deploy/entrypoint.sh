@@ -57,6 +57,19 @@ fi
 
 mkdir -p "$DATA_DIR/filestore" "$DATA_DIR/sessions"
 
+# --- is the data dir actually persistent? -----------------------------------
+# ir_attachment keeps its row in Postgres and its bytes under $DATA_DIR/filestore.
+# Without a mounted volume the container starts with an EMPTY filestore while
+# the rows survive, and Odoo answers 500 for every /web/image and every
+# /web/assets request (missing file) — an unstyled, logo-less site. Detect it
+# here so the cause is in the log instead of a mystery.
+if [[ "$(stat -c '%d' "$DATA_DIR" 2>/dev/null)" == "$(stat -c '%d' / 2>/dev/null)" ]]; then
+  echo ">> !! $DATA_DIR is NOT on a separate volume — its contents are lost on"
+  echo ">> !! every deploy (uploads, favicon, logo, compiled assets)."
+  echo ">> !! Mount a Railway Volume / Render Disk at $DATA_DIR (or set"
+  echo ">> !! ODOO_DATA_DIR to the mounted path). See deploy/README-RAILWAY.md."
+fi
+
 # --- placeholder web server (closes the 502 window) -------------------------
 # The platform healthchecks $PORT from the moment the container starts, but
 # Odoo only binds it after the (possibly long) module install. Until then this
@@ -250,7 +263,7 @@ fi
 # Helpdesk/Field Service modules are updated on every boot by default (other
 # third-party addons are deliberately left out). Override with
 # ODOO_UPDATE_MODULES="a,b,c"; set it to "none" to opt out entirely.
-DEFAULT_UPDATE_MODULES="careerbook_theme,careerbook_theme_pos,careerbook_theme_website,cb_landing,cb_dashboard,cb_dev_guard,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline,cb_whatsapp,cb_whatsapp_sales,cb_whatsapp_helpdesk,helpdesk_mgmt,base_territory,fieldservice,fieldservice_stock,fieldservice_sale,fieldservice_account,fieldservice_maintenance"
+DEFAULT_UPDATE_MODULES="careerbook_theme,careerbook_theme_pos,careerbook_theme_website,cb_landing,cb_dashboard,cb_dev_guard,cb_no_chatbot,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline,cb_whatsapp,cb_whatsapp_sales,cb_whatsapp_helpdesk,helpdesk_mgmt,base_territory,fieldservice,fieldservice_stock,fieldservice_sale,fieldservice_account,fieldservice_maintenance"
 UPDATE_MODULES="${ODOO_UPDATE_MODULES:-$DEFAULT_UPDATE_MODULES}"
 case "$UPDATE_MODULES" in
   none|NONE|off|OFF|false|FALSE|0) UPDATE_MODULES="" ;;
@@ -338,6 +351,46 @@ if [[ ${#INIT_FLAGS[@]} -gt 0 ]]; then
   fi
 else
   echo ">> Database already initialised -> skipping install pass."
+fi
+
+# --- pass 1.5: asset health check -------------------------------------------
+# A stylesheet that fails to compile, or a bundle whose module is not loaded
+# in this database, renders the page completely unstyled while the browser
+# shows *no* error (Odoo serves a 200 stub) — or, when the bundle resolves
+# empty, an "AssetsLoadingError" for /web/assets/<version>/<bundle>.min.css.
+# Both live in the database state, not in the repo, so the only way to know is
+# to build the bundles here and print the compiler error.
+#
+# Runs after a module install/update (the moment assets can break), or when
+# ODOO_ASSET_CHECK=1 forces it. Never blocks the boot: a failure is logged and
+# the server starts with whatever it has.
+#
+#   ODOO_ASSET_CHECK=0   skip it entirely
+#   ODOO_ASSET_CHECK=1   always run it, even when nothing was updated
+#   ODOO_ASSET_CHECK_TIMEOUT  seconds (default 600)
+# --- pass 1.4: filestore health ---------------------------------------------
+# Deletes the attachment rows whose file is missing (a wiped data dir), so the
+# compiled assets are rebuilt instead of answering 500. See
+# deploy/filestore_check.py for what is deleted and what is only reported.
+if [[ "${ODOO_FILESTORE_CHECK:-auto}" != "0" ]]; then
+  echo ">> Pass 1.4: checking the filestore against ir_attachment..."
+  if ! timeout -k 10 "${ODOO_FILESTORE_CHECK_TIMEOUT:-300}" python3 /opt/odoo/deploy/filestore_check.py \
+      "${COMMON_FLAGS[@]}"; then
+    echo ">> !! filestore check could not run (see above)."
+  fi
+else
+  echo ">> filestore check skipped (ODOO_FILESTORE_CHECK=0)"
+fi
+
+if [[ "${ODOO_ASSET_CHECK:-auto}" != "0" && ( "${ODOO_ASSET_CHECK:-auto}" == "1" || "$PASS1_KIND" != "none" ) ]]; then
+  echo ">> Pass 1.5: checking that the CSS bundles still compile..."
+  if ! timeout -k 15 "${ODOO_ASSET_CHECK_TIMEOUT:-600}" python3 /opt/odoo/deploy/asset_check.py \
+      "${COMMON_FLAGS[@]}"; then
+    echo ">> !! asset check could not run to completion (see above). The site"
+    echo ">> !! keeps serving; run it again with ODOO_ASSET_CHECK=1 to inspect."
+  fi
+else
+  echo ">> asset check skipped (ODOO_ASSET_CHECK=${ODOO_ASSET_CHECK:-auto}, pass1=${PASS1_KIND})"
 fi
 
 # --- pass 2: serve ----------------------------------------------------------

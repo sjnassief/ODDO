@@ -18,6 +18,8 @@ from odoo.exceptions import AccessError
 from odoo.http import request
 from odoo.tools import config
 
+from .cb_tech_admin import TECH_ADMIN_LOCKED, TECH_ADMIN_ONLY, is_tech_admin
+
 _logger = logging.getLogger(__name__)
 
 MAX_FAILED_ATTEMPTS = 5
@@ -102,9 +104,16 @@ class CbDevGate(models.TransientModel):
     # ------------------------------------------------------------------
     @api.model
     def action_unlock(self, password=''):
-        if not self.env.user._is_admin():
-            raise AccessError(_(
-                "Only administrators may unlock the developer gate."))
+        # Identity first, password second: the database password alone is
+        # not enough any more. Restricting the gate to one login (rather
+        # than to the whole admin group) is what makes it a real lock — the
+        # other administrators cannot open it at all.
+        if not is_tech_admin(self.env):
+            _logger.warning(
+                "CareerBook dev gate: unlock refused for '%s' (developer "
+                "gate belongs to the technical administrator)",
+                self.env.user.login)
+            raise AccessError(TECH_ADMIN_ONLY)
         if not request:
             raise AccessError(_(
                 "The developer gate can only be unlocked from the "
@@ -145,6 +154,8 @@ class CbDevGate(models.TransientModel):
 
     @api.model
     def action_lock(self):
+        if request and not is_tech_admin(self.env):
+            raise AccessError(TECH_ADMIN_LOCKED)
         if request:
             request.session['cb_dev_unlock_until'] = 0
             _logger.info(

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.2.0',
-    'summary': 'Password gate for app install/remove/update and developer mode; hides menus of modules missing from the addons path',
+    'version': '17.0.1.3.0',
+    'summary': 'Technical-administrator lock: developer mode, app management and security settings; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
 =========================
@@ -31,6 +31,28 @@ is installed, so the protection cannot be quietly forgotten.
 Command-line runs (``odoo-bin -i/-u`` used by the deploy entrypoint) carry
 no HTTP request and are never blocked.
 
+The technical administrator
+---------------------------
+The gate belongs to **one** account, ``me@shadyjad.com`` — the CareerBook
+technical administrator — not to the administrator group:
+
+* only that login can unlock the gate, activate developer mode, install /
+  remove / update apps, and rewrite record rules or access rights (the other
+  administrators are refused even when they know the database password);
+* the account is hidden from every other user, administrators included, by
+  a global record rule on ``res.users``, while it keeps seeing everybody;
+* its record cannot be written, archived, deleted or renamed from the
+  interface by anyone else, and its login is frozen even for itself because
+  that login *is* the identity of the gate;
+* a debug mode left in a session by another account is cleared on the next
+  request.
+
+The login is hard-coded in ``models/cb_tech_admin.py`` on purpose: a config
+parameter or a security group would be editable by the very administrators
+the protection is meant to stop. Direct server / database access (psql,
+the Odoo shell, an ssh session) obviously stands outside this protection —
+anybody with those credentials can read or change anything.
+
 Orphaned menus
 --------------
 It also reconciles the database with the addons path at every boot. A module
@@ -50,6 +72,7 @@ restoring the module and upgrading it brings them back.
     'application': False,
     'data': [
         'security/ir.model.access.csv',
+        'security/cb_dev_guard_security.xml',
     ],
     'assets': {
         'web.assets_backend': [

@@ -323,3 +323,84 @@ button when this module is installed; `cb_analytics` stays installable without
 it.
 
 Full details in `custom_addons/cb_accounting/README.md`.
+
+---
+
+## `cb_dev_guard` — the technical administrator lock
+
+Two things are locked behind one account — `me@shadyjad.com`, the CareerBook
+**technical administrator** (see `models/cb_tech_admin.py`):
+
+* **developer mode** (`?debug=…` is swallowed until the gate is unlocked), and
+* **app management** (install / remove / update, from the Apps screen or the
+  Settings toggles).
+
+The password is the **database password** (`db_password`, i.e. `DB_PASSWORD`
+/ `DATABASE_URL` on Railway/Render). It is never stored in the Odoo
+database. Unlocking is done from the lock icon in the top bar and lasts
+`cb_dev_gate.ttl_minutes` (default 120).
+
+Since 17.0.1.3.0 the gate belongs to that **one login**, not to the
+administrator group:
+
+| Who | Unlock the gate | Developer mode | Manage apps | Edit record rules / access rights |
+|---|---|---|---|---|
+| `me@shadyjad.com` | yes, with the DB password | yes, while unlocked | yes, while unlocked | yes |
+| any other administrator | **no** | no | no | **no** |
+
+And the account itself is hidden:
+
+* a **global record rule** on `res.users` removes it from every search and
+  read performed by anybody else (administrators included), while the
+  technical administrator still sees all users;
+* `res.users.write` / `unlink` overrides refuse password resets, archiving,
+  deletion and renames of that record, and freeze its `login` even for
+  itself (that login *is* the identity of the gate — change it with a direct
+  SQL update if you ever must);
+* `ir.rule` and `ir.model.access` can only be written by that account from
+  the interface, so the hiding rule cannot be deleted by another admin;
+* a debug mode left in a browser session by another account is cleared on
+  the next request.
+
+Command-line runs (`odoo-bin -i / -u`, which is how `deploy/entrypoint.sh`
+updates modules, and which is why this module is in `DEFAULT_UPDATE_MODULES`)
+carry no HTTP request and are never blocked.
+
+**Limits worth knowing.** Anything outside the Odoo interface — psql, an
+`ssh`/shell session, a database restore — can of course read and change
+everything. Within the interface, traces remain that this module does not
+erase: the account's **contact record** still exists in Contacts, and
+messages it posted in the past keep its author name in the chatter. Tell a
+maintainer if you want those masked as well.
+
+**Do not delete the accounts Odoo creates by itself** — `public`,
+`portal_template` / `portaltemplate`, `__system__` (uid 1, OdooBot) and
+`default`. They are referenced by `ir.model.data` and by the portal and
+website machinery; deleting them breaks the database, and Odoo refuses to
+delete some of them anyway. Archiving an extra *human* administrator you no
+longer use (Settings → Users → Archive) is fine — it keeps its history.
+
+---
+
+## `cb_no_chatbot` — the bots are off, the data stays
+
+Odoo 17 ships three separate "chatbots"; this module switches all of them off
+without deleting anything.
+
+| What | Field it changes | Effect |
+|---|---|---|
+| **OdooBot** (`mail_bot`) | `res.users.odoobot_state = 'disabled'` | no onboarding conversation, for existing users (install hook) and new ones (`create`) |
+| **Chatbot scripts** (`chatbot.script`) | `active = False` | every script archived; `create`/`write` keep new ones archived |
+| **Live-chat rules** (`im_livechat.channel.rule`) | `chatbot_script_id = False` | no rule can start a bot; the removed links are saved in `cb_no_chatbot.saved_rule_links` |
+| **Website chat button** (`website.channel_id`) | unlinked | the bubble disappears from the public site |
+
+Nothing is uninstalled: scripts, steps, answers, channels, past conversations
+and visitors all remain in the database. The module `auto_install`s where both
+`mail` and `im_livechat` are installed, so a database without Live Chat is
+left alone.
+
+**To bring a bot back deliberately**, set the system parameter
+`cb_no_chatbot.allow` to `1` (Settings → Technical → System Parameters). The
+guards stop forcing the archived state, a script can be reactivated and
+attached to a rule again, and *Website → Settings → Live Chat* gives the
+bubble back.
