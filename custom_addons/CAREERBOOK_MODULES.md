@@ -379,3 +379,28 @@ maintainer if you want those masked as well.
 website machinery; deleting them breaks the database, and Odoo refuses to
 delete some of them anyway. Archiving an extra *human* administrator you no
 longer use (Settings → Users → Archive) is fine — it keeps its history.
+
+---
+
+## `cb_no_chatbot` — the bots are off, the data stays
+
+Odoo 17 ships three separate "chatbots"; this module switches all of them off
+without deleting anything.
+
+| What | Field it changes | Effect |
+|---|---|---|
+| **OdooBot** (`mail_bot`) | `res.users.odoobot_state = 'disabled'` | no onboarding conversation, for existing users (install hook) and new ones (`create`) |
+| **Chatbot scripts** (`chatbot.script`) | `active = False` | every script archived; `create`/`write` keep new ones archived |
+| **Live-chat rules** (`im_livechat.channel.rule`) | `chatbot_script_id = False` | no rule can start a bot; the removed links are saved in `cb_no_chatbot.saved_rule_links` |
+| **Website chat button** (`website.channel_id`) | unlinked | the bubble disappears from the public site |
+
+Nothing is uninstalled: scripts, steps, answers, channels, past conversations
+and visitors all remain in the database. The module `auto_install`s where both
+`mail` and `im_livechat` are installed, so a database without Live Chat is
+left alone.
+
+**To bring a bot back deliberately**, set the system parameter
+`cb_no_chatbot.allow` to `1` (Settings → Technical → System Parameters). The
+guards stop forcing the archived state, a script can be reactivated and
+attached to a rule again, and *Website → Settings → Live Chat* gives the
+bubble back.
