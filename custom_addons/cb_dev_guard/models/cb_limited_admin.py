@@ -15,6 +15,14 @@ the users list; they keep *none* of the switches that can undo the gate:
   (``models/res_users.py``),
 * no Website app, no website settings, no front-end editor.
 
+How somebody becomes one
+------------------------
+This module also *grants* the app, through the group ``group_limited_admin``
+("CareerBook Administrator", which inherits ``Access Rights``): tick it on the
+user form, or — the reproducible way — list the login in the deployment
+(``ODOO_CB_ADMINS``) and let ``_cb_step_admins`` add the membership on every
+boot. Nothing here ever writes inside a database by hand.
+
 Why this file exists
 --------------------
 Half of that can be written in XML, but three things cannot, because they
@@ -72,6 +80,7 @@ import logging
 import os
 
 from odoo import Command, api, models
+from odoo.osv import expression
 
 from ..hooks import restore_original_records
 from .cb_tech_admin import TECH_ADMIN_LOGIN, tech_admin_ids
@@ -79,6 +88,11 @@ from .cb_tech_admin import TECH_ADMIN_LOGIN, tech_admin_ids
 _logger = logging.getLogger(__name__)
 
 TECH_ADMIN_GROUP = 'cb_dev_guard.group_tech_admin'
+
+#: The group that *grants* the Settings app (through ``Access Rights``) and is
+#: limited by the rest of this file. Ticking it on a user is the whole
+#: "make somebody an administrator" procedure.
+LIMITED_ADMIN_GROUP = 'cb_dev_guard.group_limited_admin'
 SYSTEM_GROUP = 'base.group_system'
 
 #: The group ``website`` implies on ``base.group_system``; moved to us.
@@ -109,6 +123,40 @@ TECH_ADMIN_ONLY_MENUS = (
 POLICY_PARAM = 'cb_dev_guard.limited_admin'
 POLICY_ENV_VAR = 'ODOO_CB_LIMITED_ADMIN'
 _SWITCHED_OFF = ('0', 'false', 'off', 'no', 'disabled')
+
+#: Who must be a limited administrator, without touching the database: a list
+#: of logins in the environment of the service (``ODOO_CB_ADMINS=mariem@…``)
+#: and/or in the system parameter ``cb_dev_guard.admins``. Both are read on
+#: every boot, so adding an administrator is a deployment variable, exactly
+#: like every other per-project setting.
+ADMINS_PARAM = 'cb_dev_guard.admins'
+ADMINS_ENV_VAR = 'ODOO_CB_ADMINS'
+
+#: Accounts Odoo creates for its own machinery. They are never part of the
+#: policy: ``default`` is the template every new internal user is copied from
+#: (and `website` gives it its designer group), so stripping it here would be
+#: undone by the next settings save. New users are cleaned at creation time
+#: instead — see ``cb_strip_revoked_groups``.
+SYSTEM_LOGINS = ('public', 'default', 'portaltemplate', '__system__')
+
+
+def _configured_admin_logins(env):
+    """Logins that must be limited administrators, from the env and the param."""
+    raw = [
+        os.environ.get(ADMINS_ENV_VAR) or '',
+        env['ir.config_parameter'].sudo().get_param(ADMINS_PARAM, '') or '',
+    ]
+    logins = set()
+    for chunk in raw:
+        for item in str(chunk).replace(';', ',').replace('\n', ',').split(','):
+            item = item.strip().lower()
+            if item:
+                logins.add(item)
+    return logins
+
+
+def _is_system_login(login):
+    return (login or '').strip().lower() in SYSTEM_LOGINS
 
 
 def _policy_switched_off(env):
@@ -201,6 +249,7 @@ class CbLimitedAdmin(models.AbstractModel):
         steps = (
             ('members', lambda: self._cb_step_members(group, tech_ids)),
             ('website_groups', self._cb_step_website_groups),
+            ('admins', self._cb_step_admins),
             ('revoked_groups', lambda: self._cb_step_revoked_groups(tech_ids)),
             ('res_users_access', self._cb_step_users_access),
             ('settings_menu', self._cb_step_settings_menu),
@@ -258,26 +307,106 @@ class CbLimitedAdmin(models.AbstractModel):
             changed.append('given_to_tech_admin')
         return changed
 
-    def _cb_step_revoked_groups(self, tech_ids):
-        """Nobody but the technical administrator keeps a revoked group."""
+    def _cb_step_admins(self):
+        """Give the configured administrators the Settings app — with limits.
+
+        This is the only place that *grants* something, and it is driven by
+        configuration (``ODOO_CB_ADMINS``, ``cb_dev_guard.admins``), never by
+        a database script: adding an administrator is a deployment variable,
+        so the same image keeps working for every project.
+        """
         env = self.env
-        revoked = env['res.groups'].browse([
+        group = env.ref(LIMITED_ADMIN_GROUP, raise_if_not_found=False)
+        if not group:
+            return False
+        wanted = _configured_admin_logins(env)
+        if not wanted:
+            return False
+
+        users = env['res.users'].sudo().with_context(active_test=False).search(
+            expression.OR([[('login', '=ilike', login)] for login in sorted(wanted)]))
+        found = {(user.login or '').strip().lower() for user in users}
+        unknown = sorted(wanted - found - {TECH_ADMIN_LOGIN})
+        if unknown:
+            _logger.warning(
+                "cb_dev_guard: %s=%s lists unknown login(s): %s — check the "
+                "spelling, or create the user first",
+                ADMINS_ENV_VAR, ", ".join(sorted(wanted)), ", ".join(unknown))
+
+        targets = users.filtered(
+            lambda user: (user.login or '').strip().lower() != TECH_ADMIN_LOGIN)
+        newcomers = targets - group.users
+        if not newcomers:
+            return False
+        group.write({'users': [Command.link(user.id) for user in newcomers]})
+        _logger.info(
+            "cb_dev_guard: Settings granted (limited) to %s",
+            ", ".join(sorted(newcomers.mapped('login'))))
+        return sorted(newcomers.mapped('login'))
+
+    def _cb_revoked_groups(self):
+        """The groups the policy takes away from everybody but the admin."""
+        env = self.env
+        return env['res.groups'].browse([
             g.id for g in (env.ref(xmlid, raise_if_not_found=False)
                            for xmlid in REVOKED_GROUPS)
             if g
         ])
+
+    def _cb_step_revoked_groups(self, tech_ids):
+        """Nobody but the technical administrator keeps a revoked group."""
+        env = self.env
+        revoked = self._cb_revoked_groups()
         if not revoked:
             return False
         others = env['res.users'].sudo().with_context(
             active_test=False).search([('id', 'not in', list(tech_ids) or [0])])
-        offenders = others.filtered(lambda user: revoked & user.groups_id)
+        offenders = others.filtered(
+            lambda user: not _is_system_login(user.login)
+            and revoked & user.groups_id)
         if not offenders:
             return False
+        detail = {}
         for user in offenders:
+            extra = revoked & user.groups_id
+            # The login *and* the groups are logged: the summary line only
+            # knows the step names, and this is the step that has to explain
+            # itself (a template account re-granting a group, for instance).
+            _logger.info(
+                "cb_dev_guard: revoked %s from %s",
+                ", ".join(sorted(extra.mapped('complete_name'))), user.login)
             user.write({'groups_id': [
-                Command.unlink(g.id) for g in revoked & user.groups_id
+                Command.unlink(g.id) for g in extra
             ]})
-        return offenders.mapped('login')
+            detail[user.login] = sorted(extra.mapped('complete_name'))
+        return detail
+
+    @api.model
+    def cb_strip_revoked_groups(self, users):
+        """Clean freshly created users before they can use anything.
+
+        New internal users are copied from ``base.default_user``, and
+        ``website`` gives that template its designer group — so without this
+        every new administrator would keep the Website app (and the front-end
+        editor) until the next restart.
+        """
+        revoked = self._cb_revoked_groups()
+        if not revoked or not users:
+            return False
+        changed = False
+        for user in users.sudo():
+            if _is_system_login(user.login) or \
+                    (user.login or '').strip().lower() == TECH_ADMIN_LOGIN:
+                continue
+            extra = revoked & user.groups_id
+            if not extra:
+                continue
+            _logger.info(
+                "cb_dev_guard: new user %s created without %s",
+                user.login, ", ".join(sorted(extra.mapped('complete_name'))))
+            user.write({'groups_id': [Command.unlink(g.id) for g in extra]})
+            changed = True
+        return changed
 
     def _cb_step_users_access(self):
         """Settings administrators keep the users list, not create/delete.
@@ -412,6 +541,9 @@ class CbLimitedAdmin(models.AbstractModel):
             'switched_off_by': _policy_switched_off(env) or False,
             'group': group.id if group else False,
             'members': sorted(group.users.mapped('login')) if group else [],
+            'admin_group': env.ref(LIMITED_ADMIN_GROUP, raise_if_not_found=False).id
+                if env.ref(LIMITED_ADMIN_GROUP, raise_if_not_found=False) else False,
+            'admins_from_configuration': sorted(_configured_admin_logins(env)),
             'settings_menu_parent': env.ref(SETTINGS_MENU).parent_id.complete_name
                 if env.ref(SETTINGS_MENU, raise_if_not_found=False) else False,
             'settings_implies_designer': bool(

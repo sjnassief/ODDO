@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.4.2',
+    'version': '17.0.1.5.0',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -70,6 +70,27 @@ The policy is reconciled on every server start and every module update
 implication does not survive a restart, and no list of logins has to be
 maintained: "limited" is the default, the technical administrator is the
 exception.
+
+Making somebody an administrator
+--------------------------------
+The module carries the group that *grants* the Settings app —
+``cb_dev_guard.group_limited_admin`` ("CareerBook Administrator", inherits
+``Access Rights``) — so "make this account an administrator" is one of:
+
+* tick **Administration → CareerBook Administrator** on the user form, or
+* list the login in the deployment, which is the reproducible way::
+
+      ODOO_CB_ADMINS=mariem@admin.com,ops@example.com
+
+  (or the system parameter ``cb_dev_guard.admins``). Read on every boot, so
+  the same image serves every project and nobody has to touch the database.
+
+Either way the account gets Settings, and only Settings: the Apps menu, the
+technical menus, developer mode, user creation, group assignment and the
+Website app stay with the technical administrator. A newly created user is
+cleaned of the revoked groups at creation time, because Odoo copies new
+internal users from ``base.default_user`` and ``website`` turns that template
+into a website designer.
 
 Two kill switches bring the database back to stock Odoo without a code
 change, and each gives ``base``/``website`` their records back (menus,

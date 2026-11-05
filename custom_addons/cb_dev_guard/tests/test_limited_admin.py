@@ -197,6 +197,67 @@ class TestLimitedAdmin(TransactionCase):
             "nested under it")
 
     # ------------------------------------------------------------------
+    # granting Settings (no database script)
+    # ------------------------------------------------------------------
+    def test_admin_group_grants_the_settings_app(self):
+        group = self.env.ref('cb_dev_guard.group_limited_admin')
+        self.assertIn(self.env.ref('base.group_erp_manager'), group.implied_ids)
+
+    def test_configured_admin_gets_the_settings_group(self):
+        staff = new_test_user(self.env, login='staff@example.com',
+                              groups='base.group_user')
+        self.assertFalse(staff.has_group('base.group_erp_manager'))
+        self.env['ir.config_parameter'].sudo().set_param(
+            cb_limited_admin.ADMINS_PARAM, 'staff@example.com')
+        changes = self.policy.cb_apply()
+        self.assertIn('admins', changes)
+        self.assertIn(self.env.ref('cb_dev_guard.group_limited_admin'),
+                      staff.groups_id)
+        self.assertTrue(
+            staff.has_group('base.group_erp_manager'),
+            "Access Rights is what the Settings menu requires")
+
+    def test_environment_admin_list_is_applied(self):
+        staff = new_test_user(self.env, login='staff2@example.com',
+                              groups='base.group_user')
+        with patch.dict(os.environ,
+                        {cb_limited_admin.ADMINS_ENV_VAR: 'staff2@example.com'}):
+            self.policy.cb_apply()
+        self.assertTrue(staff.has_group('base.group_erp_manager'))
+
+    def test_technical_administrator_is_never_added_to_the_admin_group(self):
+        with patch.dict(os.environ,
+                        {cb_limited_admin.ADMINS_ENV_VAR: TECH_LOGIN}):
+            self.policy.cb_apply()
+        self.assertNotIn(self.env.ref('cb_dev_guard.group_limited_admin'),
+                         self.tech_admin.groups_id)
+
+    def test_unknown_admin_login_does_not_break_the_policy(self):
+        self.env['ir.config_parameter'].sudo().set_param(
+            cb_limited_admin.ADMINS_PARAM, 'nobody@example.com')
+        changes = self.policy.cb_apply()
+        self.assertNotIn('admins', changes)
+
+    def test_new_user_does_not_inherit_the_website_designer(self):
+        if 'website' not in self.env:
+            self.skipTest("website is not installed in this database")
+        designer = self.env.ref('website.group_website_designer')
+        # `website` gives the template its designer group, and Odoo copies the
+        # template into every new internal user.
+        self.env.ref('base.default_user').write(
+            {'groups_id': [Command.link(designer.id)]})
+        fresh = self.env['res.users'].create(
+            {'name': 'Fresh Administrator', 'login': 'fresh@example.com'})
+        self.assertNotIn(designer, fresh.groups_id)
+
+    def test_system_accounts_are_left_alone(self):
+        public = self.env.ref('base.public_user')
+        no_one = self.env.ref('base.group_no_one')
+        public.write({'groups_id': [Command.link(no_one.id)]})
+        self.policy.cb_apply()
+        self.assertIn(no_one, public.groups_id)
+
+    # ------------------------------------------------------------------
     # fail-safe behaviour
     # ------------------------------------------------------------------
     def test_missing_technical_administrator_hides_nothing(self):

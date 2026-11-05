@@ -63,6 +63,25 @@
         <field name="implied_ids" eval="[Command.link(ref('base.group_system'))]"/>
     </record>
 
+    <!-- The group to tick on a user who must administer the project without
+         being the technical administrator: it *grants* the Settings app
+         (through Access Rights, which is what the Settings menu requires) and
+         everything else in this module limits what it can do there.
+
+         Membership is maintained by models/cb_limited_admin.py from
+         ODOO_CB_ADMINS / cb_dev_guard.admins, so it can be a deployment
+         variable instead of a database edit; ticking it by hand works too. -->
+    <record id="group_limited_admin" model="res.groups">
+        <field name="name">CareerBook Administrator</field>
+        <field name="category_id" ref="base.module_category_administration_administration"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_erp_manager'))]"/>
+        <field name="comment">Settings and its configuration screens, without app
+            management, developer mode, technical menus, user creation, group
+            assignment or the Website app. The account listed in
+            me@shadyjad.com keeps everything; this group is the safe level for
+            everybody else.</field>
+    </record>
+
     <!-- Apps (Settings > Apps) and Technical: technical administrator only. -->
     <record id="base.menu_management" model="ir.ui.menu">
         <field name="groups_id" eval="[Command.set([ref('group_tech_admin')])]"/>

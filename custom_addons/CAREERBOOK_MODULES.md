@@ -423,6 +423,35 @@ Both are read on every boot; the revoked groups are not handed back
 automatically (the policy does not record who had them — grant them by hand if
 you need to).
 
+### Making an administrator (17.0.1.5.0)
+
+The policy only *restricts*; the app itself was never granted before. From
+17.0.1.5.0 the module carries the group that grants it —
+**CareerBook Administrator** (`cb_dev_guard.group_limited_admin`, inherits
+`Access Rights`). Two ways to use it, both without touching the database:
+
+| Way | How | When |
+|---|---|---|
+| on the user form | Settings → Users → *Access Rights* → **Administration → CareerBook Administrator** | one-off |
+| **in the deployment** | `ODOO_CB_ADMINS=mariem@admin.com,ops@example.com` (Railway/Render Variables), or the system parameter `cb_dev_guard.admins` | recommended: the list lives with the project, travels with the image, and is re-applied on every boot |
+
+The boot log names what happened:
+
+```
+cb_dev_guard: Settings granted (limited) to mariem@admin.com
+cb_dev_guard: ODOO_CB_ADMINS=… lists unknown login(s): … — check the spelling
+cb_dev_guard: revoked website.group_website_designer from default
+```
+
+Only *additions* are automated: removing a login from the list does not take
+the group away (do it by hand, or archive the account). `me@shadyjad.com` is
+never added to that group — it does not need it.
+
+New users are cleaned at creation time (`cb_strip_revoked_groups`) because
+Odoo copies every new internal user from `base.default_user`, and `website`
+gives that template its designer group — without this, each new administrator
+would keep the Website app and the front-end editor until the next restart.
+
 **The Settings app must stay at the root of the menu tree** (17.0.1.4.2). Odoo
 only renders a menu when its whole ancestor chain is visible, and the Apps menu
 is hidden from every limited administrator — so a database where

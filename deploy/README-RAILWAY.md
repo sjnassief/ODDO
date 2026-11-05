@@ -40,8 +40,24 @@ https://railway.com → **Login with GitHub**
 | `ODOO_ADMIN_PASSWD` | أي باسورد قوي من اختيارك |
 | `ODOO_WORKERS` | `0` |
 | `ODOO_LEAN` | `1` |
+| `ODOO_CB_ADMINS` | اختياري — لوجينات الأدمن العاديين مفصولة بفاصلة |
 
 `DATABASE_URL` و `PORT` بيتحطوا تلقائياً — متلمسهمش.
+
+**`ODOO_CB_ADMINS` — مين يفتح Settings غير المطوّر؟**
+`me@shadyjad.com` (المطوّر) مفتوح له كل حاجة دايمًا. أي حساب تاني عايزه يفتح
+Settings **بحدود**، حط الـ login بتاعه هنا:
+
+```
+ODOO_CB_ADMINS=mariem@admin.com,ops@example.com
+```
+
+الموديول بيقرأ المتغير ده مع كل تشغيل وبيدي الحساب مجموعة
+**CareerBook Administrator** (يعني Settings + Users & Companies)، وبيمنعه من
+Apps، القوائم التقنية، وضع المطوّر، إنشاء/حذف يوزرز، صلاحيات الغير، وكلمات سر
+الغير، والـWebsite. مفيش أي سكربت على الداتابيز — نفس الصورة بتشتغل في أي
+مشروع، ولو حبيت تشيل الحساب: شيله من هنا (المجموعة بتتشال يدويًا من صفحة
+اليوزر) أو قفل الخاصية كلها بـ `ODOO_CB_LIMITED_ADMIN=0`.
 
 ### ٦) افتح اللينك
 Settings → **Networking** → **Generate Domain**
