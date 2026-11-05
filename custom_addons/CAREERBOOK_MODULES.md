@@ -528,6 +528,99 @@ by name if not.
   python3 deploy/check_settings_view.py
   ```
 
+### Three defects the production log exposed (17.0.1.7.0)
+
+None of these three could be seen from the interface — only the deploy log shows
+them, and two of them "fail silently" by design (a policy step catches its own
+exception and continues, which is correct: one bad step must not abort `-u`).
+
+* **`KeyError: 'complete_name'` — the revoked-groups step never ran.** The step
+  read the group names with `groups.mapped('complete_name')`, but `res.groups`
+  spells that field **`full_name`**; `complete_name` belongs to `ir.ui.menu`.
+  Worse, the exception was raised while the log line was being *formatted*, i.e.
+  before the `groups_id` write, so every boot logged
+
+  ```
+  ERROR cb_dev_guard: step 'revoked_groups' … failed; continuing with the remaining steps
+  ```
+
+  and nothing was revoked. Names now go through `_group_names()`, and the write
+  happens **before** the log line (`_write_then_log`), so a formatting mistake
+  can never skip the write again. A static test (`ast`, not a regex — it must not
+  trip on the docstring that explains this) refuses `mapped('complete_name')` in
+  the module.
+
+* **`Invalid fields: Customer Account`.** `auth_signup` — and `sale`, `website` —
+  declare `auth_signup_uninvited` as `required="True"`. The whole Settings page
+  is **one record** (`web/static/src/webclient/settings_form_view/settings_form_compiler.js`
+  compiles every `<app>` into a single `SettingsPage`), and the client validates
+  every field of the arch (`model/relational_model/record.js`, `_checkValidity`),
+  not only the visible tab. So a required field with no value blocks *every* save,
+  on *every* tab, for *everybody* — even when the block holding it is hidden by
+  our `groups` attribute. Odoo takes that value straight from the system
+  parameter `auth_signup.invitation_scope` and does **not** validate it
+  (`res_config.py: default_get` → `get_param(key, field.default(self))`), so a
+  stored value the selection cannot display reached the client untouched. Now:
+  `_cb_step_customer_account` resets an unusable parameter to `b2c`, and
+  `res.config.settings.default_get` coerces the value again on the way out (the
+  parameter is editable by hand from the interface).
+
+* **The deploy's two safety nets never ran.** `deploy/filestore_check.py` and
+  `deploy/asset_check.py` were started as `python3 /opt/odoo/deploy/…`, and
+  Python puts the *script's* directory on `sys.path` — not `/opt/odoo` — so both
+  died with `ModuleNotFoundError: No module named 'odoo'` on every boot:
+
+  ```
+  >> Pass 1.4: checking the filestore against ir_attachment...
+  ModuleNotFoundError: No module named 'odoo'
+  >> !! filestore check could not run (see above).
+  ```
+
+  Both scripts now bootstrap `sys.path` themselves and the entrypoint exports
+  `PYTHONPATH=/opt/odoo`. That is what makes a deployment **without a mounted
+  volume** work: Pass 1.4 deletes the attachment rows whose file is gone, so
+  `/web/image` and the compiled bundles rebuild instead of answering 500. What a
+  volume (or its absence) changes is only whether *uploads* survive a deploy.
+
+### Attachments without a volume (17.0.1.7.0)
+
+`/var/lib/odoo` is only persistent if a Railway Volume is mounted there. Without
+one, every deploy starts with an **empty filestore while the `ir_attachment`
+rows live on** in Postgres: `/web/image` and the compiled CSS bundles answer
+500 (the "unstyled Odoo" symptom), and Pass 1.4 of the entrypoint deletes the
+dead rows so at least the 500s stop.
+
+Uploads still would not survive a deploy, so the policy now looks at the data
+directory at boot:
+
+* data directory on its own filesystem (a mounted volume) → **nothing changes**,
+  Odoo keeps storing files on disk;
+* data directory on the container's own filesystem (no volume) → the policy sets
+  `ir_attachment.location = 'db'`, i.e. new attachments (uploaded images,
+  documents, and the compiled asset bundles) are stored **in Postgres**, and
+  whatever is still on disk is copied over, 500 files per boot, so the switch
+  itself never loses anything.
+
+```sh
+ODOO_CB_ATTACHMENTS=db     # force database storage
+ODOO_CB_ATTACHMENTS=file   # force the data directory (default when a volume exists)
+ODOO_CB_ATTACHMENTS unset  # detect: db without a volume, file with one
+```
+
+The trade is database size for durability, which is the right one when there is
+nowhere else to put the files. Mounting a volume later is still worthwhile;
+existing database-stored attachments keep working from there.
+
+The lesson is in the tests: `test_revoked_groups_step_reports_what_it_revoked`,
+`test_customer_account_default_is_never_empty`,
+`test_broken_customer_account_parameter_is_repaired`,
+`test_no_group_field_is_read_as_complete_name` and
+`test_the_deploy_helpers_can_import_odoo`,
+`test_attachments_go_to_the_database_without_a_volume` — the suite had a test for the revoked
+group all along, and it would have caught the first defect the day it was
+written. Run the suite (`--test-tags /cb_dev_guard`) on every change to this
+module; a green manual check in the browser is not a test.
+
 **Fail-safe rules**, because a hidden menu is worse than a visible one:
 
 * if the account `me@shadyjad.com` cannot be found, the policy applies

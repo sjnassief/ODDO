@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.6.2',
+    'version': '17.0.1.7.0',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -99,6 +99,43 @@ For automated deployments there is an optional shortcut, the variable
 ``ODOO_CB_ADMINS`` (or the system parameter ``cb_dev_guard.admins``): a list
 of logins for which the box is ticked on every boot. Leave it unset and the
 module grants nothing by itself — the interface is the normal way.
+
+Three repairs learned from a production deploy log (17.0.1.7.0)
+-------------------------------------------------------------
+* **The revoked-groups step never ran.** ``groups.mapped('complete_name')``
+  raised ``KeyError`` — ``res.groups`` spells that field ``full_name``;
+  ``complete_name`` belongs to ``ir.ui.menu``. The error was raised while the
+  log line was being formatted, i.e. *before* the write that strips the group,
+  so every boot logged "step 'revoked_groups' … failed" and nothing was ever
+  revoked. The names go through ``_group_names()`` now, and the write happens
+  before the log line so a formatting mistake can never skip it again.
+* **The Customer Account field could keep Settings unsavable.**
+  ``auth_signup`` (and ``sale``, ``website``) declare ``auth_signup_uninvited``
+  as ``required="True"``, and the client refuses to save while a required field
+  has no value — ``Invalid fields: Customer Account`` on every tab, because the
+  whole Settings page is one record. Odoo reads that value from the system
+  parameter ``auth_signup.invitation_scope`` without validating it, so a stored
+  value the selection cannot display used to reach the client untouched. The
+  parameter is repaired to ``b2c`` when it holds something else, and
+  ``default_get`` refuses to hand the client an unusable value even if the
+  parameter is edited back by hand.
+* **Attachments survive a deploy without a volume.** When the data directory
+  is not on its own filesystem (no mounted volume — the platform then starts
+  every deploy with an empty filestore), the policy switches
+  ``ir_attachment.location`` to ``db``: new uploads and compiled assets are
+  stored in Postgres, so they are not lost. Attachments still on disk are
+  copied in a batch per boot. Nothing is changed when a volume *is* mounted,
+  and ``ODOO_CB_ATTACHMENTS=file`` keeps the old behaviour.
+* **The deploy's own safety nets never ran.** ``deploy/filestore_check.py`` and
+  ``deploy/asset_check.py`` died with ``ModuleNotFoundError: No module named
+  'odoo'`` on every boot (Python adds ``/opt/odoo/deploy`` to ``sys.path``, not
+  ``/opt/odoo``), so a wiped filestore was never repaired and a broken CSS
+  bundle was never reported. Both bootstrap ``sys.path`` themselves and the
+  entrypoint exports ``PYTHONPATH=/opt/odoo``. That is also what makes the
+  current deployment work **without a mounted volume**: the boot pass deletes
+  the attachment rows whose file is gone, so ``/web/image`` and the CSS bundles
+  rebuild instead of answering 500. Uploaded files still only survive a
+  *deploy* when a Volume is mounted at the data directory.
 
 A database can also be *broken* in ways no policy can express: if the
 ``base.default_user`` row was deleted while its XML-ID survived, every module

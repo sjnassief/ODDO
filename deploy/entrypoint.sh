@@ -66,8 +66,13 @@ mkdir -p "$DATA_DIR/filestore" "$DATA_DIR/sessions"
 if [[ "$(stat -c '%d' "$DATA_DIR" 2>/dev/null)" == "$(stat -c '%d' / 2>/dev/null)" ]]; then
   echo ">> !! $DATA_DIR is NOT on a separate volume — its contents are lost on"
   echo ">> !! every deploy (uploads, favicon, logo, compiled assets)."
+  echo ">> !! Pass 1.4 (below) repairs the consequence automatically: attachment"
+  echo ">> !! rows whose file is gone are deleted, so /web/image and the CSS"
+  echo ">> !! bundles rebuild instead of answering 500. Uploaded files themselves"
+  echo ">> !! still do not survive a *deploy* — only a Volume does that."
   echo ">> !! Mount a Railway Volume / Render Disk at $DATA_DIR (or set"
-  echo ">> !! ODOO_DATA_DIR to the mounted path). See deploy/README-RAILWAY.md."
+  echo ">> !! ODOO_DATA_DIR to the mounted path) to keep them."
+  echo ">> !! See deploy/README-RAILWAY.md."
 fi
 
 # --- placeholder web server (closes the 502 window) -------------------------
@@ -374,7 +379,13 @@ fi
 # deploy/filestore_check.py for what is deleted and what is only reported.
 if [[ "${ODOO_FILESTORE_CHECK:-auto}" != "0" ]]; then
   echo ">> Pass 1.4: checking the filestore against ir_attachment..."
-  if ! timeout -k 10 "${ODOO_FILESTORE_CHECK_TIMEOUT:-300}" python3 /opt/odoo/deploy/filestore_check.py \
+  # PYTHONPATH: the helper sits in /opt/odoo/deploy and `import odoo` needs the
+  # directory above it. Without this the check died with
+  # "ModuleNotFoundError: No module named 'odoo'" on every single boot and the
+  # dead attachments were never cleaned up.
+  if ! timeout -k 10 "${ODOO_FILESTORE_CHECK_TIMEOUT:-300}" \
+      env PYTHONPATH="/opt/odoo${PYTHONPATH:+:$PYTHONPATH}" \
+      python3 /opt/odoo/deploy/filestore_check.py \
       "${COMMON_FLAGS[@]}"; then
     echo ">> !! filestore check could not run (see above)."
   fi
@@ -384,7 +395,9 @@ fi
 
 if [[ "${ODOO_ASSET_CHECK:-auto}" != "0" && ( "${ODOO_ASSET_CHECK:-auto}" == "1" || "$PASS1_KIND" != "none" ) ]]; then
   echo ">> Pass 1.5: checking that the CSS bundles still compile..."
-  if ! timeout -k 15 "${ODOO_ASSET_CHECK_TIMEOUT:-600}" python3 /opt/odoo/deploy/asset_check.py \
+  if ! timeout -k 15 "${ODOO_ASSET_CHECK_TIMEOUT:-600}" \
+      env PYTHONPATH="/opt/odoo${PYTHONPATH:+:$PYTHONPATH}" \
+      python3 /opt/odoo/deploy/asset_check.py \
       "${COMMON_FLAGS[@]}"; then
     echo ">> !! asset check could not run to completion (see above). The site"
     echo ">> !! keeps serving; run it again with ODOO_ASSET_CHECK=1 to inspect."

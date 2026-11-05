@@ -11,6 +11,7 @@ them is what stops a different kind of attempt:
   the UI match (Apps, Technical, Website) and that a restart cannot undo.
 """
 
+import ast
 import os
 import re
 from unittest.mock import patch
@@ -98,6 +99,27 @@ class TestLimitedAdmin(TransactionCase):
         self.assertNotIn(
             self.env.ref('base.group_no_one'), self.limited.groups_id,
             "Technical Features must not survive the next reconciliation")
+
+    def test_revoked_groups_step_reports_what_it_revoked(self):
+        """The step died on KeyError('complete_name') *before* its write.
+
+        Read: ``res.groups`` has ``full_name`` in Odoo 17 — ``complete_name``
+        is a field of ``ir.ui.menu``. The exception was raised while the log
+        line was being built, i.e. before ``groups_id`` was written, so the
+        step reported itself as failed on every boot and revoked nothing.
+        """
+        no_one = self.env.ref('base.group_no_one')
+        self.limited.write({'groups_id': [Command.link(no_one.id)]})
+        changes = self.policy.cb_apply()
+        self.assertNotIn(no_one, self.limited.groups_id)
+        self.assertIn('revoked_groups', changes)
+        self.assertIn(self.limited.login, changes['revoked_groups'])
+        self.assertTrue(changes['revoked_groups'][self.limited.login])
+
+    def test_group_names_are_read_the_way_odoo_17_spells_them(self):
+        names = cb_limited_admin._group_names(self.env.ref('base.group_no_one'))
+        self.assertTrue(names, "a group must have a readable name")
+        self.assertTrue(all(names), names)
 
     def test_technical_administrator_keeps_revoked_group(self):
         self.tech_admin.write({
@@ -439,6 +461,91 @@ class TestLimitedAdmin(TransactionCase):
                 self.assertNotIn('required="True"', tag,
                                  "a hidden required field makes Settings unsavable")
 
+    def _customer_account_parameter(self):
+        settings = self.env['res.config.settings']
+        if 'auth_signup_uninvited' not in settings._fields:
+            self.skipTest("auth_signup is not installed in this database")
+        field = settings._fields['auth_signup_uninvited']
+        if not field.config_parameter:
+            self.skipTest("another module made the field computed (website)")
+        return self.env['ir.config_parameter'].sudo(), field.config_parameter
+
+    def test_customer_account_default_is_never_empty(self):
+        """An empty required field makes every Settings save fail.
+
+        The client asks ``default_get`` for the fields of the view and refuses
+        to save while a required one has no value, so a parameter holding
+        something the selection cannot display has to be coerced here.
+        """
+        params, parameter = self._customer_account_parameter()
+        settings = self.env['res.config.settings']
+        for broken in ('', 'garbage', 'b2b '):
+            params.set_param(parameter, broken)
+            values = settings.default_get(['auth_signup_uninvited'])
+            self.assertIn(values.get('auth_signup_uninvited'), ('b2b', 'b2c'),
+                          "default_get must never return an unusable value")
+
+    def test_customer_account_is_left_alone_when_valid(self):
+        params, parameter = self._customer_account_parameter()
+        params.set_param(parameter, 'b2b')
+        values = self.env['res.config.settings'].default_get(
+            ['auth_signup_uninvited'])
+        self.assertEqual(values.get('auth_signup_uninvited'), 'b2b')
+
+    def test_broken_customer_account_parameter_is_repaired(self):
+        params, parameter = self._customer_account_parameter()
+        params.set_param(parameter, 'garbage')
+        changes = self.policy.cb_apply()
+        self.assertEqual(params.get_param(parameter), 'b2c')
+        self.assertIn('customer_account', changes)
+
+    def test_valid_customer_account_parameter_is_not_touched(self):
+        params, parameter = self._customer_account_parameter()
+        params.set_param(parameter, 'b2b')
+        changes = self.policy.cb_apply()
+        self.assertNotIn('customer_account', changes)
+        self.assertEqual(params.get_param(parameter), 'b2b')
+
+    # ------------------------------------------------------------------
+    # attachments without a mounted volume
+    # ------------------------------------------------------------------
+    def test_attachments_go_to_the_database_without_a_volume(self):
+        """No volume ⇒ the data directory is wiped on every deploy.
+
+        The rows survive in Postgres and the bytes do not, which is a 500 for
+        every image. Storing new attachments in the database is the only way to
+        keep them when there is nowhere else to put them.
+        """
+        params = self.env['ir.config_parameter'].sudo()
+        param = cb_limited_admin.ATTACHMENT_LOCATION_PARAM
+        params.set_param(param, 'file')
+        with patch.object(cb_limited_admin, '_data_dir_is_persistent',
+                          lambda: False):
+            changes = self.policy.cb_apply()
+        self.assertEqual(params.get_param(param), 'db')
+        self.assertIn('attachment_storage', changes)
+
+    def test_attachments_stay_on_disk_when_a_volume_is_mounted(self):
+        params = self.env['ir.config_parameter'].sudo()
+        param = cb_limited_admin.ATTACHMENT_LOCATION_PARAM
+        params.set_param(param, 'file')
+        with patch.object(cb_limited_admin, '_data_dir_is_persistent',
+                          lambda: True):
+            changes = self.policy.cb_apply()
+        self.assertNotIn('attachment_storage', changes)
+        self.assertEqual(params.get_param(param), 'file')
+
+    def test_attachment_storage_can_be_forced(self):
+        params = self.env['ir.config_parameter'].sudo()
+        param = cb_limited_admin.ATTACHMENT_LOCATION_PARAM
+        params.set_param(param, 'file')
+        with patch.object(cb_limited_admin, '_data_dir_is_persistent',
+                          lambda: True), \
+                patch.dict(os.environ,
+                           {cb_limited_admin.ATTACHMENTS_ENV_VAR: 'db'}):
+            self.policy.cb_apply()
+        self.assertEqual(params.get_param(param), 'db')
+
     # ------------------------------------------------------------------
     # fail-safe behaviour
     # ------------------------------------------------------------------
@@ -521,3 +628,72 @@ class TestLimitedAdmin(TransactionCase):
             self.skipTest("website is not installed in this database")
         menu = self.env.ref('website.menu_website_configuration')
         self.assertEqual(menu.groups_id, self.group_tech)
+
+    # ------------------------------------------------------------------
+    # the two mistakes that only the deploy log could reveal
+    # ------------------------------------------------------------------
+    def test_no_group_field_is_read_as_complete_name(self):
+        """Static guard: ``mapped('complete_name')`` must not come back.
+
+        ``res.groups`` has ``full_name``; ``complete_name`` belongs to
+        ``ir.ui.menu``. Calling ``mapped('complete_name')`` on groups raises
+        ``KeyError`` at runtime — in a data-file step that is caught and
+        logged as "step failed", which is how it survived a release.
+        Legitimate reads on menus are direct attributes (``menu.complete_name``)
+        and are not what this test looks for.
+        """
+        module_root = os.path.dirname(os.path.dirname(
+            os.path.abspath(cb_limited_admin.__file__)))
+        offenders = []
+        for folder, _dirs, files in os.walk(module_root):
+            if '__pycache__' in folder:
+                continue
+            for name in files:
+                if not name.endswith('.py'):
+                    continue
+                path = os.path.join(folder, name)
+                with open(path, encoding='utf-8') as handle:
+                    tree = ast.parse(handle.read(), filename=path)
+                for node in ast.walk(tree):
+                    if not isinstance(node, ast.Call):
+                        continue
+                    func = node.func
+                    if not isinstance(func, ast.Attribute) or func.attr != 'mapped':
+                        continue
+                    if node.args and isinstance(node.args[0], ast.Constant) \
+                            and node.args[0].value == 'complete_name':
+                        offenders.append('%s:%s' % (
+                            os.path.relpath(path, module_root), node.lineno))
+        self.assertEqual(
+            offenders, [],
+            "res.groups spells it `full_name`; `complete_name` is a menu field")
+
+    def test_the_deploy_helpers_can_import_odoo(self):
+        """Both helpers died with ModuleNotFoundError on every boot.
+
+        They live in ``deploy/`` next to the ``odoo`` package's *parent*, and
+        Python only adds the script's own directory to ``sys.path`` — so
+        ``import odoo`` failed and the filestore repair and the asset check
+        never ran. Each script now bootstraps ``sys.path`` itself, and the
+        entrypoint exports ``PYTHONPATH=/opt/odoo``.
+        """
+        repository = os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.abspath(cb_limited_admin.__file__)))))
+        deploy_path = os.path.join(repository, 'deploy')
+        entrypoint = os.path.join(deploy_path, 'entrypoint.sh')
+        if not os.path.isdir(deploy_path):
+            self.skipTest("the deploy/ folder is not part of this checkout")
+        for name in ('filestore_check.py', 'asset_check.py'):
+            path = os.path.join(deploy_path, name)
+            self.assertTrue(os.path.isfile(path), path)
+            with open(path, encoding='utf-8') as handle:
+                source = handle.read()
+            self.assertIn('sys.path.insert', source,
+                          "deploy/%s must bootstrap sys.path itself" % name)
+        self.assertTrue(os.path.isfile(entrypoint), entrypoint)
+        with open(entrypoint, encoding='utf-8') as handle:
+            script = handle.read()
+        self.assertIn('PYTHONPATH="/opt/odoo', script,
+                      "the entrypoint must export PYTHONPATH for the helpers")
+        for name in ('filestore_check.py', 'asset_check.py'):
+            self.assertIn(name, script)
