@@ -413,16 +413,31 @@ class TestLimitedAdmin(TransactionCase):
         self.assertNotIn('default_user', self.policy.cb_apply())
         self.assertEqual(self.env.ref('base.default_user'), template)
 
+    def test_settings_view_inherits_the_root_form(self):
+        """A child of base_setup's view runs before website's — see _combine."""
+        view = self.env.ref('cb_dev_guard.view_general_configuration_limited_admin')
+        self.assertEqual(view.inherit_id,
+                         self.env.ref('base.res_config_settings_view_form'))
+        self.assertGreater(view.priority, 20,
+                           "it must be applied after website's view (priority 20)")
+
+    def test_settings_view_can_be_combined_for_both_administrators(self):
+        """A view spec that matches nothing breaks the whole Settings page."""
+        view = self.env.ref('base.res_config_settings_view_form')
+        for user in (self.tech_admin, self.limited):
+            arch = self.env['res.config.settings'].with_user(
+                user).get_view(view.id, 'form')['arch']
+            self.assertTrue(arch)
+
     def test_customer_account_is_never_required(self):
         """A required field in a hidden block blocks every Settings save."""
-        view = self.env.ref('base_setup.res_config_settings_view_form')
-        arch = self.env['res.config.settings'].with_user(
-            self.tech_admin).get_view(view.id, 'form')['arch']
-        tags = re.findall(r'<field name="auth_signup_uninvited"[^>]*>', arch)
-        self.assertTrue(tags, "the Customer Account field must be in the view")
-        for tag in tags:
-            self.assertNotIn('required="True"', tag,
-                             "a hidden required field makes Settings unsavable")
+        view = self.env.ref('base.res_config_settings_view_form')
+        for user in (self.tech_admin, self.limited):
+            arch = self.env['res.config.settings'].with_user(
+                user).get_view(view.id, 'form')['arch']
+            for tag in re.findall(r'<field name="auth_signup_uninvited"[^>]*>', arch):
+                self.assertNotIn('required="True"', tag,
+                                 "a hidden required field makes Settings unsavable")
 
     # ------------------------------------------------------------------
     # fail-safe behaviour

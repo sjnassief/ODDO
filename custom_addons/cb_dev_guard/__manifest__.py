@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.6.1',
+    'version': '17.0.1.6.2',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -105,6 +105,11 @@ A database can also be *broken* in ways no policy can express: if the
 that updates that template (``im_livechat``, ``mail_bot``, ``hr``, …) fails
 with "Cannot update missing record 'base.default_user'". The policy recreates
 the record the way `base` declares it, so the next install works.
+
+`deploy/check_settings_view.py` replays Odoo's view-inheritance order for the
+Settings form from the XML in this repository and fails if any of the xpaths
+below stops matching — a view spec that matches nothing breaks the *whole*
+Settings page for every user, which is what happened in 17.0.1.6.1.
 
 ``GET /cb_dev_guard/whoami`` answers "why does this administrator see
 that?": for the account asking, the groups it holds, the state of each guarded
