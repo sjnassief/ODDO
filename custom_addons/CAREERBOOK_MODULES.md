@@ -200,6 +200,26 @@ back to broad inherited rules in the theme:
 If any specific page still looks wrong, send a screenshot — these were the
 systemic causes, but a one-off view may need its own rule.
 
+### Documents: three layouts, configurable invoices (17.0.1.2.0)
+
+* `views/report_layouts.xml` — **CareerBook Modern / Compact / Sidebar**, each an
+  `ir.ui.view` (qweb) with its own `report.layout` record, so the wizard
+  *Configure your document layout* offers them next to Odoo's four. They are
+  pure `web`, so they load everywhere.
+* `views/report_invoice.xml` — nine switches on `res.company`
+  (`cb_invoice_*`): discount column, tax column, line numbers, total in words,
+  payment term note, payment QR, bank account, footer page numbers, notes.
+  Settings → Invoicing → *CareerBook invoice* (`views/res_config_settings_views.xml`).
+* `static/src/scss/cb_report_layouts.scss` — the same file is loaded into
+  `web.report_assets_common` (the bundle the layout preview and wkhtmltopdf
+  compile), never `web.assets_backend`, which reports do not load. Plain CSS, no
+  `$o-*` variables: one undefined variable aborts libsass for the whole bundle.
+
+Both account files are **not** in the manifest's `data` — see
+`report_views.py` for why (the theme must install on a database without
+Invoicing) and `deploy/check_report_views.py` for the checks that replace a real
+database.
+
 ---
 
 ## `cb_whatsapp` — WhatsApp & click-to-call
@@ -513,11 +533,21 @@ by name if not.
   (`ir.ui.view._combine`, `queue.appendleft`), so **a child of base_setup's
   view runs before a sibling of it whatever its priority** — and `website`'s
   view is the sibling that deletes `auth_signup`'s copy of the field. The relax
-  view now inherits `base.res_config_settings_view_form` itself (a sibling,
+  view inherits `base.res_config_settings_view_form` itself (a sibling,
   `priority=999`, hence applied after `base_setup` 0, `sale` 10, `auth_signup`
-  16 and `website` 20), and its xpath has a second arm —
-  `//field[@name='auth_signup_uninvited'] | //form` — so a module that renames
-  or removes the field can never make the whole page unloadable again.
+  16 and `website` 20).
+
+  **That view could not work, and 17.0.1.8.0 removes it** — see *the Settings
+  page, for good* below. Its xpath had a second arm,
+  `//field[@name='auth_signup_uninvited'] | //form`, meant as a fallback; Odoo
+  applies an `attributes` spec to the **first** node its xpath finds
+  (`locate_node` → `nodes[0]`), and in document order the `<form>` root of the
+  union comes before the field. So `required="False"` was written on the form,
+  where the web client ignores it, and the two copies of the field in a real
+  database (`sale`, `website`) stayed required. `deploy/check_settings_view.py`
+  said "all scenarios pass" because it applied every spec to *every* match —
+  it now stops at the first one, like Odoo, and prints how many copies of the
+  field remain required.
 
   `deploy/check_settings_view.py` replays that ordering from the XML in the
   repository (no database needed) and prints, per scenario, the order in which
@@ -611,12 +641,97 @@ The trade is database size for durability, which is the right one when there is
 nowhere else to put the files. Mounting a volume later is still worthwhile;
 existing database-stored attachments keep working from there.
 
+### The red CSS banner and the Settings page, for good (17.0.1.8.0)
+
+Two symptoms, one release each, both finally explained by the source:
+
+**1. `A css error occured, using an old style to render this page.`** A red band
+on top of *Configure your document layout* and of every invoice **PDF**. The
+report bundle (`web.report_assets_common`) lists
+`web/static/asset_styles_company_report.scss` — a path that is **not a file of
+the source tree**: `addons/web/data/report_layout.xml` creates an
+`ir.attachment` with that URL, and `res.company._get_asset_style_b64()` derives
+its content from the companies' document layout. Without a volume the deploy
+wipes the filestore, so the bytes vanish; Pass 1.4 then deleted the row as well
+(its URL does not start with `/web/assets/`, so it was classified as an upload)
+and `res.company._update_asset_style()` never recreated it — it starts with
+`env.ref('web.asset_styles_company_report')` and gives up when the xml id is
+gone. `StylesheetAsset._fetch_content` then reports a `css_error`, and
+`Bundle.css()` serves the `body::before` band instead of the stylesheet
+(`odoo/addons/base/models/assetsbundle.py`).
+
+Fixed twice, because there are two ways to lose it:
+
+* `cb_dev_guard`'s boot step `report_style` rebuilds the attachment from the
+  database, restores the xml id `web.asset_styles_company_report`, and drops the
+  compiled bundles so the next page view re-compiles them;
+* `deploy/filestore_check.py` keeps every attachment whose URL is an asset
+  *source* (`is_asset_source`): only compiled `/web/assets/…` bundles and uploads
+  are ever deleted. A missing source is reported by name in the log.
+
+**2. `Invalid fields: Customer Account`.** Fixed where the value has to exist.
+`res.config.settings` (`custom_addons/cb_dev_guard/models/res_config_settings.py`)
+fills `auth_signup_uninvited` in `default_get` **and** in `onchange` — the two
+places the web client builds its record from — and repairs it once more in
+`create` if it arrives empty. The previous `default_get` gave up when the field
+was computed, and `website` makes it computed
+(`compute="_compute_auth_signup_uninvited"`, over the current website), so the
+record had no value at all on the account that complained.
+
+The Settings page is also whole again: `view_general_configuration_limited_admin`
+keeps its xml id (deployed databases have it, and Odoo keeps the arch of a
+record that disappears from a data file) but now carries `<data/>`, i.e. no
+specs. The "Invite New Users" box and the "Default Access Rights" block are
+visible; what stops a limited administrator from creating or deleting users is
+the access rights, not a hidden box.
+
+### Richer invoices and three document layouts (17.0.1.8.0)
+
+The stock invoice prints one way; `careerbook_theme` adds
+
+* **three layouts** — *CareerBook Modern*, *Compact* and *Sidebar*, each a full
+  copy of the structure of `web.external_layout_standard` (header /
+  `web.address_layout` / `article` / footer, `<t t-out="0"/>`) with its own
+  `report.layout` record, so they appear next to Striped / Light / Boxed / Bold
+  in *Configure your document layout*; colours follow
+  `company.primary_color` / `secondary_color`;
+* **nine switches** on the company, in Settings → Invoicing → *CareerBook
+  invoice*: discount column, tax column, line numbers, total in words, payment
+  term note, payment QR code, bank account (name / IBAN / holder), page numbers
+  in the footer, and a free HTML note printed at the bottom. They are company
+  fields (not `ir.config_parameter`) so a multi-company database can print two
+  different invoices.
+
+Two things are easy to get wrong here, and both are checked from the
+repository:
+
+* `careerbook_theme` must install on a database **without** `account` (the image
+  installs `base,web,careerbook_theme` on a fresh database). An `<xpath>` record
+  inheriting `account.report_invoice_document` cannot be loaded then, so
+  `views/report_invoice.xml` and `views/res_config_settings_views.xml` are **not**
+  in `data`; `report_views.py` hands them to Odoo's own loader
+  (`convert_xml_import`) once `account` is installed — from `post_init_hook` and
+  from `_register_hook` on every start;
+* an `attributes`/`before`/`after` spec lands on the **first** matching node
+  only, so every xpath here targets a **named** node (`name="th_discount"`,
+  `name="td_taxes"`, `name="comment"`), never `//td[2]`.
+
+```sh
+python3 deploy/check_report_views.py
+# replays the specs against the real account templates, asserts the company
+# fields they read exist, checks the three layouts print a body and a footer,
+# and validates every data file against odoo/import_xml.rng
+```
+
 The lesson is in the tests: `test_revoked_groups_step_reports_what_it_revoked`,
 `test_customer_account_default_is_never_empty`,
 `test_broken_customer_account_parameter_is_repaired`,
-`test_no_group_field_is_read_as_complete_name` and
+`test_no_group_field_is_read_as_complete_name`,
 `test_the_deploy_helpers_can_import_odoo`,
-`test_attachments_go_to_the_database_without_a_volume` — the suite had a test for the revoked
+`test_attachments_go_to_the_database_without_a_volume`,
+`test_customer_account_default_is_filled_even_when_computed`,
+`test_report_style_is_restored_when_the_row_is_gone`,
+`test_filestore_repair_never_deletes_an_asset_source` — the suite had a test for the revoked
 group all along, and it would have caught the first defect the day it was
 written. Run the suite (`--test-tags /cb_dev_guard`) on every change to this
 module; a green manual check in the browser is not a test.

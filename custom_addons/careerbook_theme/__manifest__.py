@@ -8,7 +8,7 @@
     #   every database without account/calendar/payment, libsass aborted the
     #   whole backend bundle, so Odoo served the "A css error occured" stub
     #   and the entire back office rendered unstyled.
-    'version': '17.0.1.1.3',
+    'version': '17.0.1.2.0',
     'summary': 'Modern CareerBook brand identity for the Odoo Community backend & portal',
     'description': """
 CareerBook Theme
@@ -28,6 +28,12 @@ Implements
 * **Spacing & grid** — the 8px base scale and 1200px desktop container.
 * **Brand assets** — the official C-monogram and wordmark, favicon, login
   screen, and factual Odoo Community attribution with a non-affiliation notice.
+* **Three document layouts** — *CareerBook Modern*, *Compact* and *Sidebar*,
+  next to Odoo's Striped / Light / Boxed / Bold, selectable in
+  Settings → Companies → *Configure your document layout*.
+* **Configurable invoices** — nine switches on the company (discount and tax
+  columns, line numbers, total in words, payment term note, payment QR code,
+  bank account, page numbers, notes) in Settings → Invoicing.
     """,
     'author': 'CareerBook Co',
     'website': 'https://www.careerbookpro.com',
@@ -49,6 +55,15 @@ Implements
         'views/webclient_templates.xml',
         'views/login_templates.xml',
         'views/base_setup_settings.xml',
+        # The three document layouts and their `report.layout` records: pure
+        # `web`, so they can load on a database without Invoicing.
+        'views/report_layouts.xml',
+        # NOT here, on purpose: views/report_invoice.xml and
+        # views/res_config_settings_views.xml inherit `account.*` templates and
+        # are loaded by report_views.py once `account` is installed. Listing them
+        # in `data` would abort the install of this module on the fresh database
+        # the image creates (ODOO_INIT_MODULES=base,web,careerbook_theme) with
+        # "External ID not found in the system".
     ],
     'post_init_hook': 'post_init_hook',
     'assets': {
@@ -80,6 +95,11 @@ Implements
             # (inherited Arabic line-height breaking fixed-height widgets,
             # stray separator rules, clipped dropdowns). See the file header.
             'careerbook_theme/static/src/scss/cb_fixes.scss',
+        ],
+        # Reports: the bundle compiled for the document layout preview and for
+        # the PDF (wkhtmltopdf). `web.assets_backend` is NOT part of it.
+        'web.report_assets_common': [
+            'careerbook_theme/static/src/scss/cb_report_layouts.scss',
         ],
         'web.assets_frontend': [
             'careerbook_theme/static/src/scss/cb_fonts.scss',

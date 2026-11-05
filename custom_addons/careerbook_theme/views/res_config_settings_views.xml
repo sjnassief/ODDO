@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Settings → Invoicing → *CareerBook invoice*.
+
+        Loaded only when `account` is installed (see `report_views.py`), and
+        inserted **inside** the existing Invoicing app, so it follows the
+        visibility of that app (`groups="account.group_account_manager"`) — we
+        do not open the invoice design to accounts that cannot see Invoicing
+        anyway.
+
+        Same shape as Odoo's own blocks: `<app>` / `<block>` / `<setting>`,
+        one `<setting>` per switch, each one a `related` field of
+        `res.config.settings` writing the company (see
+        `models/res_config_settings.py`).
+    -->
+    <data>
+        <record id="res_config_settings_view_form_cb_invoice" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit.careerbook.invoice</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//app[@name='account']" position="inside">
+                    <block title="CareerBook invoice" id="cb_invoice_design">
+                        <setting id="cb_invoice_show_discount_setting"
+                                 string="Discount column"
+                                 help="Print the discount (%) of each line. The column disappears on its own when no line of the invoice has a discount.">
+                            <field name="cb_invoice_show_discount"/>
+                        </setting>
+                        <setting id="cb_invoice_show_taxes_setting"
+                                 string="Tax column"
+                                 help="Print the taxes applied to each line.">
+                            <field name="cb_invoice_show_taxes"/>
+                        </setting>
+                        <setting id="cb_invoice_show_line_numbers_setting"
+                                 string="Line numbers"
+                                 help="Number the invoice lines, which makes a long invoice much easier to discuss over the phone.">
+                            <field name="cb_invoice_show_line_numbers"/>
+                        </setting>
+                        <setting id="cb_invoice_show_amount_words_setting"
+                                 string="Total in words"
+                                 help="Write the total amount in words under the totals.">
+                            <field name="cb_invoice_show_amount_words"/>
+                        </setting>
+                        <setting id="cb_invoice_show_payment_term_setting"
+                                 string="Payment term note"
+                                 help="Print the note of the payment term (&quot;Payment within 30 days&quot;).">
+                            <field name="cb_invoice_show_payment_term"/>
+                        </setting>
+                        <setting id="cb_invoice_show_qr_setting"
+                                 string="Payment QR code"
+                                 help="Print the QR code your customer scans to pay.">
+                            <field name="cb_invoice_show_qr"/>
+                        </setting>
+                        <setting id="cb_invoice_show_bank_setting"
+                                 string="Bank account"
+                                 help="Print the bank name, the IBAN and the account holder so the customer can wire the amount.">
+                            <field name="cb_invoice_show_bank"/>
+                        </setting>
+                        <setting id="cb_invoice_page_numbers_setting"
+                                 string="Page numbers"
+                                 help="Print &quot;Page 1 / 3&quot; in the footer. Only our CareerBook layouts print a footer page counter.">
+                            <field name="cb_invoice_page_numbers"/>
+                        </setting>
+                        <setting id="cb_invoice_show_notes_setting"
+                                 string="Notes"
+                                 help="Print the note below at the bottom of the invoice.">
+                            <field name="cb_invoice_show_notes"/>
+                        </setting>
+                        <setting id="cb_invoice_terms_setting" string="Invoice note"
+                                 help="Terms and conditions, warranty, a thank-you note…">
+                            <field name="cb_invoice_terms" placeholder="Thank you for your business."/>
+                        </setting>
+                    </block>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

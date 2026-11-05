@@ -38,7 +38,8 @@ VIEW_FILES = {
     'cb_dev_guard.view_general_configuration_limited_admin': 'custom_addons/cb_dev_guard/views/res_config_settings_views.xml',
 }
 
-#: xmlid of the view under test (it is skipped when its module is absent).
+#: The view under test: it is in every deployed database, so it must stay
+#: locatable — and it must not change anything any more (17.0.1.8.0).
 OUR_VIEW = 'cb_dev_guard.view_general_configuration_limited_admin'
 
 
@@ -96,7 +97,12 @@ def apply_spec(combined, spec):
     if not matches:
         raise ValueError('cannot locate '
                          + etree.tostring(spec, encoding='unicode')[:120])
-    for node in matches:
+    # Odoo applies a spec to ONE node: `locate_node` returns `nodes[0]`
+    # (odoo/tools/template_inheritance.py). Applying it to every match — what
+    # this script used to do — is precisely why it kept saying "all scenarios
+    # pass" while `<xpath expr="… | //form">` was patching the <form> root
+    # instead of the Customer Account field, and the toast survived a deploy.
+    for node in matches[:1]:
         if position == 'attributes':
             for attribute in spec:
                 node.set(attribute.get('name'), (attribute.text or '').strip())
@@ -157,23 +163,62 @@ def check(installed):
     combined, applied = combine(views, set(installed))
     print('  order:', ' -> '.join(applied))
     ok = True
-    for label, expr in OUR_XPATHS:
-        found = combined.xpath(expr)
-        print(f'  [{"OK" if found else "FAIL"}] {label}: {expr} -> {len(found)} match(es)')
-        ok = ok and bool(found)
-    for tag in combined.xpath("//field[@name='auth_signup_uninvited']"):
-        if (tag.get('required') or '').strip().lower() not in ('', 'false', '0'):
-            print('  [FAIL] the Customer Account field is still required:',
-                  dict(tag.attrib))
+
+    # 1. Our own view must exist (deployed databases have its record id) and it
+    #    must not carry a single spec: an arch left over from an older release
+    #    keeps hiding the two boxes, because Odoo does not delete records that
+    #    disappear from a data file.
+    if OUR_VIEW in installed_modules_of(views, installed):
+        ours = views.get(OUR_VIEW)
+        print(f'  our view: {"present" if ours else "MISSING"}')
+        if not ours:
             ok = False
+        elif parse_arch(ours.arch).xpath('//*[@position]'):
+            print('  [FAIL] our view still patches the Settings form:',
+                  etree.tostring(parse_arch(ours.arch), encoding='unicode')[:160])
+            ok = False
+        else:
+            print('  [OK]   our view changes nothing (empty arch)')
+
+    # 2. The whole Settings page is open again: the two blocks are there and
+    #    nobody puts them behind a group.
+    for label, expr in (('invite box', "//setting[@id='invite_users_setting']"),
+                        ('default rights block', "//block[@id='user_default_rights']")):
+        nodes = combined.xpath(expr)
+        groups = [node.get('groups') for node in nodes if node.get('groups')]
+        status = 'OK' if nodes and not groups else 'FAIL'
+        print(f'  [{status}] {label}: {len(nodes)} node(s), groups={groups or None}')
+        ok = ok and bool(nodes) and not groups
+
+    # 3. The Customer Account field: a required copy may stay in the arch — the
+    #    value is guaranteed on the server, which is what this checks.
+    copies = combined.xpath("//field[@name='auth_signup_uninvited']")
+    required = [node for node in copies
+                if (node.get('required') or '').strip().lower()
+                not in ('', 'false', '0')]
+    print(f'  customer account: {len(copies)} copy/copies in the arch, '
+          f'{len(required)} still required')
+    for node in copies:
+        print(f'    · required={node.get("required")!r} '
+              f'in <{etree.QName(node.getparent()).localname} '
+              f'id={node.getparent().get("id")!r}>')
+
+    settings_model = (ROOT / 'custom_addons/cb_dev_guard/models/'
+                      'res_config_settings.py')
+    source = settings_model.read_text(encoding='utf-8')
+    for name in ('def default_get(', 'def onchange(', 'def create('):
+        present = name in source
+        print(f'  [{"OK" if present else "FAIL"}] cb_dev_guard '
+              f'res.config.settings {name.strip()}')
+        ok = ok and present
     return ok
 
 
-OUR_XPATHS = [
-    ('invite box', "//setting[@id='invite_users_setting']"),
-    ('default rights block', "//block[@id='user_default_rights']"),
-    ('customer account', "//field[@name='auth_signup_uninvited'] | //form"),
-]
+def installed_modules_of(views, installed):
+    """xmlids of the views whose module is part of the scenario."""
+    return {xmlid for xmlid, view in views.items()
+            if view.module in set(installed) or view.module == 'base'}
+
 
 SCENARIOS = {
     'base_setup + auth_signup': ['base', 'base_setup', 'auth_signup', 'cb_dev_guard'],

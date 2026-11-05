@@ -18,3 +18,10 @@ def post_init_hook(env):
             "primary_color": CB_NAVY,
             "secondary_color": CB_TEAL,
         })
+
+    # The invoice options live in data files that cannot be declared in the
+    # manifest, because they inherit `account.*` views and this module must
+    # also install on a database without Invoicing (see report_views.py).
+    # `_register_hook` takes care of every later start.
+    from . import report_views
+    report_views.load_account_views(env)

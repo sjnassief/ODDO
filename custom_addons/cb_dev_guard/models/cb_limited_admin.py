@@ -158,6 +158,17 @@ ATTACHMENTS_ENV_VAR = 'ODOO_CB_ATTACHMENTS'
 #: is switched (the rest continue on the next boot, nothing is lost).
 ATTACHMENTS_MIGRATE_LIMIT = 500
 
+#: The company-styles stylesheet ``web.report_assets_common`` expects. It is
+#: **not** a file on disk: ``addons/web/data/report_layout.xml`` creates an
+#: ``ir.attachment`` with this URL and ``res.company._get_asset_style_b64()``
+#: (``addons/web/models/models.py``) keeps its content in sync with the document
+#: layout of the companies. Losing it breaks every report — see
+#: ``_cb_step_report_style``.
+REPORT_STYLE_ASSET_URL = 'web/static/asset_styles_company_report.scss'
+
+#: XML id of that attachment, as declared by ``web``.
+REPORT_STYLE_ASSET_XMLID = 'web.asset_styles_company_report'
+
 #: The template every new internal user is copied from. Odoo declares it in
 #: ``base/data/res_users_data.xml`` and dozens of modules keep updating it, so
 #: a database where the row was hard-deleted cannot install anything that
@@ -326,6 +337,7 @@ class CbLimitedAdmin(models.AbstractModel):
             ('default_user', self._cb_step_default_user),
             ('customer_account', self._cb_step_customer_account),
             ('attachment_storage', self._cb_step_attachment_storage),
+            ('report_style', self._cb_step_report_style),
             ('members', lambda: self._cb_step_members(group, tech_ids)),
             ('website_groups', self._cb_step_website_groups),
             ('admins', self._cb_step_admins),
@@ -554,6 +566,122 @@ class CbLimitedAdmin(models.AbstractModel):
                 "continues (limit: %s per boot, see ATTACHMENTS_MIGRATE_LIMIT).",
                 len(remaining), ATTACHMENTS_MIGRATE_LIMIT)
         return migrated
+
+    def _cb_step_report_style(self):
+        """Give ``web.report_assets_common`` back the stylesheet it needs.
+
+        The bundle lists ``web/static/asset_styles_company_report.scss``
+        (``addons/web/__manifest__.py``), a path that is **not** part of the
+        source tree: ``addons/web/data/report_layout.xml`` creates an
+        ``ir.attachment`` with that URL, and ``res.company._get_asset_style_b64``
+        fills it with the SCSS generated from the companies' document layout.
+
+        On a deployment without a volume that attachment is exactly as fragile
+        as an upload — and worse, ``deploy/filestore_check.py`` deletes the row
+        (its URL does not start with ``/web/assets/``, so it was classified as
+        an upload) and ``res.company._update_asset_style()`` never recreates it,
+        because it starts with ``env.ref(...)`` and gives up when the xml id is
+        gone. From then on the stylesheet bundle cannot be compiled and Odoo
+        serves its fallback:
+
+            A css error occured, using an old style to render this page
+
+        — a red band on top of the document layout preview and of **every**
+        report, PDFs included (``assetsbundle.py``, ``Bundle.css``).
+
+        The content is derived from the database, so it can simply be rebuilt:
+        re-create the row (and its xml id) when it is gone, rewrite the bytes
+        when they are unreadable, and drop the compiled bundles so the next page
+        view serves a clean stylesheet. Runs after ``attachment_storage``, i.e.
+        with ``ir_attachment.location`` already on ``db``.
+        """
+        env = self.env
+        attachments = env['ir.attachment'].sudo()
+
+        try:
+            datas = env['res.company'].sudo()._get_asset_style_b64()
+        except Exception:                    # noqa: BLE001 — one step, not the boot
+            _logger.warning(
+                "cb_dev_guard: could not regenerate %s (res.company."
+                "_get_asset_style_b64 failed) — the reports keep Odoo's "
+                "fallback stylesheet.", REPORT_STYLE_ASSET_URL)
+            return False
+        if not datas:
+            return False
+
+        attachment = attachments.search([
+            ('url', '=', REPORT_STYLE_ASSET_URL),
+            ('type', '=', 'binary'),
+        ], limit=1)
+
+        if attachment:
+            try:
+                current = attachment.datas
+            except Exception:                # noqa: BLE001 — file gone, that is why
+                current = None
+            if current == datas:
+                return False
+
+        outcome = None
+        try:
+            with env.cr.savepoint():
+                if attachment:
+                    attachment.write({'datas': datas})
+                    outcome = 'rewritten'
+                else:
+                    attachment = attachments.create({
+                        'name': 'res.company.scss',
+                        'type': 'binary',
+                        'mimetype': 'text/scss',
+                        'url': REPORT_STYLE_ASSET_URL,
+                        'datas': datas,
+                    })
+                    self._cb_restore_xmlid(REPORT_STYLE_ASSET_XMLID,
+                                           'ir.attachment', attachment.id)
+                    outcome = 'recreated'
+        except Exception:                    # noqa: BLE001 — one step, not the boot
+            _logger.exception(
+                "cb_dev_guard: could not rebuild %s; the report stylesheet "
+                "stays broken.", REPORT_STYLE_ASSET_URL)
+            return False
+
+        _logger.warning(
+            "cb_dev_guard: %s was %s from the company settings — without it "
+            "web.report_assets_common cannot be compiled and every report, on "
+            "screen and in the PDF, shows 'A css error occured'.",
+            REPORT_STYLE_ASSET_URL, outcome)
+
+        # The broken bundle is cached as an ir.attachment too: dropping the
+        # compiled bundles (Odoo's own API) makes the next page view rebuild
+        # them from the repaired stylesheet.
+        try:
+            attachments.regenerate_assets_bundles()
+        except Exception:                    # noqa: BLE001 — rebuilt on demand
+            _logger.warning(
+                "cb_dev_guard: could not drop the compiled asset bundles; the "
+                "repaired stylesheet still applies on the next cache clear.")
+        return outcome
+
+    def _cb_restore_xmlid(self, xmlid, model, res_id):
+        """Point a (possibly dangling) xml id at ``res_id``, creating it if gone."""
+        module, name = xmlid.split('.', 1)
+        data = self.env['ir.model.data'].sudo()
+        record = data.search([
+            ('module', '=', module),
+            ('name', '=', name),
+            ('model', '=', model),
+        ], limit=1)
+        if record:
+            if record.res_id != res_id:
+                record.write({'res_id': res_id})
+            return record
+        return data.create({
+            'module': module,
+            'name': name,
+            'model': model,
+            'res_id': res_id,
+            'noupdate': True,
+        })
 
     def _cb_step_members(self, group, tech_ids):
         """``group_tech_admin`` holds the technical administrator, nobody else."""
