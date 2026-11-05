@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.6.0',
+    'version': '17.0.1.6.1',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -100,6 +100,12 @@ For automated deployments there is an optional shortcut, the variable
 of logins for which the box is ticked on every boot. Leave it unset and the
 module grants nothing by itself — the interface is the normal way.
 
+A database can also be *broken* in ways no policy can express: if the
+``base.default_user`` row was deleted while its XML-ID survived, every module
+that updates that template (``im_livechat``, ``mail_bot``, ``hr``, …) fails
+with "Cannot update missing record 'base.default_user'". The policy recreates
+the record the way `base` declares it, so the next install works.
+
 ``GET /cb_dev_guard/whoami`` answers "why does this administrator see
 that?": for the account asking, the groups it holds, the state of each guarded
 group, the Settings menus it can reach, the users and counts it actually sees,
@@ -138,7 +144,9 @@ restoring the module and upgrading it brings them back.
     'website': 'https://www.careerbookpro.com',
     'category': 'Hidden',
     'license': 'LGPL-3',
-    'depends': ['base', 'web', 'base_setup'],
+    # `auth_signup` is a bootstrap module (installed in every database): the
+    # Settings view below relaxes one of its fields, so it must be there.
+    'depends': ['base', 'web', 'base_setup', 'auth_signup'],
     'auto_install': True,
     'uninstall_hook': 'uninstall_hook',
     'installable': True,

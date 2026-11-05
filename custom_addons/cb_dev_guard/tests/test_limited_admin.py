@@ -12,6 +12,7 @@ them is what stops a different kind of attempt:
 """
 
 import os
+import re
 from unittest.mock import patch
 
 from odoo import Command
@@ -384,6 +385,44 @@ class TestLimitedAdmin(TransactionCase):
         view = self.env.ref('base_setup.res_config_settings_view_form')
         arch = self.env['res.config.settings'].get_view(view.id, 'form')['arch']
         self.assertIn('groups="cb_dev_guard.group_tech_admin"', arch)
+
+    # ------------------------------------------------------------------
+    # repairs the policy performs on a broken database (17.0.1.6.1)
+    # ------------------------------------------------------------------
+    def test_missing_default_user_is_recreated(self):
+        """`base.default_user` deleted + XML-ID left behind breaks installs."""
+        data = self.env['ir.model.data'].sudo().search([
+            ('module', '=', 'base'), ('name', '=', 'default_user')], limit=1)
+        self.assertTrue(data, "the test database must have the template user")
+        # Simulate a hard delete from the SQL side: the row is gone, its
+        # XML-ID still points at the old id.
+        data.write({'res_id': self.env['res.users'].sudo().search(
+            [], order='id desc', limit=1).id + 1000})
+        self.assertFalse(self.env.ref('base.default_user').exists())
+
+        changes = self.policy.cb_apply()
+        self.assertIn('default_user', changes)
+        template = self.env.ref('base.default_user')
+        self.assertTrue(template.exists())
+        self.assertEqual(template.login, 'default')
+        self.assertFalse(template.active)
+        self.assertTrue(template.has_group('base.group_user'))
+
+    def test_existing_default_user_is_left_alone(self):
+        template = self.env.ref('base.default_user')
+        self.assertNotIn('default_user', self.policy.cb_apply())
+        self.assertEqual(self.env.ref('base.default_user'), template)
+
+    def test_customer_account_is_never_required(self):
+        """A required field in a hidden block blocks every Settings save."""
+        view = self.env.ref('base_setup.res_config_settings_view_form')
+        arch = self.env['res.config.settings'].with_user(
+            self.tech_admin).get_view(view.id, 'form')['arch']
+        tags = re.findall(r'<field name="auth_signup_uninvited"[^>]*>', arch)
+        self.assertTrue(tags, "the Customer Account field must be in the view")
+        for tag in tags:
+            self.assertNotIn('required="True"', tag,
+                             "a hidden required field makes Settings unsavable")
 
     # ------------------------------------------------------------------
     # fail-safe behaviour

@@ -483,6 +483,28 @@ app, and afterwards verifies with Odoo's own visibility computation that a real
 Settings administrator can still see Settings — logging the blocking ancestor
 by name if not.
 
+**Two repairs for a broken database** (17.0.1.6.1):
+
+* **`base.default_user` recreated.** If that row was hard-deleted while its
+  XML-ID survived, every module that updates the template — `im_livechat`,
+  `mail_bot`, `hr`, `account`, … — fails with
+  `Cannot update missing record 'base.default_user'`, so apps like
+  `cb_no_chatbot` (which pulls `im_livechat`) cannot be installed at all; and
+  `res.users._default_groups` returns nothing, so newly created users start
+  with no groups. The policy recreates the record exactly as `base` declares
+  it (name *Default User Template*, login `default`, inactive, in *Internal
+  User*), re-points the XML-ID at it and logs a warning. Modules that own
+  extra groups on that template re-add them on their next `-u`.
+* **No required field inside a hidden Settings block.** `auth_signup`,
+  `website` and `sale` all declare the *Customer Account* field
+  (`auth_signup_uninvited`) as `required="True"`, and it lives inside blocks a
+  limited administrator may not see (Website, Sales, Permissions). The client
+  therefore never loads a value for it and **every save of the Settings page is
+  refused** with `Invalid fields: Customer Account` — which is what made the
+  whole Settings app unclickable for a limited administrator. A view applied
+  last (`priority=99`) drops `required` on every copy of the field; it is a
+  computed value, so it is never empty for the accounts that do see it.
+
 **Fail-safe rules**, because a hidden menu is worse than a visible one:
 
 * if the account `me@shadyjad.com` cannot be found, the policy applies
