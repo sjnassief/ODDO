@@ -11,13 +11,14 @@ them is what stops a different kind of attempt:
   the UI match (Apps, Technical, Website) and that a restart cannot undo.
 """
 
+import os
 from unittest.mock import patch
 
 from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
-from ..models import cb_tech_admin
+from ..models import cb_limited_admin, cb_tech_admin
 
 TECH_LOGIN = 'me@shadyjad.com'
 
@@ -171,6 +172,61 @@ class TestLimitedAdmin(TransactionCase):
             self.env['res.users'].with_user(self.tech_admin).browse(
                 self.other.id).write({'login': 'renamed@example.com'})
         self.assertEqual(self.other.login, 'renamed@example.com')
+
+    # ------------------------------------------------------------------
+    # fail-safe behaviour
+    # ------------------------------------------------------------------
+    def test_missing_technical_administrator_hides_nothing(self):
+        """No technical administrator means no policy at all.
+
+        The menus are only offered to ``group_tech_admin``; hiding them while
+        that group is empty would hide them from everybody, and nobody could
+        give them back from the interface.
+        """
+        with patch.object(cb_limited_admin, 'tech_admin_ids', lambda env: []):
+            self.assertEqual(self.policy.cb_apply(), {})
+        self.assertEqual(self.env.ref('base.menu_management').groups_id,
+                         self.group_tech)
+
+    def test_one_failing_step_does_not_stop_the_others(self):
+        self.policy.cb_restore()        # back to stock Odoo
+        with patch.object(cb_limited_admin.CbLimitedAdmin, '_cb_step_menus',
+                          side_effect=ValueError('boom')):
+            changes = self.policy.cb_apply()
+        self.assertNotIn('menus', changes)
+        # another step still ran: the create/unlink bits were removed again
+        self.assertIn('res_users_access', changes)
+        self.assertEqual(self.env.ref('base.menu_management').groups_id,
+                         self.group_system)
+
+    def test_environment_kill_switch_restores_the_records(self):
+        with patch.dict(os.environ, {cb_limited_admin.POLICY_ENV_VAR: '0'}):
+            changes = self.policy.cb_apply()
+            self.assertIn('apps_menu', changes)
+            self.assertEqual(self.env.ref('base.menu_management').groups_id,
+                             self.group_system)
+            self.assertTrue(
+                self.env.ref('base.access_res_users_group_erp_manager').perm_create)
+            # idempotent: nothing left to restore
+            self.assertEqual(self.policy.cb_apply(), {})
+
+    def test_parameter_kill_switch_restores_the_records(self):
+        self.env['ir.config_parameter'].sudo().set_param(
+            cb_limited_admin.POLICY_PARAM, '0')
+        changes = self.policy.cb_apply()
+        self.assertIn('apps_menu', changes)
+        self.assertEqual(self.env.ref('base.menu_management').groups_id,
+                         self.group_system)
+
+    def test_uninstall_restores_the_base_values(self):
+        from ..hooks import restore_original_records
+        changes = restore_original_records(self.env)
+        self.assertIn('apps_menu', changes)
+        self.assertIn('technical_menu', changes)
+        self.assertEqual(self.env.ref('base.menu_custom').groups_id,
+                         self.env.ref('base.group_no_one'))
+        self.assertTrue(
+            self.env.ref('base.access_res_users_group_erp_manager').perm_unlink)
 
     # ------------------------------------------------------------------
     # website

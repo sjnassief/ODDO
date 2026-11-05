@@ -12,5 +12,5 @@
         the deploy entrypoint — `odoo -u cb_dev_guard` on every boot — repair
         whatever a later module update changed.
     -->
-    <function model="cb.limited.admin" name="cb_apply"/>
+    <function model="cb.limited.admin" name="cb_apply_safe"/>
 </odoo>
