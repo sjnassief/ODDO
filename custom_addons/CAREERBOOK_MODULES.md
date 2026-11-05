@@ -502,8 +502,31 @@ by name if not.
   therefore never loads a value for it and **every save of the Settings page is
   refused** with `Invalid fields: Customer Account` — which is what made the
   whole Settings app unclickable for a limited administrator. A view applied
-  last (`priority=99`) drops `required` on every copy of the field; it is a
-  computed value, so it is never empty for the accounts that do see it.
+  last drops `required` on every copy of the field; it is a computed value, so
+  it is never empty for the accounts that do see it.
+
+  **Where "last" has to live is not obvious** (17.0.1.6.2). The first attempt
+  inherited `base_setup.res_config_settings_view_form` with `priority=99` and
+  broke *every* Settings page with `ValueError: Element '<xpath
+  expr="//field[@name='auth_signup_uninvited']">' cannot be located in parent
+  view`: Odoo combines inherited views with a depth-first walk
+  (`ir.ui.view._combine`, `queue.appendleft`), so **a child of base_setup's
+  view runs before a sibling of it whatever its priority** — and `website`'s
+  view is the sibling that deletes `auth_signup`'s copy of the field. The relax
+  view now inherits `base.res_config_settings_view_form` itself (a sibling,
+  `priority=999`, hence applied after `base_setup` 0, `sale` 10, `auth_signup`
+  16 and `website` 20), and its xpath has a second arm —
+  `//field[@name='auth_signup_uninvited'] | //form` — so a module that renames
+  or removes the field can never make the whole page unloadable again.
+
+  `deploy/check_settings_view.py` replays that ordering from the XML in the
+  repository (no database needed) and prints, per scenario, the order in which
+  the views are applied and whether each of our xpaths still matches. Run it
+  before any change to a Settings view:
+
+  ```sh
+  python3 deploy/check_settings_view.py
+  ```
 
 **Fail-safe rules**, because a hidden menu is worse than a visible one:
 

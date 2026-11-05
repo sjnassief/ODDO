@@ -20,11 +20,25 @@
     <record id="view_general_configuration_limited_admin" model="ir.ui.view">
         <field name="name">res.config.settings.form.limited.admin</field>
         <field name="model">res.config.settings</field>
-        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
-        <!-- Applied LAST: `auth_signup` (priority 16), `website` (20) and
-             `sale` (10) each add their own copy of the field below, and
-             website even deletes auth_signup's copy. -->
-        <field name="priority" eval="99"/>
+        <!-- Inherits `base.res_config_settings_view_form`, i.e. it is a
+             *sibling* of base_setup's, website's and sale's views — not a
+             child of base_setup's. Odoo combines inherited views with a
+             depth-first walk where a view's children run before the next
+             sibling (ir_ui_view._combine: `queue.appendleft`), so a child of
+             base_setup's view runs *before* website's view whatever its
+             priority — and website's view is the one that re-adds the
+             "Customer Account" field after deleting auth_signup's copy.
+             Measured with that (wrong) inheritance, from
+             `deploy/check_settings_view.py`:
+
+                 base_setup -> auth_signup -> website (removes the field)
+                 -> cb_dev_guard  =>  "cannot be located in parent view"
+
+             As a sibling with a higher priority than everybody else
+             (base_setup 0, sale 10, auth_signup 16, website 20), every copy
+             of the field exists by the time these specs are applied. -->
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="priority" eval="999"/>
         <field name="arch" type="xml">
             <xpath expr="//setting[@id='invite_users_setting']" position="attributes">
                 <attribute name="groups">cb_dev_guard.group_tech_admin</attribute>
@@ -44,7 +58,11 @@
                  sure settings can be saved". Dropping `required` is the
                  narrower fix: the field is computed, so it is never empty
                  for the accounts that do see it. -->
-            <xpath expr="//field[@name='auth_signup_uninvited']" position="attributes">
+            <!-- The second arm (`| //form`) always matches, so this spec can
+                 never make the whole Settings page unloadable if a module
+                 renames or removes the field: it then simply does nothing.
+                 (`required` on a <form> node is ignored by the client.) -->
+            <xpath expr="//field[@name='auth_signup_uninvited'] | //form" position="attributes">
                 <attribute name="required">False</attribute>
             </xpath>
         </field>
