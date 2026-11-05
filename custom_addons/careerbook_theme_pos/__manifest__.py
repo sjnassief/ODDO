@@ -1,11 +1,17 @@
 # -*- coding: utf-8 -*-
 {
     "name": "CareerBook Theme — Point of Sale",
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.0.1",
     "summary": "Uses the CareerBook wordmark in the Point of Sale header.",
     "description": """
 CareerBook POS branding bridge
 ==============================
+
+17.0.1.0.1 — the logo rule used a bare ``min(230px, 28vw)``. libsass treats
+``min()`` as its own function and aborts the *whole* POS bundle with
+"Incompatible units: 'vw' and 'px'", so the Point of Sale rendered with no
+stylesheet at all ("A css error occured, using an old style to render this
+page"). The value is now interpolated, which keeps it a CSS function.
 
 The Point of Sale has its own asset bundle, separate from the backend bundle.
 This small auto-installed bridge replaces its stock Odoo header logo with the

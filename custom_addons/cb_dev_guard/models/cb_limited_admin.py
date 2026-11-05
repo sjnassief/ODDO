@@ -146,6 +146,12 @@ ADMINS_ENV_VAR = 'ODOO_CB_ADMINS'
 #: instead — see ``cb_strip_revoked_groups``.
 SYSTEM_LOGINS = ('public', 'default', 'portaltemplate', '__system__')
 
+#: The template every new internal user is copied from. Odoo declares it in
+#: ``base/data/res_users_data.xml`` and dozens of modules keep updating it, so
+#: a database where the row was hard-deleted cannot install anything that
+#: touches it ("Cannot update missing record 'base.default_user'").
+DEFAULT_USER_XMLID = 'base.default_user'
+
 
 def _configured_admin_logins(env):
     """Logins that must be limited administrators, from the env and the param."""
@@ -254,6 +260,9 @@ class CbLimitedAdmin(models.AbstractModel):
 
         changes = {}
         steps = (
+            # Before anything else: every later step (and every module install)
+            # assumes the default-user template exists.
+            ('default_user', self._cb_step_default_user),
             ('members', lambda: self._cb_step_members(group, tech_ids)),
             ('website_groups', self._cb_step_website_groups),
             ('admins', self._cb_step_admins),
@@ -290,6 +299,62 @@ class CbLimitedAdmin(models.AbstractModel):
     # ------------------------------------------------------------------
     # Steps (each one idempotent and cheap when the database is clean)
     # ------------------------------------------------------------------
+    def _cb_step_default_user(self):
+        """Recreate ``base.default_user`` when its row was deleted.
+
+        Base declares that template in ``base/data/res_users_data.xml`` and
+        dozens of modules keep *updating* it (``im_livechat``, ``mail_bot``,
+        ``hr``, ``account``, …). Delete the row while its XML-ID survives and
+        every one of those updates aborts with::
+
+            Exception: Cannot update missing record 'base.default_user'
+
+        which is what made ``im_livechat`` — a dependency of ``cb_no_chatbot``
+        — impossible to install, and what silently left every new user without
+        default groups (``res.users._default_groups`` reads that template).
+
+        Repaired from code, not from a database script: the record is created
+        the way base declares it, the XML-ID is pointed back at it, and the
+        groups the other modules own are re-added by their next update.
+        """
+        env = self.env
+        data = env['ir.model.data'].sudo()
+        users = env['res.users'].sudo().with_context(active_test=False)
+        xid = data.search([
+            ('module', '=', 'base'),
+            ('name', '=', 'default_user'),
+            ('model', '=', 'res.users'),
+        ], limit=1)
+        if xid and xid.res_id and users.browse(xid.res_id).exists():
+            return False
+
+        template = users.search([('login', '=', 'default')], limit=1)
+        if not template:
+            template = users.create({
+                'name': 'Default User Template',
+                'login': 'default',
+                'active': False,
+                # base/security/base_groups.xml gives the template this group;
+                # the rest come from the modules that own them.
+                'groups_id': [Command.set([env.ref('base.group_user').id])],
+            })
+        if xid:
+            xid.write({'res_id': template.id})
+        else:
+            data.create({
+                'module': 'base',
+                'name': 'default_user',
+                'model': 'res.users',
+                'res_id': template.id,
+                'noupdate': True,
+            })
+        _logger.warning(
+            "cb_dev_guard: %s was missing (its XML-ID pointed at a deleted "
+            "row) — recreated as user %s. Modules that keep updating that "
+            "template re-add their own groups on their next update.",
+            DEFAULT_USER_XMLID, template.id)
+        return template.id
+
     def _cb_step_members(self, group, tech_ids):
         """``group_tech_admin`` holds the technical administrator, nobody else."""
         if set(group.users.ids) == tech_ids:

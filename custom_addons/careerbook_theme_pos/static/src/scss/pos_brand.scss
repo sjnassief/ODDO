@@ -5,7 +5,13 @@
 .pos-topheader .cb-pos-logo {
     width: auto;
     height: 72% !important;
-    max-width: min(230px, 28vw);
+    // NB: a bare `min(px, vw)` is evaluated by libsass as *its own* min()
+    // function, which aborts the whole assets bundle with
+    // "Incompatible units: 'vw' and 'px'" — the POS then renders unstyled
+    // behind "A css error occured, using an old style to render this page".
+    // Interpolation keeps it a plain CSS function (same trick as
+    // careerbook_theme/../cb_landing/landing.scss).
+    max-width: #{"min(230px, 28vw)"};
     object-fit: contain;
     object-position: left center;
     cursor: default;

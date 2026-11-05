@@ -21,12 +21,31 @@
         <field name="name">res.config.settings.form.limited.admin</field>
         <field name="model">res.config.settings</field>
         <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <!-- Applied LAST: `auth_signup` (priority 16), `website` (20) and
+             `sale` (10) each add their own copy of the field below, and
+             website even deletes auth_signup's copy. -->
+        <field name="priority" eval="99"/>
         <field name="arch" type="xml">
             <xpath expr="//setting[@id='invite_users_setting']" position="attributes">
                 <attribute name="groups">cb_dev_guard.group_tech_admin</attribute>
             </xpath>
             <xpath expr="//block[@id='user_default_rights']" position="attributes">
                 <attribute name="groups">cb_dev_guard.group_tech_admin</attribute>
+            </xpath>
+            <!-- "Customer Account" (``auth_signup_uninvited``) is declared
+                 `required="True"` by auth_signup, website and sale. It sits
+                 inside a block a limited administrator may not see (Website,
+                 Sales, Permissions), so the client never loads a value for it
+                 and *every* save of the page is refused with
+                 "Invalid fields: Customer Account" — which is why nothing in
+                 Settings could be opened. Odoo's own comment in
+                 website/views/res_config_settings_views.xml says the same
+                 thing: the setting "must not be in the view at all to make
+                 sure settings can be saved". Dropping `required` is the
+                 narrower fix: the field is computed, so it is never empty
+                 for the accounts that do see it. -->
+            <xpath expr="//field[@name='auth_signup_uninvited']" position="attributes">
+                <attribute name="required">False</attribute>
             </xpath>
         </field>
     </record>
