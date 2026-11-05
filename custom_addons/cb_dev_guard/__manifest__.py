@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.7.0',
+    'version': '17.0.1.8.0',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -173,6 +173,43 @@ the protection is meant to stop. Direct server / database access (psql,
 the Odoo shell, an ssh session) obviously stands outside this protection —
 anybody with those credentials can read or change anything.
 
+Two defects this database could not shake off (17.0.1.8.0)
+----------------------------------------------------------------
+
+**"A css error occured, using an old style to render this page."** A red band
+on top of every report — the document layout preview, and every PDF. The report
+stylesheet bundle lists ``web/static/asset_styles_company_report.scss``, which
+is not a file of the source tree: ``web`` keeps it in an ``ir.attachment`` and
+``res.company._get_asset_style_b64()`` derives its content from the companies'
+document layout. Without a volume the deploy wipes the filestore, so the file
+under that attachment disappears; ``deploy/filestore_check.py`` then deleted the
+row as well, and Odoo served its fallback stylesheet. Since 17.0.1.8.0
+
+* the boot rewrites that attachment from the database
+  (``models/cb_limited_admin.py``, step ``report_style``), restores its xml id
+  (``web.asset_styles_company_report``) and drops the compiled bundles;
+* ``deploy/filestore_check.py`` never deletes an attachment whose URL is a
+  stylesheet/script source, only compiled ``/web/assets/...`` bundles.
+
+**"Invalid fields: Customer Account."** Every save of the Settings page was
+refused, on every tab. The field ``auth_signup_uninvited`` is declared
+``required="True"`` by ``auth_signup`` and again by ``sale``, and ``website``
+turns it into a computed field — so ``default_get`` alone could not fill it, and
+the web client refuses to save a record that has a required field empty, whether
+that field is on screen or not (``record.js``, ``_checkValidity``). Since
+17.0.1.8.0 ``res.config.settings`` gives the field a value in ``default_get``,
+in ``onchange`` and in ``create`` (``models/res_config_settings.py``), which is
+the only place that can put one in the record the client checks. Patching the
+arch was the previous attempt and could not work: Odoo applies an
+``attributes`` spec to a single node, and the xpath's ``| //form`` alternative
+matched the form root itself.
+
+The Settings page is also **whole** again: the "Invite New Users" box and the
+"Default Access Rights" block are no longer hidden from a limited
+administrator. Nothing is weakened by that — creating or deleting a user is
+refused by the access rights (``security/cb_dev_guard_security.xml``), which is
+where it belongs.
+
 Orphaned menus
 --------------
 It also reconciles the database with the addons path at every boot. A module
@@ -186,8 +223,9 @@ restoring the module and upgrading it brings them back.
     'website': 'https://www.careerbookpro.com',
     'category': 'Hidden',
     'license': 'LGPL-3',
-    # `auth_signup` is a bootstrap module (installed in every database): the
-    # Settings view below relaxes one of its fields, so it must be there.
+    # `auth_signup` is a bootstrap module (installed in every database) and it
+    # owns `auth_signup_uninvited`, the field `models/res_config_settings.py`
+    # keeps non-empty so the Settings page can be saved.
     'depends': ['base', 'web', 'base_setup', 'auth_signup'],
     'auto_install': True,
     'uninstall_hook': 'uninstall_hook',

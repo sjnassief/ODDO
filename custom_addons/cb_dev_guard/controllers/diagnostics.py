@@ -69,6 +69,7 @@ class CbDiagnostics(http.Controller):
             'settings_app': {},
             'users': {},
             'actions': {},
+            'customer_account': {},
         }
 
         for xmlid in GROUPS_TO_REPORT:
@@ -125,5 +126,71 @@ class CbDiagnostics(http.Controller):
             payload['settings_app']['form_error'] = str(
                 error).strip().splitlines()[0]
 
+        payload['customer_account'] = self._customer_account_report(env)
+
         _logger.info("cb_dev_guard: diagnostics asked by %s", user.login)
         return request.make_json_response(payload)
+
+    # ------------------------------------------------------------------
+    # "Invalid fields: Customer Account"
+    # ------------------------------------------------------------------
+    _CUSTOMER_ACCOUNT = 'auth_signup_uninvited'
+
+    def _customer_account_report(self, env):
+        """Everything needed to explain the ``Invalid fields`` toast.
+
+        The toast is raised by the **client** while saving
+        (``addons/web/static/src/model/relational_model/record.js``,
+        ``_checkValidity``): a required field of the view has an empty value in
+        the record it holds, whether that field is visible or not. What matters
+        is therefore (1) whether the field is in *this* user's merged arch,
+        (2) whether it is required there, and (3) what the server puts in the
+        record it hands over — ``default_get`` and ``onchange``.
+        """
+        report = {
+            'field_exists': False,
+            'field_required_by_the_model': None,
+            'copies_in_the_settings_view': None,
+            'required_copies_in_the_settings_view': None,
+            'stored_parameter': env['ir.config_parameter'].sudo().get_param(
+                'auth_signup.invitation_scope'),
+            'default_get': None,
+            'onchange': None,
+            'error': None,
+        }
+        settings = env['res.config.settings']
+        field = settings._fields.get(self._CUSTOMER_ACCOUNT)
+        if field is None:
+            report['error'] = 'the field does not exist in this database'
+            return report
+        report['field_exists'] = True
+        report['field_required_by_the_model'] = bool(field.required)
+
+        try:
+            arch = settings.get_view(view_type='form')['arch']
+            report['copies_in_the_settings_view'] = arch.count(
+                "name=\"%s\"" % self._CUSTOMER_ACCOUNT)
+            report['required_copies_in_the_settings_view'] = sum(
+                1 for chunk in arch.split('<field ') if 'auth_signup_uninvited' in chunk
+                and 'required="True"' in chunk)
+        except Exception as error:                    # noqa: BLE001 — report it
+            report['error'] = 'get_view: %s' % str(error).strip().splitlines()[0]
+
+        try:
+            values = settings.default_get([self._CUSTOMER_ACCOUNT])
+            report['default_get'] = values.get(self._CUSTOMER_ACCOUNT)
+        except Exception as error:                    # noqa: BLE001 — report it
+            report['default_get'] = 'error: %s' % str(error).strip().splitlines()[0]
+
+        try:
+            values = settings.default_get([self._CUSTOMER_ACCOUNT])
+            result = settings.onchange(
+                values, [], {self._CUSTOMER_ACCOUNT: {}})
+            report['onchange'] = (result.get('value') or {}).get(
+                self._CUSTOMER_ACCOUNT)
+        except Exception as error:                    # noqa: BLE001 — report it
+            report['onchange'] = 'error: %s' % str(error).strip().splitlines()[0]
+
+        report['ok'] = (bool(report['default_get'])
+                        and report['default_get'] != 'error')
+        return report

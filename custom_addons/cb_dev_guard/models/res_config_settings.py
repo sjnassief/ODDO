@@ -47,19 +47,25 @@ class ResConfigSettings(models.TransientModel):
 
         ``auth_signup`` declares ``auth_signup_uninvited`` as
         ``required="True"`` (``sale`` re-declares it the same way), and the
-        client refuses to save the Settings page while a required field is
+        web client refuses to save the Settings page while a required field is
         empty — ``Invalid fields: Customer Account``, on **every** tab, because
-        all the apps of the Settings page are one record. Odoo's own code reads
-        that value straight from the system parameter and does not validate it,
-        so an empty or unknown ``auth_signup.invitation_scope`` reaches the
-        client untouched. This override coerces it back to a value the radio can
-        show, after ``cb.limited.admin`` has already repaired the stored
-        parameter — belt and braces, because the parameter stays editable by
-        hand from the interface.
+        all the apps of the Settings page are one record. There is no server
+        side check to blame: the toast is raised by the client itself
+        (``addons/web/static/src/model/relational_model/record.js``,
+        ``_checkValidity``), which looks at the *record in memory*, whatever the
+        field is visible or not.
 
-        ``website`` re-declares the field as *computed* (``config_parameter =
-        False``); there it computes its own fallback ('b2b'), so this override
-        must not invent a value for it.
+        The value therefore has to be non-empty **in the record the client
+        builds**, and that record is ``default_get`` + ``onchange``. Both are
+        covered here and in ``onchange`` below, and ``create`` repairs the
+        value once more in case the client sends it empty anyway.
+
+        ``website`` turns the field into a computed one
+        (``addons/website/models/res_config_settings.py:87``,
+        ``config.website_id.auth_signup_uninvited or 'b2b'``), so it has no
+        ``config_parameter`` left to read and ``default_get`` alone used to
+        leave the field out of the record entirely — which is exactly the
+        toast this account kept getting.
         """
         values = super().default_get(fields)
         name = 'auth_signup_uninvited'
@@ -68,15 +74,77 @@ class ResConfigSettings(models.TransientModel):
             return values
         if values.get(name) in self.CUSTOMER_ACCOUNT_VALUES:
             return values
-        if values.get(name) is None and account.compute:
-            return values                  # `website`: the compute decides
         values[name] = self._cb_customer_account_fallback(account)
         return values
+
+    def onchange(self, values, field_names, fields_spec):
+        """Same value again in the record the client keeps after an onchange.
+
+        ``default_get`` only seeds the record: every edit of the page sends the
+        whole thing back through ``onchange``, and a field the client did not
+        get a value for stays empty — and blocks the save — even though it is
+        invisible on that tab.
+        """
+        result = super().onchange(values, field_names, fields_spec)
+        name = 'auth_signup_uninvited'
+        account = self._fields.get(name)
+        if not account:
+            return result
+        returned = result.get('value') or {}
+        if returned.get(name) in self.CUSTOMER_ACCOUNT_VALUES:
+            return result
+        if name in returned or (fields_spec and name in fields_spec):
+            returned[name] = self._cb_customer_account_fallback(account)
+            result['value'] = returned
+        return result
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Last line of defence, for a client that sends the field empty.
+
+        Only a value that is *there* and empty is repaired: adding the key to a
+        save that never mentioned the field would rewrite
+        ``auth_signup.invitation_scope`` (or the website's own value) on settings
+        pages that do not even show it.
+        """
+        account = self._fields.get('auth_signup_uninvited')
+        if account:
+            for values in vals_list:
+                if 'auth_signup_uninvited' in values \
+                        and not values['auth_signup_uninvited']:
+                    values['auth_signup_uninvited'] = \
+                        self._cb_customer_account_fallback(account)
+        return super().create(vals_list)
 
     #: Values `auth_signup` accepts for the *Customer Account* field.
     CUSTOMER_ACCOUNT_VALUES = ('b2b', 'b2c')
 
+    #: Name of the system parameter the field reads when it has one.
+    CUSTOMER_ACCOUNT_PARAMETER = 'auth_signup.invitation_scope'
+
     def _cb_customer_account_fallback(self, field):
-        """A value that field can display: its own default, else 'b2c'."""
-        default = field.default(self) if field.default else 'b2c'
-        return default if default in self.CUSTOMER_ACCOUNT_VALUES else 'b2c'
+        """A value that field can display — never ``None``, never a stranger."""
+        allowed = self.CUSTOMER_ACCOUNT_VALUES
+
+        # `website` computes the field over the current website, and its
+        # selection is `website.auth_signup_uninvited or 'b2b'`.
+        website_model = self.env.get('website')
+        if website_model is not None:
+            try:
+                website = website_model.get_current_website()
+                candidate = website.auth_signup_uninvited if website else False
+            except Exception:                     # noqa: BLE001 — display only
+                candidate = False
+            if candidate in allowed:
+                return candidate
+
+        candidate = self.env['ir.config_parameter'].sudo().get_param(
+            self.CUSTOMER_ACCOUNT_PARAMETER)
+        if candidate in allowed:
+            return candidate
+
+        try:
+            candidate = field.default(self) if field.default else False
+        except Exception:                         # noqa: BLE001 — display only
+            candidate = False
+        return candidate if candidate in allowed else 'b2c'

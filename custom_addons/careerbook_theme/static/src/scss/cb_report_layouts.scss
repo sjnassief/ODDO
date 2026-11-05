@@ -1,0 +1,202 @@
+/**
+ * CareerBook document layouts & invoice extras.
+ *
+ * Loaded from `web.report_assets_common`, the bundle Odoo compiles for reports
+ * — both the on-screen preview of *Configure your document layout* and the PDF
+ * that wkhtmltopdf renders (`ir.actions.report`, `report_type == 'pdf'`). It is
+ * deliberately **not** `web.assets_backend`: the backend stylesheets are not in
+ * the report bundle, which is why the layouts below ship their own rules.
+ *
+ * Plain CSS, no `$o-*` variables: this bundle is also compiled on databases
+ * where the optional modules that define some of those variables are absent,
+ * and a single undefined variable aborts libsass for the whole bundle — the
+ * "A css error occured" banner the customer kept seeing. Colors come from the
+ * company fields and are applied inline by the templates.
+ */
+
+/* -------------------------------------------------------------------------
+ * Shared
+ * ---------------------------------------------------------------------- */
+.o_cb_footer {
+    font-size: 11px;
+    color: #6c757d;
+
+    .cb_footer_rule {
+        height: 3px;
+        margin-bottom: 6px;
+    }
+
+    .cb_footer_text {
+        line-height: 1.35;
+    }
+}
+
+.cb_report_header {
+    .list-unstyled > li {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+}
+
+/* Report tables are Bootstrap tables; these rules only make them printable. */
+.o_report_layout_cb_modern,
+.o_report_layout_cb_compact,
+.o_report_layout_cb_sidebar {
+    .o_main_table {
+        thead th {
+            border-bottom: 2px solid #002244;
+            font-size: 11px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        tbody tr.o_line_section td {
+            background-color: #f2f4f7;
+            font-weight: 700;
+        }
+
+        tbody tr.o_line_note td {
+            color: #6c757d;
+            font-style: italic;
+        }
+    }
+
+    .cb_line_no {
+        color: #9aa4b2;
+        width: 26px;
+    }
+
+    .cb_invoice_block {
+        border-left: 3px solid #00bfa5;
+        padding: 4px 0 4px 10px;
+        font-size: 12px;
+        line-height: 1.45;
+        page-break-inside: avoid;
+    }
+
+    .cb_invoice_block_title {
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        font-size: 10px;
+        color: #4a5568;
+        margin-bottom: 2px;
+    }
+
+    .cb_invoice_bank_name {
+        font-weight: 600;
+    }
+}
+
+/* -------------------------------------------------------------------------
+ * Modern — navy band under the logo, tagline underneath, rule + tagline
+ * ---------------------------------------------------------------------- */
+.cb_header_modern {
+    .cb_header_modern_band {
+        color: #fff;
+        padding: 8px 12px;
+        margin-top: 10px;
+        border-radius: 2px;
+        line-height: 1.3;
+    }
+
+    .cb_header_modern_name {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .cb_header_modern_tagline {
+        display: block;
+        font-size: 11px;
+        opacity: .9;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .cb_header_modern_details {
+        font-size: 12px;
+        padding-top: 10px;
+    }
+}
+
+/* -------------------------------------------------------------------------
+ * Compact — one dense line of company data, thin rule
+ * ---------------------------------------------------------------------- */
+.cb_header_compact {
+    .cb_header_compact_text {
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    .cb_header_compact_rule {
+        height: 2px;
+        margin-top: 6px;
+    }
+}
+
+/* -------------------------------------------------------------------------
+ * Sidebar — the article gets a colored spine, the header stays quiet
+ * ---------------------------------------------------------------------- */
+.cb_header_sidebar {
+    .cb_header_sidebar_title {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+    }
+
+    .cb_header_sidebar_tagline {
+        font-size: 11px;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        color: #6c757d;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .cb_header_sidebar_details {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .cb_header_sidebar_rule {
+        height: 2px;
+        margin-top: 8px;
+    }
+}
+
+.o_report_layout_cb_sidebar {
+    padding-left: 10px;
+
+    /* wkhtmltopdf ignores CSS on background images of pseudo elements, but a
+     * plain box-shadow-free border is safe on both renderers. */
+    -webkit-box-decoration-break: clone;
+}
+
+/* -------------------------------------------------------------------------
+ * Right-to-left (Arabic invoices)
+ * ---------------------------------------------------------------------- */
+[dir="rtl"] {
+    .o_report_layout_cb_modern .cb_invoice_block,
+    .o_report_layout_cb_compact .cb_invoice_block,
+    .o_report_layout_cb_sidebar .cb_invoice_block {
+        border-left: 0;
+        border-right: 3px solid #00bfa5;
+        padding: 4px 10px 4px 0;
+    }
+
+    .o_report_layout_cb_sidebar {
+        border-left: 0 !important;
+        border-right: 5px solid #002244;
+        padding-left: 0;
+        padding-right: 10px;
+    }
+}

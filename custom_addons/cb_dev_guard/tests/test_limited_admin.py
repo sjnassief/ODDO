@@ -697,3 +697,141 @@ class TestLimitedAdmin(TransactionCase):
                       "the entrypoint must export PYTHONPATH for the helpers")
         for name in ('filestore_check.py', 'asset_check.py'):
             self.assertIn(name, script)
+
+    # ------------------------------------------------------------------
+    # the Customer Account field, whatever module computed it
+    # ------------------------------------------------------------------
+    def _customer_account_field(self):
+        field = self.env['res.config.settings']._fields.get(
+            'auth_signup_uninvited')
+        if field is None:
+            self.skipTest("auth_signup is not installed")
+        return field
+
+    def test_customer_account_default_is_filled_even_when_computed(self):
+        """`website` computes the field, so `default_get` cannot read a parameter.
+
+        That is the production case: `auth_signup_uninvited` is required (three
+        copies in the Settings arch: auth_signup, sale, website) and its value is
+        computed, so the record the client builds had *no* value at all and every
+        save was refused with "Invalid fields: Customer Account".
+        """
+        self._customer_account_field()
+        values = self.env['res.config.settings'].default_get(
+            ['auth_signup_uninvited'])
+        self.assertIn(values.get('auth_signup_uninvited'), ('b2b', 'b2c'))
+
+    def test_customer_account_survives_onchange(self):
+        """The record the client keeps after an edit must carry the value too."""
+        self._customer_account_field()
+        settings = self.env['res.config.settings']
+        values = settings.default_get(['auth_signup_uninvited'])
+        result = settings.onchange(
+            values, [], {'auth_signup_uninvited': {}})
+        self.assertIn((result.get('value') or {}).get('auth_signup_uninvited'),
+                      ('b2b', 'b2c'))
+
+    def test_customer_account_is_repaired_on_create(self):
+        """Last line of defence: a client that sends the field empty."""
+        self._customer_account_field()
+        settings = self.env['res.config.settings'].create(
+            {'auth_signup_uninvited': False})
+        self.assertIn(settings.auth_signup_uninvited, ('b2b', 'b2c'))
+
+    def test_settings_view_no_longer_hides_anything(self):
+        """The whole Settings page is open to a Settings administrator again.
+
+        Only the four power switches stay closed (Apps, Technical, Website
+        theme, user creation), and they are closed by access rights and menu
+        groups — not by hiding a box that would then silently drop whatever the
+        user typed in it.
+
+        The record itself must stay: its xml id is in every deployed database,
+        and Odoo keeps the *old* arch of a record that disappears from a data
+        file — which would leave the two boxes hidden for ever.
+        """
+        view = self.env.ref(
+            'cb_dev_guard.view_general_configuration_limited_admin',
+            raise_if_not_found=False)
+        self.assertTrue(
+            view, "the record is what rewrites the stale arch on upgrade")
+        self.assertEqual(
+            view.arch_db.strip(), '<data/>',
+            "any spec left here would hide a block of the Settings page")
+
+    # ------------------------------------------------------------------
+    # the report stylesheet the bundle cannot compile without
+    # ------------------------------------------------------------------
+    def _report_style_attachment(self):
+        return self.env['ir.attachment'].sudo().search([
+            ('url', '=', cb_limited_admin.REPORT_STYLE_ASSET_URL),
+        ])
+
+    def test_report_style_is_restored_when_the_row_is_gone(self):
+        """Deleting the row broke the report bundle for good.
+
+        ``web.report_assets_common`` lists a stylesheet that only exists as an
+        attachment, and ``res.company._update_asset_style`` starts with
+        ``env.ref('web.asset_styles_company_report')``: once the row *and* its
+        xml id are gone, nothing ever recreates them and every report prints the
+        "A css error occured" fallback of ``Bundle.css``.
+        """
+        attachment = self._report_style_attachment()
+        if not attachment:
+            self.skipTest("web.asset_styles_company_report is not in this db")
+        xmlid = self.env.ref(cb_limited_admin.REPORT_STYLE_ASSET_XMLID,
+                             raise_if_not_found=False)
+        attachment.unlink()
+        if xmlid:
+            xmlid.unlink()
+
+        changes = self.policy.cb_apply()
+        self.assertEqual(changes.get('report_style'), 'recreated')
+
+        restored = self._report_style_attachment()
+        self.assertTrue(restored, "the stylesheet must be back")
+        self.assertTrue(restored.datas, "with content, not only a row")
+        self.assertEqual(
+            self.env.ref(cb_limited_admin.REPORT_STYLE_ASSET_XMLID,
+                         raise_if_not_found=False).res_id,
+            restored.id,
+            "res.company._update_asset_style looks the attachment up by xml id")
+
+    def test_report_style_is_rewritten_when_its_bytes_are_unreadable(self):
+        attachment = self._report_style_attachment()
+        if not attachment:
+            self.skipTest("web.asset_styles_company_report is not in this db")
+        attachment.write({'datas': b'not the company stylesheet'})
+        changes = self.policy.cb_apply()
+        self.assertEqual(changes.get('report_style'), 'rewritten')
+        expected = self.env['res.company'].sudo()._get_asset_style_b64()
+        self.assertEqual(self._report_style_attachment().datas, expected)
+
+    def test_report_style_is_left_alone_when_correct(self):
+        attachment = self._report_style_attachment()
+        if not attachment:
+            self.skipTest("web.asset_styles_company_report is not in this db")
+        self.policy.cb_apply()
+        changes = self.policy.cb_apply()
+        self.assertNotIn('report_style', changes)
+
+    def test_filestore_repair_never_deletes_an_asset_source(self):
+        """Static guard on `deploy/filestore_check.py`.
+
+        The stylesheet lives in an attachment whose URL is neither
+        ``/web/assets/`` nor ``/web/content``; the repair used to classify it as
+        an upload and delete it, which is one of the two ways the red CSS banner
+        appeared. The helper must keep such rows.
+        """
+        module_root = os.path.dirname(os.path.dirname(
+            os.path.abspath(cb_limited_admin.__file__)))
+        repository = os.path.dirname(os.path.dirname(module_root))
+        path = os.path.join(repository, 'deploy', 'filestore_check.py')
+        if not os.path.isfile(path):
+            self.skipTest("the deploy/ folder is not part of this checkout")
+        with open(path, encoding='utf-8') as handle:
+            source = handle.read()
+        self.assertIn('def is_asset_source(', source)
+        self.assertIn('sources = [r for r in missing', source)
+        self.assertIn('source_ids', source,
+                      "asset sources must be excluded from `to_delete`")

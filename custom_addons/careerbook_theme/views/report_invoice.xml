@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The invoice becomes configurable.
+
+        Nine switches on ``res.company`` (set from Settings → Invoicing, see
+        ``views/res_config_settings_views.xml``) rather than nine more templates:
+        a template per combination would be 2^9 of them, and the customer asked
+        for "more options to work with", not for a fork of the report.
+
+        Every patch below lands on a **named** node of
+        ``account.report_invoice_document`` (``name="th_discount"``,
+        ``name="td_taxes"``, ``name="comment"`` …). That matters: Odoo applies
+        an ``attributes``/``before``/``after`` spec to the *first* node its
+        xpath finds (``locate_node`` in ``odoo/tools/template_inheritance.py``),
+        so an unnamed ``//td[2]`` would silently hit the wrong column of the
+        wrong table. ``deploy/check_report_views.py`` replays these specs.
+    -->
+    <data>
+
+        <!-- ================ Discount column ================ -->
+        <template id="report_invoice_cb_options" inherit_id="account.report_invoice_document" priority="99">
+            <xpath expr="//t[@t-set='display_discount']" position="attributes">
+                <attribute name="t-value">any(l.discount for l in o.invoice_line_ids) and o.company_id.cb_invoice_show_discount</attribute>
+            </xpath>
+
+            <!-- ================ Taxes column ================ -->
+            <xpath expr="//th[@name='th_taxes']" position="attributes">
+                <attribute name="t-if">o.company_id.cb_invoice_show_taxes</attribute>
+            </xpath>
+            <xpath expr="//td[@name='td_taxes']" position="attributes">
+                <attribute name="t-if">o.company_id.cb_invoice_show_taxes</attribute>
+            </xpath>
+
+            <!-- ================ Line numbers ================ -->
+            <xpath expr="//th[@name='th_description']" position="before">
+                <th name="cb_th_line_no" t-if="o.company_id.cb_invoice_show_line_numbers"
+                    class="text-end cb_line_no"><span>#</span></th>
+            </xpath>
+            <xpath expr="//td[@name='account_invoice_line_name']" position="before">
+                <td name="cb_td_line_no" t-if="o.company_id.cb_invoice_show_line_numbers"
+                    class="text-end cb_line_no"><span t-out="line_index + 1">1</span></td>
+            </xpath>
+
+            <!-- ================ Amount in words ================ -->
+            <xpath expr="//p[contains(@t-if, 'display_invoice_amount_total_words')]" position="attributes">
+                <attribute name="t-if">o.company_id.display_invoice_amount_total_words and o.company_id.cb_invoice_show_amount_words</attribute>
+            </xpath>
+
+            <!-- ================ Payment terms note ================ -->
+            <xpath expr="//span[@name='payment_term']" position="attributes">
+                <attribute name="t-if">o.invoice_payment_term_id.note and o.company_id.cb_invoice_show_payment_term</attribute>
+            </xpath>
+
+            <!-- ================ QR code ================ -->
+            <xpath expr="//t[@t-set='show_qr']" position="attributes">
+                <attribute name="t-value">o.display_qr_code and o.amount_residual &gt; 0 and o.company_id.cb_invoice_show_qr</attribute>
+            </xpath>
+
+            <!-- ================ Bank / IBAN, then the company note ================ -->
+            <xpath expr="//div[@name='comment']" position="before">
+                <div class="cb_invoice_bank mb-3" name="cb_payment_details"
+                     t-if="o.company_id.cb_invoice_show_bank">
+                    <t t-set="cb_bank" t-value="o.partner_bank_id or o.company_id.bank_ids[:1]"/>
+                    <div t-if="cb_bank" class="cb_invoice_block">
+                        <div class="cb_invoice_block_title">Payment details</div>
+                        <div t-if="cb_bank.bank_id" class="cb_invoice_bank_name">
+                            <span t-out="cb_bank.bank_id.name"/>
+                            <span t-if="cb_bank.bank_id.bic"> · BIC <span t-out="cb_bank.bank_id.bic"/></span>
+                        </div>
+                        <div t-if="cb_bank.acc_number">
+                            <t t-esc="'IBAN' if cb_bank.acc_type == 'iban' else 'Account'"/>:
+                            <span class="fw-bold" t-out="cb_bank.acc_number"/>
+                        </div>
+                        <div t-if="cb_bank.acc_holder_name or cb_bank.partner_id.name">
+                            Holder: <span t-out="cb_bank.acc_holder_name or cb_bank.partner_id.name"/>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+
+            <xpath expr="//div[@name='comment']" position="after">
+                <div class="cb_invoice_block mb-3" name="cb_invoice_terms"
+                     t-if="o.company_id.cb_invoice_show_notes and not is_html_empty(o.company_id.cb_invoice_terms)">
+                    <div class="cb_invoice_block_title">Notes</div>
+                    <div class="justify-text" t-field="o.company_id.cb_invoice_terms"/>
+                </div>
+            </xpath>
+        </template>
+
+    </data>
+</odoo>
