@@ -373,6 +373,41 @@ erase: the account's **contact record** still exists in Contacts, and
 messages it posted in the past keep its author name in the chatter. Tell a
 maintainer if you want those masked as well.
 
+### Limited administrators (17.0.1.4.0)
+
+Every Settings administrator **except** `me@shadyjad.com` is a *limited
+administrator*: they keep the Settings app, the general settings, the users
+list and their own password, and lose every switch that could undo the lock.
+
+| What | How it is enforced |
+|---|---|
+| **Apps** menu, module install / uninstall / upgrade | menu re-pointed to `cb_dev_guard.group_tech_admin` + `ir_module_module.button_*` refuse anybody else |
+| **Technical** menus (server actions, views, sequences, parameters) | menu re-pointed + `base.group_no_one` removed from their account on every boot |
+| **Developer mode** | `?debug=…` swallowed by `ir.http._handle_debug`; the *Developer Tools* block is hidden from the Settings page (CSS class set from `session_info`) |
+| **Creating / deleting users** | `ir.model.access` for `base.group_erp_manager` loses `create` and `unlink`; the technical administrator gets them back through a row on `group_tech_admin`. Odoo then removes the *New* / *Invite* / *Delete* buttons by itself |
+| **Groups, companies, passwords of others, archiving** | the *Access Rights* tab is only rendered for the technical administrator, and `res.users.write` refuses `groups_id`, `login`, `password`, `active`, `share`, `company_id(s)` for anybody else (own password still allowed) |
+| **Website app, website settings, front-end editor** | `website` implies its *designer* group on `base.group_system`, i.e. every Settings user was a website designer. That implication is moved to `group_tech_admin`, so the app menu (declared for `base.group_user`!), the settings block, the *Edit* button and the write access on `website` all disappear for limited administrators |
+
+The policy is **reconciled on every server start and every module update**
+(`models/cb_limited_admin.py`, called from `_register_hook` and from
+`data/limited_admin.xml`), so:
+
+* no list of logins has to be maintained — *limited* is the default, the
+  technical administrator is the exception derived from the login in
+  `models/cb_tech_admin.py`;
+* a group granted by hand, or a `-u website` that re-adds its implication,
+  is undone at the next boot (the change is logged as
+  `cb_dev_guard: limited-administrator policy applied: …`);
+* the *Apps* and *Technical* menus, and the `create`/`unlink` bits on
+  `res.users`, are given back if the module is ever uninstalled
+  (`hooks.py`).
+
+To give somebody the full power on purpose: add them to **CareerBook
+Technical Administrator** (`cb_dev_guard.group_tech_admin`) — and accept that
+it lasts until the next reconciliation, which keeps only the account whose
+login is hard-coded in the module. That is deliberate: the policy is defined
+by source code, not by a checkbox in the database.
+
 **Do not delete the accounts Odoo creates by itself** — `public`,
 `portal_template` / `portaltemplate`, `__system__` (uid 1, OdooBot) and
 `default`. They are referenced by `ir.model.data` and by the portal and

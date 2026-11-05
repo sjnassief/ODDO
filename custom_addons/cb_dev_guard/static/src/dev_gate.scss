@@ -18,3 +18,12 @@
         color: #2c7d55;
     }
 }
+
+// Limited administrators (every Settings user but the technical one) have no
+// business with the "Developer Tools" block of the Settings page: its three
+// links only lead to ?debug=… URLs the server refuses anyway. The class is
+// set by CbDevGateSystray (dev_gate.js) from session_info, so it is per user
+// and never needs a page reload.
+body.cb_no_developer_tools #developer_tool {
+    display: none !important;
+}

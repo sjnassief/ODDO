@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.3.0',
-    'summary': 'Technical-administrator lock: developer mode, app management and security settings; hides that account and orphaned module menus',
+    'version': '17.0.1.4.0',
+    'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
 =========================
@@ -47,6 +47,30 @@ technical administrator — not to the administrator group:
 * a debug mode left in a session by another account is cleared on the next
   request.
 
+Limited administrators
+----------------------
+Settings administrators are administrators, but they are not the technical
+administrator. They keep the Settings app, the general settings and the users
+list; they lose everything that can undo the protection:
+
+* the **Apps** menu — and every install/uninstall/upgrade path behind it;
+* the **Technical** menus (server actions, views, sequences, parameters);
+* **Developer mode**, including the "Developer Tools" block of the Settings
+  page, which is removed from their screen altogether;
+* **creating and deleting users** (Odoo hides the "New"/"Invite" buttons by
+  itself once ``create`` is refused) and the **Access Rights** tab, so no
+  group, company or password change can be used to escalate;
+* the **Website** app, its Settings block and the front-end editor. Note that
+  ``website`` makes *every* Settings user a website designer by implying its
+  designer group on ``base.group_system``: that implication is moved to the
+  technical administrator's group instead.
+
+The policy is reconciled on every server start and every module update
+(``models/cb_limited_admin.py``), so a hand-granted group or a re-added
+implication does not survive a restart, and no list of logins has to be
+maintained: "limited" is the default, the technical administrator is the
+exception.
+
 The login is hard-coded in ``models/cb_tech_admin.py`` on purpose: a config
 parameter or a security group would be editable by the very administrators
 the protection is meant to stop. Direct server / database access (psql,
@@ -68,11 +92,15 @@ restoring the module and upgrading it brings them back.
     'license': 'LGPL-3',
     'depends': ['base', 'web'],
     'auto_install': True,
+    'uninstall_hook': 'uninstall_hook',
     'installable': True,
     'application': False,
     'data': [
-        'security/ir.model.access.csv',
+        # The group and the XML overrides load first: the access row below
+        # references ``cb_dev_guard.group_tech_admin``.
         'security/cb_dev_guard_security.xml',
+        'security/ir.model.access.csv',
+        'data/limited_admin.xml',
     ],
     'assets': {
         'web.assets_backend': [

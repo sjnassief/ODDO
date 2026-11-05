@@ -19,8 +19,10 @@ from odoo import api, models
 from odoo.exceptions import AccessError
 
 from .cb_tech_admin import (
+    LIMITED_ADMIN_ONLY,
     TECH_ADMIN_LOGIN,
     TECH_ADMIN_ONLY,
+    is_limited_admin,
     is_tech_admin,
     tech_admin_ids,
 )
@@ -44,6 +46,21 @@ ARCHIVE_LOCKED = (
     "أو إدارة التطبيقات بعد ذلك."
 )
 
+# Fields a limited administrator may not write on *any* user: they are the
+# switches that hand out power or take an account over. Everything else (name,
+# language, timezone, signature, photo, …) stays editable, which is what the
+# users list is for.
+PROTECTED_FIELDS = (
+    'groups_id',        # privilege escalation
+    'login',            # could shadow the technical administrator's identity
+    'password',         # account takeover (own password stays allowed)
+    'active',           # archiving users
+    'share',            # turning an internal user into a portal user
+    'company_id',       # access to another company's data
+    'company_ids',
+    'action_id',        # default action, only relevant with Technical rights
+)
+
 DELETE_LOCKED = (
     "CareerBook security\n"
     "The technical administrator account cannot be deleted.\n\n"
@@ -63,6 +80,10 @@ class ResUsers(models.Model):
         return is_tech_admin(self.env)
 
     @api.model
+    def _cb_is_limited_admin(self):
+        return is_limited_admin(self.env)
+
+    @api.model
     def _cb_tech_admin_ids(self):
         return tech_admin_ids(self.env)
 
@@ -71,10 +92,25 @@ class ResUsers(models.Model):
         return self.browse([rid for rid in self.ids if rid in tech_ids])
 
     # ------------------------------------------------------------------
+    # User creation: limited administrators cannot create accounts
+    # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        # The access rights already refuse it (``ir.model.access`` gives
+        # ``create`` to the technical administrator only), but the message is
+        # much clearer than a bare AccessError, and the check also covers a
+        # database where the access row was reverted by hand.
+        if is_limited_admin(self.env):
+            raise AccessError(LIMITED_ADMIN_ONLY)
+        return super().create(vals_list)
+
+    # ------------------------------------------------------------------
     # Write / delete protection
     # ------------------------------------------------------------------
     def write(self, vals):
         if not self.env.su:
+            if is_limited_admin(self.env):
+                self._cb_check_limited_write(vals)
             tech = self._cb_tech_admin_records()
             if tech:
                 if not self._cb_is_tech_admin():
@@ -87,6 +123,17 @@ class ResUsers(models.Model):
                 if 'active' in vals and not vals['active']:
                     raise AccessError(ARCHIVE_LOCKED)
         return super().write(vals)
+
+    def _cb_check_limited_write(self, vals):
+        """Refuse the fields a limited administrator must not touch."""
+        blocked = sorted(set(vals) & set(PROTECTED_FIELDS))
+        if not blocked:
+            return
+        # Changing one's own password is a normal, harmless operation
+        # (Preferences > Change Password) and never touches anybody else.
+        if blocked == ['password'] and set(self.ids) <= {self.env.uid}:
+            return
+        raise AccessError(LIMITED_ADMIN_ONLY)
 
     def unlink(self):
         if not self.env.su and self._cb_tech_admin_records():
