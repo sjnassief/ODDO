@@ -182,6 +182,32 @@ class TestLimitedAdmin(TransactionCase):
         self.assertIn('settings_menu', changes)
         self.assertFalse(settings.parent_id)
 
+    def test_limited_administrator_cannot_join_the_technical_group(self):
+        """The obvious escalation: add yourself to the technical group."""
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.group_tech.with_user(self.limited).write(
+                {'users': [Command.link(self.limited.id)]})
+
+    def test_limited_administrator_cannot_rewrite_implications(self):
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.group_tech.with_user(self.limited).write(
+                {'implied_ids': [Command.link(
+                    self.env.ref('base.group_user').id)]})
+
+    def test_limited_administrator_cannot_create_a_bridge_group(self):
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.env['res.groups'].with_user(self.limited).create(
+                {'name': 'Bridge', 'implied_ids': [Command.link(
+                    self.group_tech.id)]})
+
+    def test_ordinary_group_writes_still_work(self):
+        """Settings toggles write business groups, not the power ones."""
+        plain = self.env['res.groups'].create({'name': 'Report Readers'})
+        with self._as_web_request():
+            plain.with_user(self.limited).write(
+                {'users': [Command.link(self.other.id)]})
+        self.assertIn(self.other, plain.users)
+
     def test_never_hides_an_ancestor_of_the_settings_app(self):
         settings = self.env.ref('base.menu_administration')
         apps = self.env.ref('base.menu_management')
@@ -201,12 +227,37 @@ class TestLimitedAdmin(TransactionCase):
     # ------------------------------------------------------------------
     def test_admin_group_grants_the_settings_app(self):
         group = self.env.ref('cb_dev_guard.group_limited_admin')
-        self.assertIn(self.env.ref('base.group_erp_manager'), group.implied_ids)
+        # `base.group_erp_manager` alone shows the Settings menu but not
+        # General Settings, which `base_setup` declares with group_system.
+        self.assertIn(self.env.ref('base.group_system'), group.implied_ids)
+
+    def test_ticking_the_box_in_the_interface_is_enough(self):
+        """The normal way: a technical administrator ticks the box, once."""
+        staff = new_test_user(self.env, login='ticked@example.com',
+                              groups='base.group_user')
+        self.assertFalse(staff.has_group('base.group_system'))
+        self.env.ref('cb_dev_guard.group_limited_admin').write(
+            {'users': [Command.link(staff.id)]})
+        self.assertTrue(staff.has_group('base.group_system'))
+        # …and the policy keeps it, boot after boot, without removing it.
+        for _ in range(2):
+            self.policy.cb_apply()
+            self.assertIn(self.env.ref('cb_dev_guard.group_limited_admin'),
+                          staff.groups_id)
+            self.assertTrue(staff.has_group('base.group_system'))
+        # The limits apply to a hand-ticked administrator too: no Technical
+        # menus, no Apps menu (only the technical group keeps it).
+        self.assertFalse(staff.has_group('base.group_no_one'))
+        self.assertNotIn(self.env.ref('base.group_system'),
+                         self.env.ref('base.menu_management').groups_id)
+        if 'website' in self.env:
+            self.assertFalse(
+                staff.has_group('website.group_website_designer'))
 
     def test_configured_admin_gets_the_settings_group(self):
         staff = new_test_user(self.env, login='staff@example.com',
                               groups='base.group_user')
-        self.assertFalse(staff.has_group('base.group_erp_manager'))
+        self.assertFalse(staff.has_group('base.group_system'))
         self.env['ir.config_parameter'].sudo().set_param(
             cb_limited_admin.ADMINS_PARAM, 'staff@example.com')
         changes = self.policy.cb_apply()
@@ -214,8 +265,17 @@ class TestLimitedAdmin(TransactionCase):
         self.assertIn(self.env.ref('cb_dev_guard.group_limited_admin'),
                       staff.groups_id)
         self.assertTrue(
-            staff.has_group('base.group_erp_manager'),
-            "Access Rights is what the Settings menu requires")
+            staff.has_group('base.group_system'),
+            "Settings is what the Settings app requires")
+
+    def test_nothing_is_granted_without_configuration(self):
+        """No variable, no parameter: the policy grants nothing by itself."""
+        staff = new_test_user(self.env, login='plain@example.com',
+                              groups='base.group_user')
+        self.assertNotIn('admins', self.policy.cb_apply())
+        self.assertFalse(staff.has_group('base.group_system'))
+        self.assertNotIn(self.env.ref('cb_dev_guard.group_limited_admin'),
+                         staff.groups_id)
 
     def test_environment_admin_list_is_applied(self):
         staff = new_test_user(self.env, login='staff2@example.com',
@@ -223,7 +283,7 @@ class TestLimitedAdmin(TransactionCase):
         with patch.dict(os.environ,
                         {cb_limited_admin.ADMINS_ENV_VAR: 'staff2@example.com'}):
             self.policy.cb_apply()
-        self.assertTrue(staff.has_group('base.group_erp_manager'))
+        self.assertTrue(staff.has_group('base.group_system'))
 
     def test_technical_administrator_is_never_added_to_the_admin_group(self):
         with patch.dict(os.environ,

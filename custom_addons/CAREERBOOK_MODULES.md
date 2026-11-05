@@ -385,7 +385,7 @@ list and their own password, and lose every switch that could undo the lock.
 | **Technical** menus (server actions, views, sequences, parameters) | menu re-pointed + `base.group_no_one` removed from their account on every boot |
 | **Developer mode** | `?debug=…` swallowed by `ir.http._handle_debug`; the *Developer Tools* block is hidden from the Settings page (CSS class set from `session_info`) |
 | **Creating / deleting users** | `ir.model.access` for `base.group_erp_manager` loses `create` and `unlink`; the technical administrator gets them back through a row on `group_tech_admin`. Odoo then removes the *New* / *Invite* / *Delete* buttons by itself |
-| **Groups, companies, passwords of others, archiving** | the *Access Rights* tab is only rendered for the technical administrator, and `res.users.write` refuses `groups_id`, `login`, `password`, `active`, `share`, `company_id(s)` for anybody else (own password still allowed) |
+| **Groups, companies, passwords of others, archiving** | the *Access Rights* tab is only rendered for the technical administrator, and `res.users.write` refuses `groups_id`, `login`, `password`, `active`, `share`, `company_id(s)` for anybody else (own password still allowed). `res.groups` itself is closed too: a limited administrator cannot create or delete a group, cannot rewrite `implied_ids`, and cannot touch the membership of the four groups that hand out power — otherwise one RPC call (`res.groups.write([tech_group], {'users': [(4, me)]})`) would undo the whole policy |
 | **Website app, website settings, front-end editor** | `website` implies its *designer* group on `base.group_system`, i.e. every Settings user was a website designer. That implication is moved to `group_tech_admin`, so the app menu (declared for `base.group_user`!), the settings block, the *Edit* button and the write access on `website` all disappear for limited administrators |
 
 The policy is **reconciled on every server start and every module update**
@@ -425,27 +425,31 @@ you need to).
 
 ### Making an administrator (17.0.1.5.0)
 
-The policy only *restricts*; the app itself was never granted before. From
-17.0.1.5.0 the module carries the group that grants it —
-**CareerBook Administrator** (`cb_dev_guard.group_limited_admin`, inherits
-`Access Rights`). Two ways to use it, both without touching the database:
-
-| Way | How | When |
-|---|---|---|
-| on the user form | Settings → Users → *Access Rights* → **Administration → CareerBook Administrator** | one-off |
-| **in the deployment** | `ODOO_CB_ADMINS=mariem@admin.com,ops@example.com` (Railway/Render Variables), or the system parameter `cb_dev_guard.admins` | recommended: the list lives with the project, travels with the image, and is re-applied on every boot |
-
-The boot log names what happened:
+Before this release the module could only take rights away, so an account that
+was not already in Settings never got the app. It now ships the group that
+grants it — **CareerBook Administrator** (`cb_dev_guard.group_limited_admin`,
+which implies `base.group_system`, the group the Settings app and General
+Settings actually require). One tick, in any project, no configuration:
 
 ```
-cb_dev_guard: Settings granted (limited) to mariem@admin.com
-cb_dev_guard: ODOO_CB_ADMINS=… lists unknown login(s): … — check the spelling
-cb_dev_guard: revoked website.group_website_designer from default
+Settings → Users → <user> → Access Rights tab
+         → Administration → ☑ CareerBook Administrator
 ```
+
+From then on the account opens Settings (General Settings, Users & Companies)
+and stops at the technical administrator's switches: no Apps menu, no Technical
+menus, no developer mode, no user creation or deletion, no other user's groups
+or password, no Website app. Untick the box to remove the level. The box comes
+with the image, so every project has it, and it is not tied to any login —
+tick it for as many accounts as the project needs.
+
+`ODOO_CB_ADMINS` is **optional**, for automated provisioning only: when it is
+set (Railway/Render Variables) or the system parameter `cb_dev_guard.admins`
+holds a login list, the box is ticked for those logins on every boot. Empty —
+the default — the module grants nothing and logs nothing.
 
 Only *additions* are automated: removing a login from the list does not take
-the group away (do it by hand, or archive the account). `me@shadyjad.com` is
-never added to that group — it does not need it.
+the group away. `me@shadyjad.com` is never added to that group.
 
 New users are cleaned at creation time (`cb_strip_revoked_groups`) because
 Odoo copies every new internal user from `base.default_user`, and `website`

@@ -12,16 +12,22 @@ the users list; they keep *none* of the switches that can undo the gate:
 * no Technical menus,
 * no user creation or deletion (enforced through ``ir.model.access``),
 * no group assignment and no password reset on somebody else
-  (``models/res_users.py``),
+  (``models/res_users.py``), and no group creation or rewriting of the
+  groups that hand out power (``models/res_groups.py``),
 * no Website app, no website settings, no front-end editor.
 
 How somebody becomes one
 ------------------------
-This module also *grants* the app, through the group ``group_limited_admin``
-("CareerBook Administrator", which inherits ``Access Rights``): tick it on the
-user form, or — the reproducible way — list the login in the deployment
-(``ODOO_CB_ADMINS``) and let ``_cb_step_admins`` add the membership on every
-boot. Nothing here ever writes inside a database by hand.
+This module also *grants* the app. The group ``group_limited_admin``
+("CareerBook Administrator") implies ``base.group_system``, so ticking it on
+the user form — Settings → Users → Access Rights → Administration — is all
+there is to it, and every limit below applies from then on. The box ships with
+the module, so every project gets it without any configuration.
+
+``ODOO_CB_ADMINS`` / the ``cb_dev_guard.admins`` parameter are an optional
+shortcut for automated deployments: when set, ``_cb_step_admins`` ticks the box
+for the listed logins on every boot. When they are empty — the default —
+nothing is granted and nothing is logged.
 
 Why this file exists
 --------------------
@@ -124,11 +130,12 @@ POLICY_PARAM = 'cb_dev_guard.limited_admin'
 POLICY_ENV_VAR = 'ODOO_CB_LIMITED_ADMIN'
 _SWITCHED_OFF = ('0', 'false', 'off', 'no', 'disabled')
 
-#: Who must be a limited administrator, without touching the database: a list
-#: of logins in the environment of the service (``ODOO_CB_ADMINS=mariem@…``)
-#: and/or in the system parameter ``cb_dev_guard.admins``. Both are read on
-#: every boot, so adding an administrator is a deployment variable, exactly
-#: like every other per-project setting.
+#: Optional bulk provisioning, *not* the normal way to add an administrator:
+#: the group is ticked by hand on the user form. These two sources exist for
+#: automated deployments (a login list in the environment of the service —
+#: ``ODOO_CB_ADMINS=…`` — and/or in the system parameter
+#: ``cb_dev_guard.admins``); both are read on every boot, both are empty by
+#: default, and an empty list does nothing at all.
 ADMINS_PARAM = 'cb_dev_guard.admins'
 ADMINS_ENV_VAR = 'ODOO_CB_ADMINS'
 
@@ -308,12 +315,14 @@ class CbLimitedAdmin(models.AbstractModel):
         return changed
 
     def _cb_step_admins(self):
-        """Give the configured administrators the Settings app — with limits.
+        """Tick ``group_limited_admin`` for the optionally configured logins.
 
-        This is the only place that *grants* something, and it is driven by
-        configuration (``ODOO_CB_ADMINS``, ``cb_dev_guard.admins``), never by
-        a database script: adding an administrator is a deployment variable,
-        so the same image keeps working for every project.
+        Administrators are normally made from the interface (the box on the
+        user form), which is per project and needs no configuration at all.
+        This step is only the automated shortcut for a deployment that wants
+        the membership guaranteed on every boot; with nothing configured it
+        returns immediately. Membership is only ever *added* — an unticked box
+        stays unticked.
         """
         env = self.env
         group = env.ref(LIMITED_ADMIN_GROUP, raise_if_not_found=False)

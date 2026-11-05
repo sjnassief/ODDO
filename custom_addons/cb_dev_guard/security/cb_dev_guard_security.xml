@@ -63,23 +63,29 @@
         <field name="implied_ids" eval="[Command.link(ref('base.group_system'))]"/>
     </record>
 
-    <!-- The group to tick on a user who must administer the project without
-         being the technical administrator: it *grants* the Settings app
-         (through Access Rights, which is what the Settings menu requires) and
-         everything else in this module limits what it can do there.
+    <!-- THE way to make somebody an administrator of a project: tick this box
+         on the user form (Settings -> Users -> Access Rights -> Administration
+         -> CareerBook Administrator). It *grants* the Settings app by
+         implying `base.group_system` — `group_erp_manager` alone is not enough,
+         General Settings itself is declared `groups="base.group_system"` in
+         `base_setup` — and every limitation in this module applies to a
+         Settings administrator, so the new administrator opens Settings and
+         stops at the technical administrator's switches.
 
-         Membership is maintained by models/cb_limited_admin.py from
-         ODOO_CB_ADMINS / cb_dev_guard.admins, so it can be a deployment
-         variable instead of a database edit; ticking it by hand works too. -->
+         Nothing has to be configured for this: the group ships with the
+         module, so the same image gives every project the same box to tick.
+         `models/cb_limited_admin.py` only *adds* memberships on request
+         (ODOO_CB_ADMINS / cb_dev_guard.admins), never removes them. -->
     <record id="group_limited_admin" model="res.groups">
         <field name="name">CareerBook Administrator</field>
         <field name="category_id" ref="base.module_category_administration_administration"/>
-        <field name="implied_ids" eval="[Command.link(ref('base.group_erp_manager'))]"/>
-        <field name="comment">Settings and its configuration screens, without app
-            management, developer mode, technical menus, user creation, group
-            assignment or the Website app. The account listed in
-            me@shadyjad.com keeps everything; this group is the safe level for
-            everybody else.</field>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_system'))]"/>
+        <field name="comment">Tick this to give an account the Settings app:
+            General Settings and Users &amp; Companies, without app management,
+            developer mode, technical menus, user creation or deletion,
+            somebody else's groups or password, or the Website app. Tick it for
+            as many accounts as the project needs — it is not tied to any
+            login. Only me@shadyjad.com is outside the limits.</field>
     </record>
 
     <!-- Apps (Settings > Apps) and Technical: technical administrator only. -->

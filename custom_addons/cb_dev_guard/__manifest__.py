@@ -73,24 +73,27 @@ exception.
 
 Making somebody an administrator
 --------------------------------
-The module carries the group that *grants* the Settings app —
-``cb_dev_guard.group_limited_admin`` ("CareerBook Administrator", inherits
-``Access Rights``) — so "make this account an administrator" is one of:
+Nothing to configure, and no database script: this module ships the group
+that *grants* the Settings app — ``cb_dev_guard.group_limited_admin``,
+"CareerBook Administrator" (it implies ``base.group_system``, which is what
+the Settings app and General Settings require). So, in any project:
 
-* tick **Administration → CareerBook Administrator** on the user form, or
-* list the login in the deployment, which is the reproducible way::
+    Settings -> Users -> pick the user -> Access Rights tab
+             -> Administration -> tick "CareerBook Administrator"
 
-      ODOO_CB_ADMINS=mariem@admin.com,ops@example.com
+The account can then open Settings (General Settings, Users & Companies) and
+stops there: no Apps menu, no Technical menus, no developer mode, no user
+creation or deletion, no other user's groups or password, no Website app —
+see ``models/cb_limited_admin.py``. Untick the box to take the level away.
 
-  (or the system parameter ``cb_dev_guard.admins``). Read on every boot, so
-  the same image serves every project and nobody has to touch the database.
+The box is the same in every project because it comes with the image, and it
+is not tied to any login: tick it for as many accounts as you like. Only
+``me@shadyjad.com`` is outside the limits.
 
-Either way the account gets Settings, and only Settings: the Apps menu, the
-technical menus, developer mode, user creation, group assignment and the
-Website app stay with the technical administrator. A newly created user is
-cleaned of the revoked groups at creation time, because Odoo copies new
-internal users from ``base.default_user`` and ``website`` turns that template
-into a website designer.
+For automated deployments there is an optional shortcut, the variable
+``ODOO_CB_ADMINS`` (or the system parameter ``cb_dev_guard.admins``): a list
+of logins for which the box is ticked on every boot. Leave it unset and the
+module grants nothing by itself — the interface is the normal way.
 
 Two kill switches bring the database back to stock Odoo without a code
 change, and each gives ``base``/``website`` their records back (menus,
