@@ -51,6 +51,17 @@ import json
 import os
 import sys
 
+# `import odoo` below needs the directory that *contains* the `odoo` package
+# on sys.path. The image copies the sources to /opt/odoo, so the parent of this
+# script's directory is that directory — but Python only adds the script's own
+# directory (/opt/odoo/deploy), which is why every boot logged
+#
+#     ModuleNotFoundError: No module named 'odoo'
+#
+# and the two checks below never ran in production. Fixed here *and* in the
+# entrypoint (PYTHONPATH=/opt/odoo), so the script also works when run by hand.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import odoo
 from odoo import api, SUPERUSER_ID
 from odoo.tools import config

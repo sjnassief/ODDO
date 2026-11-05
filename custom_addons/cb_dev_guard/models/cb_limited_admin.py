@@ -87,6 +87,7 @@ import os
 
 from odoo import Command, api, models
 from odoo.osv import expression
+from odoo.tools import config
 
 from ..hooks import restore_original_records
 from .cb_tech_admin import TECH_ADMIN_LOGIN, tech_admin_ids
@@ -146,6 +147,17 @@ ADMINS_ENV_VAR = 'ODOO_CB_ADMINS'
 #: instead — see ``cb_strip_revoked_groups``.
 SYSTEM_LOGINS = ('public', 'default', 'portaltemplate', '__system__')
 
+#: Where ``ir_attachment`` keeps the bytes: ``file`` (the data directory) or
+#: ``db`` (Postgres). Read by ``IrAttachment._storage()``.
+ATTACHMENT_LOCATION_PARAM = 'ir_attachment.location'
+
+#: ``file`` / ``db``: force the attachment storage instead of detecting it.
+ATTACHMENTS_ENV_VAR = 'ODOO_CB_ATTACHMENTS'
+
+#: How many attachments are copied into the database per boot when the storage
+#: is switched (the rest continue on the next boot, nothing is lost).
+ATTACHMENTS_MIGRATE_LIMIT = 500
+
 #: The template every new internal user is copied from. Odoo declares it in
 #: ``base/data/res_users_data.xml`` and dozens of modules keep updating it, so
 #: a database where the row was hard-deleted cannot install anything that
@@ -170,6 +182,55 @@ def _configured_admin_logins(env):
 
 def _is_system_login(login):
     return (login or '').strip().lower() in SYSTEM_LOGINS
+
+
+def _group_names(groups):
+    """Readable names of ``res.groups`` records, whatever the Odoo version.
+
+    ``res.groups`` spells it ``full_name``; **``complete_name`` is a field of
+    ``ir.ui.menu``**, not of groups. ``groups.mapped('complete_name')`` raised
+    ``KeyError: 'complete_name'`` inside ``_cb_step_revoked_groups`` — before
+    the ``write`` that strips the group — so from 17.0.1.5.0 until 17.0.1.7.0
+    the step logged
+    "step 'revoked_groups' … failed; continuing with the remaining steps" on
+    every boot and **never revoked anything**. Reading the name through this
+    helper keeps the log line from being able to break the step again.
+    """
+    if not groups:
+        return []
+    field = 'full_name' if 'full_name' in groups._fields else 'name'
+    return sorted(name for name in groups.mapped(field) if name)
+
+
+def _data_dir_is_persistent():
+    """Is the data directory on its own filesystem, i.e. a mounted volume?
+
+    ``odoo`` compares nothing for us: a container without a volume keeps the
+    filestore inside its own (ephemeral) layer, so every deploy starts empty.
+    Comparing the device of the data directory with the one of ``/`` is the
+    cheapest way to tell the two apart. When unsure, answer "persistent": the
+    policy must not switch a database's storage on a guess.
+    """
+    if config['test_enable']:
+        return True                      # never switch a test database
+    data_dir = config['data_dir']
+    if not data_dir:
+        return True
+    try:
+        return os.stat(data_dir).st_dev != os.stat('/').st_dev
+    except OSError:
+        return True
+
+
+def _write_then_log(user, extra, message, args):
+    """Strip ``extra`` from ``user`` first, then log. Never the other way round.
+
+    A log line is formatted eagerly; a mistake in it must not be able to skip
+    the ``write`` that follows it (that is exactly how the revoked-groups step
+    stopped working without anybody noticing).
+    """
+    user.write({'groups_id': [Command.unlink(group.id) for group in extra]})
+    _logger.info(message, *args)
 
 
 def _policy_switched_off(env):
@@ -263,6 +324,8 @@ class CbLimitedAdmin(models.AbstractModel):
             # Before anything else: every later step (and every module install)
             # assumes the default-user template exists.
             ('default_user', self._cb_step_default_user),
+            ('customer_account', self._cb_step_customer_account),
+            ('attachment_storage', self._cb_step_attachment_storage),
             ('members', lambda: self._cb_step_members(group, tech_ids)),
             ('website_groups', self._cb_step_website_groups),
             ('admins', self._cb_step_admins),
@@ -355,6 +418,143 @@ class CbLimitedAdmin(models.AbstractModel):
             DEFAULT_USER_XMLID, template.id)
         return template.id
 
+    def _cb_step_customer_account(self):
+        """``auth_signup.invitation_scope`` must hold a value the field accepts.
+
+        ``res.config.settings.default_get`` reads that parameter **as-is** as
+        soon as the row exists (``get_param(key, field.default(self))`` only
+        falls back when the row is *missing*), and the Settings page turns a
+        value it cannot use into an empty *Customer Account* radio. That field
+        is ``required="True"`` in ``auth_signup``, ``sale`` and ``website``, so
+        the web client refuses **every** save of the Settings page with
+
+            Invalid fields: Customer Account
+
+        — for every account, on every tab, because the whole Settings view is
+        one record (see ``web/static/src/webclient/settings_form_view``).
+        Repairing the stored value here removes the cause; the
+        ``default_get`` override in ``models/res_config_settings.py`` makes
+        sure an empty value can never come back.
+        """
+        settings = self.env['res.config.settings']
+        field = settings._fields.get('auth_signup_uninvited')
+        parameter = getattr(field, 'config_parameter', None) if field else None
+        if not parameter:
+            return False                 # auth_signup is not installed
+        selection = field.selection
+        if callable(selection):          # a dynamic selection, e.g. from website
+            selection = selection(settings)
+        allowed = tuple(key for key, _label in selection)
+        params = self.env['ir.config_parameter'].sudo()
+        rows = params.search([('key', '=', parameter)])
+        if not rows:
+            return False                 # the field default applies, nothing to fix
+        value = (rows[0].value or '').strip()
+        if value in allowed:
+            return False
+        replacement = 'b2c' if 'b2c' in allowed else (allowed[0] if allowed else 'b2c')
+        params.set_param(parameter, replacement)
+        _logger.warning(
+            "cb_dev_guard: system parameter %r held %r, which the required "
+            "'Customer Account' field cannot display — reset to %r. A value "
+            "like that makes every Settings save fail with "
+            "'Invalid fields: Customer Account'.",
+            parameter, value, replacement)
+        return '%r -> %s' % (value, replacement)
+
+    def _cb_step_attachment_storage(self):
+        """Keep the attachments in Postgres when there is no volume to keep them.
+
+        A deployment without a mounted volume starts every deploy with an empty
+        data directory: the ``ir_attachment`` rows survive in Postgres, the
+        bytes do not, and every ``/web/image`` and compiled bundle answers 500
+        (the filestore repair in ``deploy/filestore_check.py`` deletes those
+        rows, which stops the errors but obviously not the loss).
+
+        ``IrAttachment._storage()`` reads ``ir_attachment.location``: with
+        ``db`` the bytes go into the ``db_datas`` column instead of the data
+        directory, so uploads and compiled assets survive a deploy — at the
+        price of database size, which is the right trade when there is nowhere
+        else to put them.
+
+        Nothing happens when a volume *is* mounted (Odoo's default storage is
+        kept), and ``ODOO_CB_ATTACHMENTS=file`` forces the old behaviour. The
+        step also finishes the copy of whatever is still on disk, a batch per
+        boot, so switching storage never loses a file.
+        """
+        params = self.env['ir.config_parameter'].sudo()
+        forced = (os.environ.get(ATTACHMENTS_ENV_VAR) or '').strip().lower()
+        current = (params.get_param(
+            ATTACHMENT_LOCATION_PARAM, 'file') or 'file').strip()
+
+        if forced == 'file':
+            if current == 'file':
+                return False
+            params.set_param(ATTACHMENT_LOCATION_PARAM, 'file')
+            _logger.warning(
+                "cb_dev_guard: %s=file — attachments back on the data "
+                "directory; existing database-stored files are left alone.",
+                ATTACHMENTS_ENV_VAR)
+            return 'db -> file'
+
+        outcome = False
+        if current != 'db':
+            if forced != 'db' and _data_dir_is_persistent():
+                return False             # a volume holds the files: do nothing
+            params.set_param(ATTACHMENT_LOCATION_PARAM, 'db')
+            _logger.warning(
+                "cb_dev_guard: the data directory is not on a mounted volume, "
+                "so every deploy would lose the uploaded files — storing "
+                "attachments in the database instead (%s = 'db'). Set %s=file "
+                "to keep them on disk anyway, or mount a volume at the data "
+                "directory.",
+                ATTACHMENT_LOCATION_PARAM, ATTACHMENTS_ENV_VAR)
+            outcome = 'file -> db'
+
+        migrated = self._cb_migrate_attachments_to_db()
+        if migrated:
+            return '%s (%s migrated)' % (outcome or 'still on disk', migrated)
+        return outcome
+
+    def _cb_migrate_attachments_to_db(self):
+        """Copy the attachments that are still on disk into the database.
+
+        ``force_storage()`` would do it in one go, but it aborts on the first
+        missing file — and a half-wiped filestore is exactly the situation this
+        runs in. One savepoint per attachment instead: what is still readable
+        is preserved, what is gone is skipped (Pass 1.4 deletes those rows).
+        """
+        attachments = self.env['ir.attachment'].sudo().search(
+            [('store_fname', '!=', False)], order='id',
+            limit=ATTACHMENTS_MIGRATE_LIMIT + 1)
+        if not attachments:
+            return 0
+        todo, remaining = attachments[:ATTACHMENTS_MIGRATE_LIMIT], \
+            attachments[ATTACHMENTS_MIGRATE_LIMIT:]
+        migrated = 0
+        for attachment in todo:
+            # After a deploy the filestore is empty and every file is missing:
+            # skip those rows instead of raising once per attachment (Pass 1.4
+            # deletes them). Only what really is on disk is worth copying.
+            if not os.path.exists(attachment._full_path(attachment.store_fname)):
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    attachment.write({'datas': attachment.datas})
+            except Exception:                # noqa: BLE001 — one file, not the step
+                _logger.warning(
+                    "cb_dev_guard: attachment %s (%s) could not be moved into "
+                    "the database; it stays on disk.",
+                    attachment.id, attachment.name)
+                continue
+            migrated += 1
+        if remaining:
+            _logger.info(
+                "cb_dev_guard: %s attachment(s) still on disk — the next boot "
+                "continues (limit: %s per boot, see ATTACHMENTS_MIGRATE_LIMIT).",
+                len(remaining), ATTACHMENTS_MIGRATE_LIMIT)
+        return migrated
+
     def _cb_step_members(self, group, tech_ids):
         """``group_tech_admin`` holds the technical administrator, nobody else."""
         if set(group.users.ids) == tech_ids:
@@ -443,16 +643,14 @@ class CbLimitedAdmin(models.AbstractModel):
         detail = {}
         for user in offenders:
             extra = revoked & user.groups_id
+            names = _group_names(extra)
             # The login *and* the groups are logged: the summary line only
             # knows the step names, and this is the step that has to explain
             # itself (a template account re-granting a group, for instance).
-            _logger.info(
-                "cb_dev_guard: revoked %s from %s",
-                ", ".join(sorted(extra.mapped('complete_name'))), user.login)
-            user.write({'groups_id': [
-                Command.unlink(g.id) for g in extra
-            ]})
-            detail[user.login] = sorted(extra.mapped('complete_name'))
+            _write_then_log(
+                user, extra, "cb_dev_guard: revoked %s from %s",
+                (", ".join(names), user.login))
+            detail[user.login] = names
         return detail
 
     @api.model
@@ -475,10 +673,9 @@ class CbLimitedAdmin(models.AbstractModel):
             extra = revoked & user.groups_id
             if not extra:
                 continue
-            _logger.info(
-                "cb_dev_guard: new user %s created without %s",
-                user.login, ", ".join(sorted(extra.mapped('complete_name'))))
-            user.write({'groups_id': [Command.unlink(g.id) for g in extra]})
+            _write_then_log(
+                user, extra, "cb_dev_guard: new user %s created without %s",
+                (user.login, ", ".join(_group_names(extra))))
             changed = True
         return changed
 

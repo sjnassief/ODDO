@@ -18,6 +18,7 @@ import logging
 from odoo import http
 from odoo.http import request
 
+from ..models.cb_limited_admin import _group_names
 from ..models.cb_tech_admin import (
     TECH_ADMIN_LOGIN,
     is_settings_admin,
@@ -60,7 +61,10 @@ class CbDiagnostics(http.Controller):
             'login': user.login,
             'uid': user.id,
             'is_technical_administrator': is_tech_admin(env),
-            'groups': sorted(user.groups_id.mapped('complete_name')),
+            # `res.groups` has no `complete_name` in Odoo 17 (that field
+            # belongs to `ir.ui.menu`): reading it here answered 500 instead
+            # of the diagnosis.
+            'groups': _group_names(user.groups_id),
             'checks': {},
             'settings_app': {},
             'users': {},
