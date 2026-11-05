@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_cb_dev_gate,access_cb_dev_gate,cb_dev_guard.model_cb_dev_gate,base.group_user,1,0,0,0
+access_res_users_tech_admin,res.users technical administrator,base.model_res_users,cb_dev_guard.group_tech_admin,1,1,1,1

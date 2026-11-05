@@ -6,3 +6,4 @@ from . import security_guard
 from . import ir_http
 from . import ir_module_module
 from . import cb_orphan_menus
+from . import cb_limited_admin

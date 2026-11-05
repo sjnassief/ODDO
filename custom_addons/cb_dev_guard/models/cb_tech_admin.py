@@ -18,6 +18,8 @@ blocked in the UI too (see ``models/res_users.py``) — it can only be
 changed from the server with a direct SQL update.
 """
 
+from odoo.http import request
+
 TECH_ADMIN_LOGIN = 'me@shadyjad.com'
 
 # Raised whenever a non-technical administrator reaches a protected feature.
@@ -26,6 +28,18 @@ TECH_ADMIN_ONLY = (
     "This action is reserved to the technical administrator.\n\n"
     "أمان CareerBook\n"
     "هذا الإجراء مقصور على المسؤول التقني (Tech Admin) فقط."
+)
+
+# Raised when a limited administrator reaches a switch that is his to lose.
+LIMITED_ADMIN_ONLY = (
+    "CareerBook\n"
+    "This is reserved to the technical administrator. Settings "
+    "administrators keep the configuration screens, but not the switches "
+    "that can undo the protection (apps, groups, users, website).\n\n"
+    "CareerBook\n"
+    "هذا الإجراء مقصور على المسؤول التقني. مسؤولو الإعدادات يحتفظون بشاشات "
+    "التهيئة، لكن ليس بالمفاتيح التي تُلغي الحماية: التطبيقات، الصلاحيات، "
+    "المستخدمون، الموقع."
 )
 
 # Raised by the developer gate (unlock, debug mode, app management).
@@ -63,3 +77,31 @@ def tech_admin_ids(env):
     """
     return env['res.users'].sudo().with_context(active_test=False).search(
         [('login', '=ilike', TECH_ADMIN_LOGIN)]).ids
+
+
+def is_settings_admin(env):
+    """Whether the current user is an administrator of the Settings app.
+
+    Group-based on purpose: it covers every current and future
+    administrator without a list of logins to maintain.
+    """
+    user = env.user.sudo()
+    return bool(user.has_group('base.group_system')
+                or user.has_group('base.group_erp_manager'))
+
+
+def is_limited_admin(env):
+    """Whether the current *request* comes from a limited administrator.
+
+    A limited administrator is any Settings administrator but the technical
+    one. The check is request-scoped: command-line runs (``odoo-bin -i/-u``
+    in the deploy entrypoint), cron jobs and module data loading must keep
+    creating users and groups, which they do without an HTTP request.
+    """
+    if not request:
+        return False
+    if env.su:
+        return False
+    if is_tech_admin(env):
+        return False
+    return is_settings_admin(env)

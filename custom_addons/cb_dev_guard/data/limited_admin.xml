@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Apply the limited-administrator policy on every install *and* every
+        update of this module: group membership, the website implication, the
+        revoked groups and the menu visibility. See
+        models/cb_limited_admin.py for what is reconciled and why it cannot
+        all be plain XML.
+
+        <function> runs each time the module is loaded or upgraded (unlike
+        <record> data, it is never skipped as "already loaded"), which makes
+        the deploy entrypoint — `odoo -u cb_dev_guard` on every boot — repair
+        whatever a later module update changed.
+    -->
+    <function model="cb.limited.admin" name="cb_apply"/>
+</odoo>

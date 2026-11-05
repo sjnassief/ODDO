@@ -1,0 +1,201 @@
+# -*- coding: utf-8 -*-
+"""Limited administrators: Settings without the switches that matter.
+
+The suite checks the three enforcement layers separately, because each of
+them is what stops a different kind of attempt:
+
+* ``ir.model.access`` — no user creation/deletion, no website writing;
+* ``res.users.write`` — no group assignment, no password reset on somebody
+  else, no archiving;
+* ``models/cb_limited_admin.py`` — the group/menu reconciliation that makes
+  the UI match (Apps, Technical, Website) and that a restart cannot undo.
+"""
+
+from unittest.mock import patch
+
+from odoo import Command
+from odoo.exceptions import AccessError
+from odoo.tests.common import TransactionCase, new_test_user, tagged
+
+from ..models import cb_tech_admin
+
+TECH_LOGIN = 'me@shadyjad.com'
+
+
+@tagged('post_install', '-at_install')
+class TestLimitedAdmin(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.group_tech = cls.env.ref('cb_dev_guard.group_tech_admin')
+        cls.group_system = cls.env.ref('base.group_system')
+
+        # The account the policy is built around. Created here because a test
+        # database has no real technical administrator.
+        cls.tech_admin = new_test_user(
+            cls.env, login=TECH_LOGIN, groups='base.group_system',
+            name='Technical Administrator')
+        # A run-of-the-mill Settings administrator: exactly what a customer
+        # DB has after `mariem@admin.com`-style accounts are created.
+        cls.limited = new_test_user(
+            cls.env, login='limited.admin@example.com',
+            groups='base.group_system,base.group_erp_manager',
+            name='Limited Administrator')
+        cls.other = new_test_user(
+            cls.env, login='someone@example.com', groups='base.group_user',
+            name='Somebody')
+
+        cls.policy = cls.env['cb.limited.admin']
+
+    def setUp(self):
+        super().setUp()
+        # Each test starts from a clean policy so the assertions are absolute.
+        self.policy.cb_apply()
+
+    # ------------------------------------------------------------------
+    # helpers
+    # ------------------------------------------------------------------
+    def _as_web_request(self):
+        """Pretend the code runs inside an HTTP request.
+
+        The guards deliberately stand down without a request (CLI installs,
+        cron, module data loading), so the only way to exercise them in a
+        TransactionCase is to give the module a truthy ``request``.
+        """
+        return patch.object(cb_tech_admin, 'request', object())
+
+    # ------------------------------------------------------------------
+    # group & menu reconciliation
+    # ------------------------------------------------------------------
+    def test_group_holds_only_the_technical_administrator(self):
+        self.assertEqual(self.group_tech.users, self.tech_admin)
+        self.assertNotIn(self.limited, self.group_tech.users)
+
+    def test_technical_administrator_keeps_settings(self):
+        self.assertTrue(self.tech_admin.has_group('base.group_system'))
+
+    def test_apps_and_technical_menus_are_technical_administrator_only(self):
+        for xmlid in ('base.menu_management', 'base.menu_custom'):
+            menu = self.env.ref(xmlid)
+            self.assertEqual(
+                menu.groups_id, self.group_tech,
+                "%s must only be offered to the technical administrator" % xmlid)
+
+    def test_policy_is_idempotent(self):
+        self.assertEqual(
+            self.policy.cb_apply(), {},
+            "a second run must find nothing to change — otherwise every boot "
+            "would rewrite the database")
+
+    def test_revoked_group_is_removed_from_limited_administrator(self):
+        self.limited.write({
+            'groups_id': [Command.link(self.env.ref('base.group_no_one').id)],
+        })
+        self.policy.cb_apply()
+        self.assertNotIn(
+            self.env.ref('base.group_no_one'), self.limited.groups_id,
+            "Technical Features must not survive the next reconciliation")
+
+    def test_technical_administrator_keeps_revoked_group(self):
+        self.tech_admin.write({
+            'groups_id': [Command.link(self.env.ref('base.group_no_one').id)],
+        })
+        self.policy.cb_apply()
+        self.assertIn(self.env.ref('base.group_no_one'), self.tech_admin.groups_id)
+
+    # ------------------------------------------------------------------
+    # user creation / deletion (ir.model.access)
+    # ------------------------------------------------------------------
+    def test_limited_administrator_cannot_create_users(self):
+        self.assertFalse(
+            self.env['res.users']
+            .with_user(self.limited)
+            .check_access_rights('create', raise_exception=False))
+        with self.assertRaises(AccessError):
+            new_test_user(self.env(user=self.limited),
+                          login='created-by-limited@example.com',
+                          groups='base.group_user')
+
+    def test_limited_administrator_cannot_delete_users(self):
+        self.assertFalse(
+            self.env['res.users']
+            .with_user(self.limited)
+            .check_access_rights('unlink', raise_exception=False))
+
+    def test_limited_administrator_can_still_edit_users(self):
+        self.env['res.users'].with_user(self.limited).browse(
+            self.other.id).write({'name': 'Renamed by the admin'})
+        self.assertEqual(self.other.name, 'Renamed by the admin')
+
+    def test_technical_administrator_can_create_users(self):
+        user = new_test_user(self.env(user=self.tech_admin),
+                             login='created-by-tech@example.com',
+                             groups='base.group_user')
+        self.assertTrue(user.id)
+
+    # ------------------------------------------------------------------
+    # protected fields (res.users.write)
+    # ------------------------------------------------------------------
+    def test_limited_administrator_cannot_change_groups(self):
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.env['res.users'].with_user(self.limited).browse(
+                self.other.id).write({'groups_id': [Command.link(
+                    self.group_system.id)]})
+
+    def test_limited_administrator_can_change_own_password(self):
+        # Preferences > Change Password targets the user himself, which is
+        # harmless and must keep working.
+        with self._as_web_request():
+            self.env['res.users'].with_user(self.limited).browse(
+                self.limited.id).write({'password': 'a-new-password'})
+
+    def test_limited_administrator_cannot_reset_somebody_elses_password(self):
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.env['res.users'].with_user(self.limited).browse(
+                self.other.id).write({'password': 'nope'})
+
+    def test_limited_administrator_cannot_archive_users(self):
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.env['res.users'].with_user(self.limited).browse(
+                self.other.id).write({'active': False})
+
+    def test_limits_do_not_apply_without_a_request(self):
+        # CLI / cron / data loading: the deploy must keep working.
+        self.env['res.users'].browse(self.other.id).write(
+            {'groups_id': [Command.link(self.env.ref('base.group_user').id)]})
+        self.assertIn(self.env.ref('base.group_user'), self.other.groups_id)
+
+    def test_technical_administrator_is_not_limited(self):
+        with self._as_web_request():
+            self.env['res.users'].with_user(self.tech_admin).browse(
+                self.other.id).write({'login': 'renamed@example.com'})
+        self.assertEqual(self.other.login, 'renamed@example.com')
+
+    # ------------------------------------------------------------------
+    # website
+    # ------------------------------------------------------------------
+    def test_settings_no_longer_implies_website_designer(self):
+        if 'website' not in self.env or not self.env.ref(
+                'website.group_website_designer', raise_if_not_found=False):
+            self.skipTest("website is not installed in this database")
+        designer = self.env.ref('website.group_website_designer')
+        self.assertNotIn(
+            designer, self.group_system.implied_ids,
+            "Settings must not hand out website design rights any more")
+        self.assertIn(
+            designer, self.group_tech.implied_ids,
+            "the technical administrator must keep the Website app")
+
+    def test_limited_administrator_cannot_write_the_website(self):
+        if 'website' not in self.env:
+            self.skipTest("website is not installed in this database")
+        self.assertFalse(
+            self.env['website'].with_user(self.limited)
+            .check_access_rights('write', raise_exception=False))
+
+    def test_website_menu_is_technical_administrator_only(self):
+        if 'website' not in self.env:
+            self.skipTest("website is not installed in this database")
+        menu = self.env.ref('website.menu_website_configuration')
+        self.assertEqual(menu.groups_id, self.group_tech)

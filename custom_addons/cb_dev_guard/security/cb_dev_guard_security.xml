@@ -33,4 +33,66 @@
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="True"/>
     </record>
+
+    <!-- ==================================================================
+         Limited administrators — Settings without the dangerous switches
+         ==================================================================
+         Every Settings user except the technical administrator keeps the
+         Settings app, the general settings and the list of users, but loses:
+
+         * app management (the Apps menu is re-pointed below),
+         * the Technical menus,
+         * the right to create or delete users,
+         * the right to hand out groups or reset somebody else's password,
+         * the Website app, its settings and the front-end editor
+           (``website`` makes every Settings user a website designer by
+           implying its designer group on ``base.group_system``; that
+           implication is moved to ``group_tech_admin`` below).
+
+         Membership of ``group_tech_admin`` is maintained by
+         ``models/cb_limited_admin.py`` (the login is the source of truth),
+         never by hand.
+    -->
+    <record id="group_tech_admin" model="res.groups">
+        <field name="name">CareerBook Technical Administrator</field>
+        <field name="comment">Members keep the Apps menu, the Technical menus,
+            app management, user creation and the Website app. Membership is
+            derived from the login stored in this module's source code; adding
+            somebody here by hand gives those powers back until the next
+            server start reconciles the group.</field>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+
+    <!-- Apps (Settings > Apps) and Technical: technical administrator only. -->
+    <record id="base.menu_management" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('group_tech_admin')])]"/>
+    </record>
+    <record id="base.menu_custom" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('group_tech_admin')])]"/>
+    </record>
+
+    <!-- Settings administrators read and edit the accounts they can see, but
+         no longer create or delete them. The technical administrator gets
+         those two bits back through the extra access row in
+         ``security/ir.model.access.csv``. Odoo hides the "New"/"Invite"
+         buttons by itself once ``create`` is refused. -->
+    <record id="base.access_res_users_group_erp_manager" model="ir.model.access">
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- The Access Rights tab holds ``groups_id``, the allowed companies and
+         therefore every way of escalating one's own privileges. It is only
+         rendered for the technical administrator, so a limited administrator
+         never even sends those fields when saving a user. -->
+    <record id="view_users_form_limited_admin" model="ir.ui.view">
+        <field name="name">res.users.form.limited-administrator</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']" position="attributes">
+                <attribute name="groups">cb_dev_guard.group_tech_admin</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>

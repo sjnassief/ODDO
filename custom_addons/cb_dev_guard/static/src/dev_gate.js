@@ -85,6 +85,14 @@ export class CbDevGateSystray extends Component {
         this.dialog = useService("dialog");
         // Subscribe this component to the shared reactive state.
         this.gate = useState(gateState);
+        // Only the technical administrator may switch developer mode on, so
+        // the "Developer Tools" block of the Settings page is not shown to
+        // anybody else (see dev_gate.scss). Cosmetic: the server refuses the
+        // ?debug= URL regardless of what the screen offers.
+        document.body.classList.toggle(
+            "cb_no_developer_tools",
+            !gateState.techAdmin
+        );
     }
 
     onClick() {
