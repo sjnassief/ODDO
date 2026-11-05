@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.4.1',
+    'version': '17.0.1.4.2',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate

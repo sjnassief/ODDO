@@ -423,6 +423,17 @@ Both are read on every boot; the revoked groups are not handed back
 automatically (the policy does not record who had them — grant them by hand if
 you need to).
 
+**The Settings app must stay at the root of the menu tree** (17.0.1.4.2). Odoo
+only renders a menu when its whole ancestor chain is visible, and the Apps menu
+is hidden from every limited administrator — so a database where
+`base.menu_administration` had been re-parented *under* `base.menu_management`
+lost the Settings app for them (the technical administrator kept it, because he
+still sees Apps). Stock Odoo declares Settings as a top-level menu; the policy
+puts it back there, refuses to hide a menu that is an ancestor of the Settings
+app, and afterwards verifies with Odoo's own visibility computation that a real
+Settings administrator can still see Settings — logging the blocking ancestor
+by name if not.
+
 **Fail-safe rules**, because a hidden menu is worse than a visible one:
 
 * if the account `me@shadyjad.com` cannot be found, the policy applies

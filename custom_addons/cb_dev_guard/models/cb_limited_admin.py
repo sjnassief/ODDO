@@ -91,6 +91,12 @@ REVOKED_GROUPS = (
     'website.group_website_restricted_editor',  # front-end editor
 )
 
+#: The Settings app itself. It must stay reachable by every Settings
+#: administrator: the policy hides the Apps menu, and a menu that happens to
+#: be *nested under* the Apps menu would disappear with it — which is how the
+#: Settings app vanished from a customer database that had re-parented it.
+SETTINGS_MENU = 'base.menu_administration'
+
 #: Menus that must only be reachable by the technical administrator.
 TECH_ADMIN_ONLY_MENUS = (
     ('base.menu_management', 'Apps'),
@@ -197,7 +203,9 @@ class CbLimitedAdmin(models.AbstractModel):
             ('website_groups', self._cb_step_website_groups),
             ('revoked_groups', lambda: self._cb_step_revoked_groups(tech_ids)),
             ('res_users_access', self._cb_step_users_access),
+            ('settings_menu', self._cb_step_settings_menu),
             ('menus', lambda: self._cb_step_menus(group)),
+            ('settings_visible', lambda: self._cb_verify_settings_visible(tech_ids)),
         )
         for label, step in steps:
             try:
@@ -297,15 +305,82 @@ class CbLimitedAdmin(models.AbstractModel):
                 "menus visible rather than hiding them from everybody",
                 TECH_ADMIN_GROUP)
             return False
+        settings = self.env.ref(SETTINGS_MENU, raise_if_not_found=False)
         changed = []
         for xmlid, label in TECH_ADMIN_ONLY_MENUS:
             menu = self.env.ref(xmlid, raise_if_not_found=False)
             if not menu:
                 continue        # module not installed in this database
+            if settings and settings.parent_id and \
+                    settings.parent_id.id == menu.id:
+                _logger.error(
+                    "cb_dev_guard: not hiding the %s menu — the Settings app is "
+                    "nested under it and would disappear for every limited "
+                    "administrator", label)
+                continue
             if set(menu.groups_id.ids) != {group.id}:
                 menu.write({'groups_id': [Command.set([group.id])]})
                 changed.append(label)
         return changed
+
+    def _cb_step_settings_menu(self):
+        """Keep the Settings app at the root of the menu tree.
+
+        Odoo only renders a menu when its whole ancestor chain is visible, and
+        the policy hides the Apps menu for everybody but the technical
+        administrator. A database where ``base.menu_administration`` was
+        nested under ``base.menu_management`` (a customization, a migration,
+        a theme) therefore lost the Settings app for every limited
+        administrator the moment the Apps menu was hidden. Stock Odoo
+        declares Settings as a top-level menu; this puts it back there.
+        """
+        settings = self.env.ref(SETTINGS_MENU, raise_if_not_found=False)
+        if not settings or not settings.parent_id:
+            return False
+        former = settings.parent_id
+        settings.write({'parent_id': False})
+        _logger.warning(
+            "cb_dev_guard: the Settings app was nested under %r; moved it back "
+            "to the top level. A menu nested under the Apps menu disappears "
+            "for everybody who cannot see the Apps menu.",
+            former.complete_name)
+        return 'moved to the root (was under %s)' % former.complete_name
+
+    def _cb_verify_settings_visible(self, tech_ids):
+        """Last line of defence: can a Settings administrator still see it?
+
+        Checked with Odoo's own visibility computation, on a real Settings
+        administrator (not the technical one). If the Settings app is not in
+        the resulting menu tree, the log names the ancestor responsible, so
+        the next report is a diagnosis instead of a guess.
+        """
+        env = self.env
+        settings = env.ref(SETTINGS_MENU, raise_if_not_found=False)
+        system = env.ref(SYSTEM_GROUP, raise_if_not_found=False)
+        if not settings or not system:
+            return False
+        sample = env['res.users'].sudo().with_context(active_test=False).search(
+            [('groups_id', 'in', system.ids),
+             ('id', 'not in', sorted(tech_ids) or [0])], limit=1)
+        if not sample:
+            return False
+        visible = env['ir.ui.menu'].with_user(sample)._visible_menu_ids()
+        if settings.id in visible:
+            return False
+        # Name the ancestor whose groups exclude the sample user: that is the
+        # record to look at, and the policy never writes it.
+        culprit, node = settings, settings
+        while node:
+            if node.groups_id and not (node.groups_id & sample.groups_id):
+                culprit = node
+            node = node.parent_id
+        _logger.error(
+            "cb_dev_guard: %r cannot see the Settings app any more. The menu "
+            "blocking it is %r (groups: %s) — check its parent chain. The "
+            "limited-administrator policy does not write that record.",
+            sample.login, culprit.complete_name,
+            ", ".join(culprit.groups_id.mapped('name')) or "none")
+        return False
 
     # ------------------------------------------------------------------
     # Undo
@@ -337,6 +412,8 @@ class CbLimitedAdmin(models.AbstractModel):
             'switched_off_by': _policy_switched_off(env) or False,
             'group': group.id if group else False,
             'members': sorted(group.users.mapped('login')) if group else [],
+            'settings_menu_parent': env.ref(SETTINGS_MENU).parent_id.complete_name
+                if env.ref(SETTINGS_MENU, raise_if_not_found=False) else False,
             'settings_implies_designer': bool(
                 designer and system and designer in system.implied_ids),
             'menus': {

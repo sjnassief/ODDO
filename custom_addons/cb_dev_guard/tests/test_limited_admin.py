@@ -173,6 +173,29 @@ class TestLimitedAdmin(TransactionCase):
                 self.other.id).write({'login': 'renamed@example.com'})
         self.assertEqual(self.other.login, 'renamed@example.com')
 
+    def test_settings_app_is_moved_back_to_the_root(self):
+        """A Settings app nested under the Apps menu would vanish with it."""
+        settings = self.env.ref('base.menu_administration')
+        apps = self.env.ref('base.menu_management')
+        settings.parent_id = apps.id
+        changes = self.policy.cb_apply()
+        self.assertIn('settings_menu', changes)
+        self.assertFalse(settings.parent_id)
+
+    def test_never_hides_an_ancestor_of_the_settings_app(self):
+        settings = self.env.ref('base.menu_administration')
+        apps = self.env.ref('base.menu_management')
+        self.policy.cb_restore()
+        settings.parent_id = apps.id
+        Cb = cb_limited_admin.CbLimitedAdmin
+        with patch.object(Cb, '_cb_step_settings_menu', return_value=False), \
+                patch.object(Cb, '_cb_verify_settings_visible', return_value=False):
+            self.policy.cb_apply()
+        self.assertEqual(
+            apps.groups_id, self.group_system,
+            "the Apps menu must not be hidden while the Settings app is "
+            "nested under it")
+
     # ------------------------------------------------------------------
     # fail-safe behaviour
     # ------------------------------------------------------------------
