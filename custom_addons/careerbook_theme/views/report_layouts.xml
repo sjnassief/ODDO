@@ -1,82 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!--
-        Three document layouts for the *Configure your document layout* wizard,
-        next to Odoo's four (Striped / Light / Boxed / Bold).
+        Three document layouts for *Configure your document layout*, next to
+        Odoo's four (Striped / Light / Boxed / Bold).
 
-        Each one is a full copy of the structure of
-        ``web.external_layout_standard`` (``addons/web/views/report_templates.xml``,
-        header / ``web.address_layout`` / article / footer) with a different
-        skin, because a layout is a whole template — ``web.external_layout``
-        dispatches on ``company.external_report_layout_id.key`` and calls it
-        with ``t-call`` (``report_templates.xml:575``), so it has to print the
-        header, the address block and the footer by itself.
+        Each one is a whole template, because ``web.external_layout`` dispatches
+        on ``company.external_report_layout_id.key`` and calls it
+        (``addons/web/views/report_templates.xml:575``): a layout prints the
+        header, ``web.address_layout`` (the recipient block) and the footer by
+        itself, and ``<t t-out="0"/>`` renders the report body.
 
-        Rules followed here
-        ===================
-        * ``t-call="web.address_layout"`` — never a hand-written address: the
-          block is filled by whatever the report passes in ``address`` /
-          ``information_block`` (``account.report_invoice_document`` passes the
-          delivery address through it too).
-        * ``<t t-out="0"/>`` — the body of the report, exactly like Odoo.
-        * Colors come from ``company.primary_color`` / ``secondary_color``, the
-          two fields the wizard already edits, so the layout follows the brand
-          of each company instead of a hard-coded palette.
-        * Nothing here needs the backend stylesheets: everything is inline or in
-          ``static/src/scss/cb_report_layouts.scss`` (``web.report_assets_common``),
-          which is the bundle that reports and the PDF preview actually load.
+        What makes them different from Odoo's four
+        ==========================================
+        Odoo's layouts only move the logo and draw one line. These three differ
+        in **structure**, not in colour:
+
+        * **Modern** - a centred masthead: logo, then the company name in
+          tracked capitals, then address and contact details on one line, closed
+          by a teal double rule. The footer repeats the same axis, centred.
+        * **Compact** - one dense header block (logo left, company data right in
+          two tight columns, 10px type), with a single hairline between the
+          header and the body and a table-based footer.
+        * **Sidebar** - the logo sits inside a solid colour block that also
+          carries the page number in the footer; the company data runs beside it
+          in two labelled columns. The "coloured spine" is done with backgrounds
+          instead of a vertical border, so nothing can cross the totals.
+
+        Rules for editing this file
+        ===========================
+        * ``t-att-style`` takes a **Python expression** (like
+          ``t-att-style="report_header_style"``). Interpolation with ``#{}`` /
+          ``{{ }}`` only works in ``t-attf-style``. Writing
+          ``t-att-style="border-left: 5px solid {{ … }};"`` makes QWeb compile
+          the CSS as Python and kills the document with
+          ``SyntaxError: invalid decimal literal`` — that is exactly what broke
+          the document-layout preview in 17.0.1.2.0, and
+          ``deploy/check_report_views.py`` now refuses the pattern.
+        * No borders on anything that grows with the content (``article``, the
+          totals block): in a PDF a container border runs *through* the totals
+          and the last lines. Colour lives in the header and the footer, which
+          wkhtmltopdf lays out per page.
+        * Values that may be missing on a company (phone, e-mail, website) are
+          wrapped in ``t-if``; ``is_company_details_empty`` covers the address.
+        * Tables and block elements only: wkhtmltopdf ships an old WebKit (no
+          flexbox, no grid), and a floated footer collapses on top of the last
+          line of the invoice.
     -->
     <data>
 
         <!-- ============================== Modern ============================== -->
         <template id="external_layout_cb_modern" name="CareerBook Modern">
-            <div t-attf-class="header o_company_#{company.id}_layout cb_report_header cb_header_modern"
+            <div t-attf-class="header o_company_#{company.id}_layout cb_header cb_modern"
                  t-att-style="report_header_style">
-                <div class="row align-items-center">
-                    <div class="col-7">
-                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
-                             style="max-height: 52px; max-width: 220px;" alt="Logo"/>
-                        <div class="cb_header_modern_band" t-attf-style="background-color: {{ company.primary_color or '#002244' }};">
-                            <span class="cb_header_modern_name" t-out="company.name"/>
-                            <span t-if="company.report_header" class="cb_header_modern_tagline" t-field="company.report_header">Company tagline</span>
-                        </div>
-                    </div>
-                    <div class="col-5 text-end cb_header_modern_details" name="company_address">
-                        <ul class="list-unstyled mb-0" name="company_address_list">
-                            <li t-if="company.is_company_details_empty">
-                                <span t-field="company.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>Company address</span>
-                            </li>
-                            <li t-else="">
-                                <span t-field="company.company_details"/>
-                            </li>
-                            <li t-if="forced_vat">
-                                <t t-esc="company.country_id.vat_label or 'Tax ID'"/>:
-                                <span t-esc="forced_vat"/>
-                            </li>
-                        </ul>
-                    </div>
+                <div class="cb_modern_logo">
+                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                         class="cb_modern_logo_img" alt="Logo"/>
                 </div>
+                <div class="cb_modern_name" t-out="company.name">Company name</div>
+                <div class="cb_modern_contact" name="company_address">
+                    <span t-if="not company.is_company_details_empty"
+                          t-field="company.company_details"/>
+                    <t t-else="">
+                        <span t-field="company.partner_id"
+                              t-options='{"widget": "contact", "fields": ["address"], "no_marker": true}'/>
+                    </t>
+                    <span t-if="company.phone" class="cb_modern_sep"> · <span t-field="company.phone"/></span>
+                    <span t-if="company.email" class="cb_modern_sep"> · <span t-field="company.email"/></span>
+                    <span t-if="company.website" class="cb_modern_sep"> · <span t-field="company.website"/></span>
+                    <span t-if="forced_vat" class="cb_modern_sep">
+                        · <t t-esc="company.country_id.vat_label or 'Tax ID'"/>: <span t-esc="forced_vat"/>
+                    </span>
+                </div>
+                <div class="cb_modern_rule"
+                     t-attf-style="border-bottom: 3px double {{ company.secondary_color or '#00BFA5' }};"/>
             </div>
 
             <div t-attf-class="article o_report_layout_cb_modern o_company_#{company.id}_layout"
                  t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
                  t-att-data-oe-lang="o and o.env.context.get('lang')">
-                <div class="pt-2">
+                <div class="pt-3">
                     <t t-call="web.address_layout"/>
                 </div>
                 <t t-out="0"/>
             </div>
 
-            <div t-attf-class="footer o_cb_footer o_cb_footer_modern o_company_#{company.id}_layout">
-                <div class="cb_footer_rule" t-attf-style="background-color: {{ company.secondary_color or '#00BFA5' }};"/>
-                <div class="row">
-                    <div class="col-9 cb_footer_text" t-field="company.report_footer"/>
-                    <div class="col-3 text-end cb_footer_text">
-                        <span t-if="report_type == 'pdf' and company.cb_invoice_page_numbers">Page <span class="page"/> / <span class="topage"/></span>
-                        <div t-if="report_type == 'pdf' and company.cb_invoice_page_numbers and display_name_in_footer">
-                            <span t-out="o.name">(document name)</span>
-                        </div>
-                    </div>
+            <div t-attf-class="footer o_cb_footer cb_modern_footer o_company_#{company.id}_layout">
+                <div class="cb_modern_rule"
+                     t-attf-style="border-bottom: 3px double {{ company.secondary_color or '#00BFA5' }};"/>
+                <div class="cb_footer_text">
+                    <span t-field="company.report_footer"/>
+                </div>
+                <div t-if="report_type == 'pdf' and company.cb_invoice_page_numbers" class="cb_footer_page">
+                    <span class="page"/> / <span class="topage"/>
+                    <span t-if="display_name_in_footer" class="ms-2">
+                        <span t-out="o.name">(document name)</span>
+                    </span>
                 </div>
             </div>
         </template>
@@ -89,35 +107,38 @@
 
         <!-- ============================= Compact ============================= -->
         <template id="external_layout_cb_compact" name="CareerBook Compact">
-            <div t-attf-class="header o_company_#{company.id}_layout cb_report_header cb_header_compact"
+            <div t-attf-class="header o_company_#{company.id}_layout cb_header cb_compact"
                  t-att-style="report_header_style">
-                <div class="row align-items-end">
-                    <div class="col-4">
-                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
-                             style="max-height: 34px; max-width: 150px;" alt="Logo"/>
-                    </div>
-                    <div class="col-8 text-end cb_header_compact_text" name="company_address">
-                        <ul class="list-unstyled mb-0" name="company_address_list">
-                            <li>
-                                <strong t-out="company.name"/>
-                                <t t-if="company.phone"> · <span t-field="company.phone"/></t>
-                                <t t-if="company.email"> · <span t-field="company.email"/></t>
-                                <t t-if="company.website"> · <span t-field="company.website"/></t>
-                            </li>
-                            <li t-if="company.is_company_details_empty">
-                                <span t-field="company.partner_id" t-options='{"widget": "contact", "fields": ["address"], "no_marker": true}'>Company address</span>
-                            </li>
-                            <li t-else="">
+                <table class="cb_compact_table">
+                    <tr>
+                        <td class="cb_compact_logo">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                                 class="cb_compact_logo_img" alt="Logo"/>
+                        </td>
+                        <td class="cb_compact_data" name="company_address">
+                            <div class="cb_compact_name" t-out="company.name"/>
+                            <div t-if="not company.is_company_details_empty" class="cb_compact_line">
                                 <span t-field="company.company_details"/>
-                            </li>
-                            <li t-if="forced_vat">
-                                <t t-esc="company.country_id.vat_label or 'Tax ID'"/>:
-                                <span t-esc="forced_vat"/>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="cb_header_compact_rule" t-attf-style="background-color: {{ company.primary_color or '#002244' }};"/>
+                            </div>
+                            <div t-else="" class="cb_compact_line">
+                                <span t-field="company.partner_id"
+                                      t-options='{"widget": "contact", "fields": ["address"], "no_marker": true}'/>
+                            </div>
+                            <div t-if="company.phone or company.email or company.website" class="cb_compact_line">
+                                <span t-if="company.phone" t-field="company.phone"/>
+                                <span t-if="company.email and company.phone" class="cb_compact_sep"> · </span>
+                                <span t-if="company.email" t-field="company.email"/>
+                                <span t-if="company.website" class="cb_compact_sep"> · </span>
+                                <span t-if="company.website" t-field="company.website"/>
+                            </div>
+                            <div t-if="forced_vat" class="cb_compact_line">
+                                <t t-esc="company.country_id.vat_label or 'Tax ID'"/>: <span t-esc="forced_vat"/>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+                <div class="cb_compact_hairline"
+                     t-attf-style="border-bottom: 1px solid {{ company.primary_color or '#002244' }};"/>
             </div>
 
             <div t-attf-class="article o_report_layout_cb_compact o_company_#{company.id}_layout"
@@ -129,17 +150,21 @@
                 <t t-out="0"/>
             </div>
 
-            <div t-attf-class="footer o_cb_footer o_cb_footer_compact o_company_#{company.id}_layout">
-                <div class="cb_footer_rule" t-attf-style="background-color: {{ company.primary_color or '#002244' }};"/>
-                <div class="row">
-                    <div class="col-9 cb_footer_text" t-field="company.report_footer"/>
-                    <div class="col-3 text-end cb_footer_text">
-                        <span t-if="report_type == 'pdf' and company.cb_invoice_page_numbers"><span class="page"/> / <span class="topage"/></span>
-                        <span t-if="report_type == 'pdf' and company.cb_invoice_page_numbers and display_name_in_footer" class="ms-2">
-                            <span t-out="o.name">(document name)</span>
-                        </span>
-                    </div>
-                </div>
+            <div t-attf-class="footer o_cb_footer cb_compact_footer o_company_#{company.id}_layout">
+                <div class="cb_compact_hairline"
+                     t-attf-style="border-bottom: 1px solid {{ company.primary_color or '#002244' }};"/>
+                <table class="cb_footer_table">
+                    <tr>
+                        <td class="cb_footer_text cb_footer_left" t-field="company.report_footer"/>
+                        <td t-if="report_type == 'pdf' and company.cb_invoice_page_numbers"
+                            class="cb_footer_page">
+                            <span class="page"/> / <span class="topage"/>
+                            <span t-if="display_name_in_footer" class="ms-2">
+                                <span t-out="o.name">(document name)</span>
+                            </span>
+                        </td>
+                    </tr>
+                </table>
             </div>
         </template>
 
@@ -151,55 +176,72 @@
 
         <!-- ============================= Sidebar ============================= -->
         <template id="external_layout_cb_sidebar" name="CareerBook Sidebar">
-            <div t-attf-class="header o_company_#{company.id}_layout cb_report_header cb_header_sidebar"
+            <div t-attf-class="header o_company_#{company.id}_layout cb_header cb_sidebar"
                  t-att-style="report_header_style">
-                <div class="row align-items-center">
-                    <div class="col-3">
-                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
-                             style="max-height: 46px; max-width: 170px;" alt="Logo"/>
-                    </div>
-                    <div class="col-6 cb_header_sidebar_title">
-                        <span t-out="company.name"/>
-                        <div t-if="company.report_header" class="cb_header_sidebar_tagline" t-field="company.report_header">Company tagline</div>
-                    </div>
-                    <div class="col-3 text-end cb_header_sidebar_details" name="company_address">
-                        <ul class="list-unstyled mb-0" name="company_address_list">
-                            <li t-if="not company.is_company_details_empty">
-                                <span t-field="company.company_details"/>
-                            </li>
-                            <li t-if="company.phone"><span t-field="company.phone"/></li>
-                            <li t-if="forced_vat">
-                                <t t-esc="company.country_id.vat_label or 'Tax ID'"/>:
-                                <span t-esc="forced_vat"/>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="cb_header_sidebar_rule" t-attf-style="background-color: {{ company.primary_color or '#002244' }};"/>
+                <table class="cb_sidebar_table">
+                    <tr>
+                        <td class="cb_sidebar_spine"
+                            t-attf-style="background-color: {{ company.primary_color or '#002244' }};">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                                 class="cb_sidebar_logo" alt="Logo"/>
+                            <div t-if="not company.logo" class="cb_sidebar_initials" t-out="company.name"/>
+                        </td>
+                        <td class="cb_sidebar_data" name="company_address">
+                            <div class="cb_sidebar_name" t-out="company.name"/>
+                            <table class="cb_sidebar_columns">
+                                <tr>
+                                    <td class="cb_sidebar_col">
+                                        <div class="cb_sidebar_label">Address</div>
+                                        <div t-if="not company.is_company_details_empty">
+                                            <span t-field="company.company_details"/>
+                                        </div>
+                                        <div t-else="">
+                                            <span t-field="company.partner_id"
+                                                  t-options='{"widget": "contact", "fields": ["address"], "no_marker": true}'/>
+                                        </div>
+                                    </td>
+                                    <td class="cb_sidebar_col">
+                                        <div class="cb_sidebar_label">Contact</div>
+                                        <div t-if="company.phone" t-field="company.phone"/>
+                                        <div t-if="company.email" t-field="company.email"/>
+                                        <div t-if="company.website" t-field="company.website"/>
+                                        <div t-if="forced_vat">
+                                            <t t-esc="company.country_id.vat_label or 'Tax ID'"/>: <span t-esc="forced_vat"/>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
             </div>
 
             <div t-attf-class="article o_report_layout_cb_sidebar o_company_#{company.id}_layout"
-                 t-att-style="border-left: 5px solid {{ company.primary_color or '#002244' }};"
                  t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
                  t-att-data-oe-lang="o and o.env.context.get('lang')">
-                <div class="pt-2 ps-3">
+                <div class="pt-3">
                     <t t-call="web.address_layout"/>
                 </div>
-                <div class="ps-3">
-                    <t t-out="0"/>
-                </div>
+                <t t-out="0"/>
             </div>
 
-            <div t-attf-class="footer o_cb_footer o_cb_footer_sidebar o_company_#{company.id}_layout">
-                <div class="row">
-                    <div class="col-9 cb_footer_text" t-field="company.report_footer"/>
-                    <div class="col-3 text-end cb_footer_text">
-                        <span t-if="report_type == 'pdf' and company.cb_invoice_page_numbers">Page <span class="page"/> / <span class="topage"/></span>
-                        <div t-if="report_type == 'pdf' and company.cb_invoice_page_numbers and display_name_in_footer">
-                            <span t-out="o.name">(document name)</span>
-                        </div>
-                    </div>
-                </div>
+            <div t-attf-class="footer o_cb_footer cb_sidebar_footer o_company_#{company.id}_layout">
+                <table class="cb_sidebar_footer_table">
+                    <tr>
+                        <td class="cb_sidebar_footer_spine"
+                            t-attf-style="background-color: {{ company.primary_color or '#002244' }};">
+                            <span t-if="report_type == 'pdf' and company.cb_invoice_page_numbers" class="cb_sidebar_page">
+                                <span class="page"/> / <span class="topage"/>
+                            </span>
+                        </td>
+                        <td class="cb_sidebar_footer_text">
+                            <span class="cb_footer_text" t-field="company.report_footer"/>
+                            <div t-if="report_type == 'pdf' and display_name_in_footer" class="cb_footer_doc">
+                                <span t-out="o.name">(document name)</span>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
             </div>
         </template>
 

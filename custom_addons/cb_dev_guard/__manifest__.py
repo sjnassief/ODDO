@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.8.0',
+    'version': '17.0.1.8.1',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -209,6 +209,28 @@ The Settings page is also **whole** again: the "Invite New Users" box and the
 administrator. Nothing is weakened by that — creating or deleting a user is
 refused by the access rights (``security/cb_dev_guard_security.xml``), which is
 where it belongs.
+
+Adding a language failed with `int('')` (17.0.1.8.1)
+----------------------------------------------------
+
+Settings → Translations → *Add Languages* returned a bare ``RPC_ERROR``:
+
+    File "/opt/odoo/odoo/tools/translate.py", line 767, in __iter__
+        'res_id': int(line_number),
+    ValueError: invalid literal for int() with base 10: ''
+
+The traceback names no module, because the failing file is one of the **.po files
+of the installed modules**, read by ``_load_module_terms``. Odoo's
+``PoFileReader`` computes ``int(line_number)`` for a ``code:`` reference, the line
+being what polib parsed after the last colon — and Odoo's own files always write
+``code:addons/…/file.py:0``. Two of ours (``cb_accounting`` and ``cb_analytics``,
+222 references) were written without that suffix, so no language could be
+installed at all, and the same reader is what serves the web client's
+translations. Fixed there; the 27 accounting menu labels that were referenced as
+``code:`` (a database field is imported as ``model:ir.ui.menu,name:<xmlid>``, not
+as code) were rewritten too, so Arabic menus actually translate.
+``deploy/check_translations.py`` and ``test_translation_files_can_be_loaded`` now
+refuse a ``.po`` Odoo cannot read.
 
 Orphaned menus
 --------------

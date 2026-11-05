@@ -81,7 +81,7 @@ msgid "Account"
 msgstr "الحساب"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_accounting_root
 msgid "Accounting"
 msgstr "المحاسبة"
 
@@ -92,13 +92,13 @@ msgstr "فشل تنفيذ الإجراء."
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_report.py:153
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_report_aged_payable
 msgid "Aged Payable"
 msgstr "أعمار الذمم الدائنة"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_report.py:145
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_report_aged_receivable
 msgid "Aged Receivable"
 msgstr "أعمار الذمم المدينة"
 
@@ -123,7 +123,7 @@ msgstr ""
 "%(limit)s لكل مجموعة. اضغط على أي بند للانتقال إلى القيود الأصلية."
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "As of"
 msgstr "كما في"
 
@@ -138,7 +138,7 @@ msgid "As of %s"
 msgstr "كما في %s"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_reports_audit
 msgid "Audit"
 msgstr "المراجعة"
 
@@ -149,7 +149,7 @@ msgstr "الرصيد"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_report.py:108
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_report_balance_sheet
 msgid "Balance Sheet"
 msgstr "الميزانية العمومية"
 
@@ -164,17 +164,17 @@ msgid "Cannot open this record."
 msgstr "تعذّر فتح هذا السجل."
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/__manifest__.py
+#: code:addons/cb_accounting/__manifest__.py:0
 msgid "CareerBook — Accounting"
 msgstr "كارير بوك — المحاسبة"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_chart_of_accounts
 msgid "Chart of Accounts"
 msgstr "شجرة الحسابات"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Compare"
 msgstr "المقارنة"
 
@@ -184,7 +184,7 @@ msgid "Compared with %s"
 msgstr "بالمقارنة مع %s"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/__manifest__.py
+#: code:addons/cb_accounting/__manifest__.py:0
 msgid ""
 "Complete financial reporting: Balance Sheet, P&L, Trial Balance, Ledgers, "
 "Ageing, Tax and Journal Audit — with Excel/PDF export and drill-through to "
@@ -195,12 +195,12 @@ msgstr ""
 "وPDF والانتقال المباشر إلى القيود الفعلية."
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_configuration
 msgid "Configuration"
 msgstr "الإعدادات"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Consolidated"
 msgstr "موحّد"
 
@@ -217,7 +217,7 @@ msgid "Credit"
 msgstr "دائن"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_credit_notes
 msgid "Credit Notes"
 msgstr "إشعارات دائنة"
 
@@ -232,12 +232,12 @@ msgid "Custom"
 msgstr "مخصص"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Customer Invoice"
 msgstr "فاتورة عميل"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_customer_invoices
 msgid "Customer Invoices"
 msgstr "فواتير العملاء"
 
@@ -256,13 +256,13 @@ msgstr "مدين"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_export.py:76
-#: code:addons/cb_accounting/report/report_financial.xml
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: model_terms:ir.ui.view,arch_db:cb_accounting.report_financial_document
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Description"
 msgstr "البيان"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Draft entries"
 msgstr "قيود المسودة"
 
@@ -277,7 +277,7 @@ msgid "End Balance"
 msgstr "الرصيد الختامي"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_entries
 msgid "Entries"
 msgstr "القيود"
 
@@ -288,7 +288,7 @@ msgid "Entry"
 msgstr "القيد"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Excel"
 msgstr "إكسل"
 
@@ -298,22 +298,22 @@ msgid "Export failed."
 msgstr "فشل التصدير."
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Figures aggregate every company in your company switcher."
 msgstr "الأرقام تجمع كل الشركات المفعّلة في محدد الشركات لديك."
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.actions.client,name:cb_accounting.action_cb_accounting_report
 msgid "Financial Report"
 msgstr "تقرير مالي"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_reports_statements
 msgid "Financial Statements"
 msgstr "القوائم المالية"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "From"
 msgstr "من"
 
@@ -324,7 +324,7 @@ msgstr "مجمل الربح"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_report.py:129
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_report_general_ledger
 msgid "General Ledger"
 msgstr "دفتر الأستاذ العام"
 
@@ -334,12 +334,12 @@ msgid "Gross margin %"
 msgstr "هامش الربح الإجمالي %"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Group by type"
 msgstr "التجميع حسب النوع"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Hide zero lines"
 msgstr "إخفاء البنود الصفرية"
 
@@ -349,7 +349,7 @@ msgid "INCOME"
 msgstr "الإيرادات"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid ""
 "Include unposted (draft) entries. Draft figures are not part of the official"
 " books."
@@ -358,7 +358,7 @@ msgstr ""
 "الرسمية."
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Including drafts"
 msgstr "متضمنًا المسودات"
 
@@ -369,23 +369,23 @@ msgstr "الرصيد الافتتاحي"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_report.py:168
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_report_journal_report
 msgid "Journal Audit"
 msgstr "مراجعة دفتر اليومية"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_journal_entries
 msgid "Journal Entries"
 msgstr "قيود اليومية"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Journal Entry"
 msgstr "قيد يومية"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_actions.py:37
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_journal_items
 msgid "Journal Items"
 msgstr "بنود القيود"
 
@@ -399,7 +399,7 @@ msgid "Journal items"
 msgstr "بنود القيود"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_journals
 msgid "Journals"
 msgstr "دفاتر اليومية"
 
@@ -434,7 +434,7 @@ msgid "Last Quarter"
 msgstr "الربع الماضي"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Lock"
 msgstr "إقفال"
 
@@ -469,7 +469,7 @@ msgid "Net margin %"
 msgstr "هامش الربح الصافي %"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "New"
 msgstr "جديد"
 
@@ -499,7 +499,7 @@ msgid "New Vendor Credit Note"
 msgstr "إشعار دائن جديد للمورد"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "No accounting data for this period."
 msgstr "لا توجد بيانات محاسبية لهذه الفترة."
 
@@ -509,7 +509,7 @@ msgid "No comparison"
 msgstr "بدون مقارنة"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "No journal available."
 msgstr "لا يوجد دفتر يومية متاح."
 
@@ -555,7 +555,7 @@ msgid "Open items"
 msgstr "البنود المفتوحة"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Open the unreconciled items so they can be matched."
 msgstr "فتح البنود غير المسوّاة حتى يمكن مطابقتها."
 
@@ -565,7 +565,7 @@ msgid "Opening: %s"
 msgstr "الرصيد الافتتاحي: %s"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "PDF"
 msgstr "PDF"
 
@@ -581,24 +581,24 @@ msgstr "الشريك"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_report.py:137
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_report_partner_ledger
 msgid "Partner Ledger"
 msgstr "دفتر أستاذ الشركاء"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_reports_partners
 msgid "Partners"
 msgstr "الشركاء"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_actions.py:109
-#: code:addons/cb_accounting/static/src/xml/report.xml
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_payments
 msgid "Payments"
 msgstr "المدفوعات"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Period"
 msgstr "الفترة"
 
@@ -613,7 +613,7 @@ msgid "Posted entries only"
 msgstr "القيود المرحّلة فقط"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid ""
 "Prevent any further change to entries dated on or before the end of this "
 "period."
@@ -630,7 +630,7 @@ msgid "Previous period"
 msgstr "الفترة السابقة"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_report_profit_and_loss
 msgid "Profit & Loss"
 msgstr "الأرباح والخسائر"
 
@@ -645,7 +645,7 @@ msgid "Provide a valid lock date."
 msgstr "أدخل تاريخ إقفال صالحًا."
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Reconcile"
 msgstr "تسوية"
 
@@ -655,12 +655,12 @@ msgid "Record"
 msgstr "سجل"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Report unavailable."
 msgstr "التقرير غير متاح."
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_reports
 msgid "Reports"
 msgstr "التقارير"
 
@@ -693,18 +693,18 @@ msgstr "إجمالي الالتزامات + حقوق الملكية"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_report_tax_journal.py:31
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_reports_tax
 msgid "Tax"
 msgstr "الضريبة"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_report.py:161
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_report_tax_report
 msgid "Tax Report"
 msgstr "التقرير الضريبي"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_taxes
 msgid "Taxes"
 msgstr "الضرائب"
 
@@ -743,7 +743,7 @@ msgid "This Quarter"
 msgstr "هذا الربع"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "To"
 msgstr "إلى"
 
@@ -754,12 +754,12 @@ msgstr "الإجمالي"
 
 #. module: cb_accounting
 #: code:addons/cb_accounting/models/cb_account_report.py:122
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_report_trial_balance
 msgid "Trial Balance"
 msgstr "ميزان المراجعة"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Unfold all"
 msgstr "توسيع الكل"
 
@@ -799,17 +799,17 @@ msgid "Unsupported record type: %s"
 msgstr "نوع سجل غير مدعوم: %s"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/static/src/xml/report.xml
+#: code:addons/cb_accounting/static/src/xml/report.xml:0
 msgid "Vendor Bill"
 msgstr "فاتورة مورد"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_vendor_bills
 msgid "Vendor Bills"
 msgstr "فواتير الموردين"
 
 #. module: cb_accounting
-#: code:addons/cb_accounting/views/cb_accounting_menus.xml
+#: model:ir.ui.menu,name:cb_accounting.menu_cb_vendor_refunds
 msgid "Vendor Credit Notes"
 msgstr "إشعارات دائنة للموردين"
 

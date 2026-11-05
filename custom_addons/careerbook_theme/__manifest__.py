@@ -8,7 +8,7 @@
     #   every database without account/calendar/payment, libsass aborted the
     #   whole backend bundle, so Odoo served the "A css error occured" stub
     #   and the entire back office rendered unstyled.
-    'version': '17.0.1.2.0',
+    'version': '17.0.1.2.1',
     'summary': 'Modern CareerBook brand identity for the Odoo Community backend & portal',
     'description': """
 CareerBook Theme
@@ -28,9 +28,18 @@ Implements
 * **Spacing & grid** — the 8px base scale and 1200px desktop container.
 * **Brand assets** — the official C-monogram and wordmark, favicon, login
   screen, and factual Odoo Community attribution with a non-affiliation notice.
-* **Three document layouts** — *CareerBook Modern*, *Compact* and *Sidebar*,
-  next to Odoo's Striped / Light / Boxed / Bold, selectable in
-  Settings → Companies → *Configure your document layout*.
+* **Three document layouts** — *CareerBook Modern* (centred masthead),
+  *Compact* (one dense header block, no rules) and *Sidebar* (the logo sits in a
+  solid colour block that also carries the page number), next to Odoo's
+  Striped / Light / Boxed / Bold, in Settings → Companies → *Configure your
+  document layout*. They differ in **structure**, not only in colour, and every
+  border stays away from the totals: in a PDF a container border runs straight
+  through the amount. 17.0.1.2.1 repairs a QWeb mistake of 17.0.1.2.0 —
+  `t-att-style` takes a Python expression, so
+  `t-att-style="… {{ company.primary_color }} …"` compiled the CSS as Python and
+  the layout preview died with `SyntaxError: invalid decimal literal`;
+  interpolation belongs to `t-attf-style`, and `deploy/check_report_views.py`
+  now refuses the pattern anywhere under `custom_addons/`.
 * **Configurable invoices** — nine switches on the company (discount and tax
   columns, line numbers, total in words, payment term note, payment QR code,
   bank account, page numbers, notes) in Settings → Invoicing.
