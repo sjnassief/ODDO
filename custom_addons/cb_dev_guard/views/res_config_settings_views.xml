@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The Settings page of a limited administrator.
+
+        Two boxes on it hand out power rather than configure the project, and
+        both stay with the technical administrator:
+
+        * "Invite New Users" — creating users is refused by the access rights
+          anyway (``models/cb_limited_admin.py``), so leaving the box on the
+          page only offers a control that fails when it is used;
+        * "Default Access Rights" — the template every new user is copied
+          from. Editing it would let a limited administrator grant levels to
+          everybody who is created afterwards, which is exactly what
+          "you only grant what you hold" forbids.
+
+        Everything else on the page stays: Users (Manage Users), Languages
+        and Companies, which is what the customer asked for.
+    -->
+    <record id="view_general_configuration_limited_admin" model="ir.ui.view">
+        <field name="name">res.config.settings.form.limited.admin</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='invite_users_setting']" position="attributes">
+                <attribute name="groups">cb_dev_guard.group_tech_admin</attribute>
+            </xpath>
+            <xpath expr="//block[@id='user_default_rights']" position="attributes">
+                <attribute name="groups">cb_dev_guard.group_tech_admin</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

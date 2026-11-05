@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.5.0',
+    'version': '17.0.1.6.0',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -57,9 +57,12 @@ list; they lose everything that can undo the protection:
 * the **Technical** menus (server actions, views, sequences, parameters);
 * **Developer mode**, including the "Developer Tools" block of the Settings
   page, which is removed from their screen altogether;
-* **creating and deleting users** (Odoo hides the "New"/"Invite" buttons by
-  itself once ``create`` is refused) and the **Access Rights** tab, so no
-  group, company or password change can be used to escalate;
+* **creating, deleting and archiving users** (Odoo hides the "New"/"Invite"
+  buttons by itself once ``create`` is refused). Everything else about an
+  existing account is theirs to edit — name, e-mail, login, password,
+  language, company — and they may hand out access rights, but only those
+  they hold themselves: one tick above their own level is refused, which is
+  what keeps a second technical administrator from appearing;
 * the **Website** app, its Settings block and the front-end editor. Note that
   ``website`` makes *every* Settings user a website designer by implying its
   designer group on ``base.group_system``: that implication is moved to the
@@ -83,8 +86,10 @@ the Settings app and General Settings require). So, in any project:
 
 The account can then open Settings (General Settings, Users & Companies) and
 stops there: no Apps menu, no Technical menus, no developer mode, no user
-creation or deletion, no other user's groups or password, no Website app —
-see ``models/cb_limited_admin.py``. Untick the box to take the level away.
+creation, deletion or archiving, no Website app, and no access right above
+the ones it holds itself — see ``models/cb_limited_admin.py``. Everything
+else on the users list is editable, passwords included. Untick the box to
+take the level away.
 
 The box is the same in every project because it comes with the image, and it
 is not tied to any login: tick it for as many accounts as you like. Only
@@ -94,6 +99,12 @@ For automated deployments there is an optional shortcut, the variable
 ``ODOO_CB_ADMINS`` (or the system parameter ``cb_dev_guard.admins``): a list
 of logins for which the box is ticked on every boot. Leave it unset and the
 module grants nothing by itself — the interface is the normal way.
+
+``GET /cb_dev_guard/whoami`` answers "why does this administrator see
+that?": for the account asking, the groups it holds, the state of each guarded
+group, the Settings menus it can reach, the users and counts it actually sees,
+and whether the actions behind the Settings buttons are readable. Read-only,
+restricted to Settings administrators, and it describes nobody but the caller.
 
 Two kill switches bring the database back to stock Odoo without a code
 change, and each gives ``base``/``website`` their records back (menus,
@@ -127,7 +138,7 @@ restoring the module and upgrading it brings them back.
     'website': 'https://www.careerbookpro.com',
     'category': 'Hidden',
     'license': 'LGPL-3',
-    'depends': ['base', 'web'],
+    'depends': ['base', 'web', 'base_setup'],
     'auto_install': True,
     'uninstall_hook': 'uninstall_hook',
     'installable': True,
@@ -137,6 +148,7 @@ restoring the module and upgrading it brings them back.
         # references ``cb_dev_guard.group_tech_admin``.
         'security/cb_dev_guard_security.xml',
         'security/ir.model.access.csv',
+        'views/res_config_settings_views.xml',
         'data/limited_admin.xml',
     ],
     'assets': {
