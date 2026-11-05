@@ -2,7 +2,9 @@
 <templates xml:space="preserve">
 
     <t t-name="cb_dev_gate.Systray">
-        <button type="button"
+        <!-- Only the technical administrator can unlock anything here. -->
+        <button t-if="gate.techAdmin"
+                type="button"
                 class="o_cb_dev_gate btn"
                 t-on-click="onClick"
                 t-att-title="gate.unlocked ? 'Developer gate: unlocked' : 'Developer gate: locked'"
@@ -23,7 +25,7 @@
             </p>
             <p class="text-muted small mb-3" dir="rtl">
                 أدخل كلمة سر قاعدة البيانات لفتح إدارة التطبيقات ووضع المطور
-                لهذه الجلسة.
+                لهذه الجلسة. هذه البوابة مقصورة على المسؤول التقني.
             </p>
             <div t-if="gate.unlocked" class="alert alert-info d-flex align-items-center gap-1">
                 <i class="fa fa-unlock" aria-hidden="true"/>

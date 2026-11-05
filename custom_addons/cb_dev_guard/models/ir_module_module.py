@@ -17,14 +17,16 @@ from odoo import models
 from odoo.exceptions import AccessError
 from odoo.http import request
 
+from .cb_tech_admin import TECH_ADMIN_LOCKED
+
 LOCKED_MESSAGE = (
     "CareerBook developer gate\n"
-    "Installing, removing or updating apps is locked. Unlock it with the "
-    "lock icon in the top bar (the developer password is the database "
-    "password), then try again.\n\n"
+    "Installing, removing or updating apps is locked. Only the technical "
+    "administrator can unlock it, with the lock icon in the top bar (the "
+    "developer password is the database password).\n\n"
     "بوابة المطور\n"
-    "تثبيت وإزالة وتحديث التطبيقات مقفول. افتح القفل من أيقونة القفل في "
-    "الشريط العلوي بكلمة سر قاعدة البيانات ثم أعد المحاولة."
+    "تثبيت وإزالة وتحديث التطبيقات مقفول، ولا يفتحه إلا المسؤول التقني من "
+    "أيقونة القفل في الشريط العلوي بكلمة سر قاعدة البيانات."
 )
 
 
@@ -32,6 +34,11 @@ def _gated(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
         if request and not self.env['ir.http']._cb_dev_unlocked():
+            # Two distinct cases, two distinct answers: somebody else is not
+            # allowed at all, the technical administrator just has to unlock
+            # the gate first.
+            if not self.env['res.users']._cb_is_tech_admin():
+                raise AccessError(TECH_ADMIN_LOCKED)
             raise AccessError(LOCKED_MESSAGE)
         return method(self, *args, **kwargs)
     return wrapper
@@ -63,6 +70,13 @@ class IrModuleModule(models.Model):
     @_gated
     def button_upgrade(self):
         return super().button_upgrade()
+
+    @_gated
+    def write(self, vals):
+        # Module state also changes through plain writes (RPC, import files,
+        # the Settings toggles of some modules), so the buttons alone are not
+        # enough: the record itself is now locked.
+        return super().write(vals)
 
     @_gated
     def button_install_cancel(self):

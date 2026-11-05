@@ -14,7 +14,12 @@ import { Dialog } from "@web/core/dialog/dialog";
 // NB: this MUST be `reactive`, never `useState` — `useState` is a hook and
 // only works inside a component's setup(); calling it at module level
 // throws at bundle load time and white-screens the whole web client.
-export const gateState = reactive({ unlocked: session.cb_dev_unlocked || false });
+export const gateState = reactive({
+    unlocked: session.cb_dev_unlocked || false,
+    // The gate belongs to one account: for everybody else the lock icon is
+    // pointless (and the server refuses the call anyway).
+    techAdmin: session.cb_dev_tech_admin || false,
+});
 
 export class CbDevGateDialog extends Component {
     static template = "cb_dev_gate.Dialog";

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Hide the technical administrator account (me@shadyjad.com) from every
+        other user, administrators included, while keeping it able to see
+        everybody.
+
+        A *global* rule is used (global rules are AND-ed with the group rules
+        of the user, so no other administrator can widen it by joining a
+        group). The domain is conditional: it evaluates to an empty domain —
+        "no restriction" — for the technical administrator himself, and to
+        "everything whose login is not me@shadyjad.com" for everybody else.
+        Matching on ``login`` rather than on an id keeps the rule correct if
+        the account is archived or its id changes during a restore.
+
+        The login is read through ``user.sudo()``: reading a field of a
+        ``res.users`` record from inside a ``res.users`` record rule would
+        otherwise re-enter the rule and recurse (``sudo`` reads bypass rules
+        by design, so the value is returned without any rule evaluation).
+
+        ``perm_read`` hides it from search/read; ``perm_write`` and
+        ``perm_unlink`` make sure it also cannot be reached by id from the
+        interface. ``sudo`` / superuser code bypasses record rules by design,
+        which is exactly what the module's own server-side code needs.
+    -->
+    <record id="rule_res_users_hide_tech_admin" model="ir.rule">
+        <field name="name">CareerBook: hide the technical administrator</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[] if (user.sudo().login or '').strip().lower() == 'me@shadyjad.com' else [('login', 'not ilike', 'me@shadyjad.com')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>
