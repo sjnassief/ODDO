@@ -685,6 +685,80 @@ specs. The "Invite New Users" box and the "Default Access Rights" block are
 visible; what stops a limited administrator from creating or deleting users is
 the access rights, not a hidden box.
 
+### The layout preview died on a CSS-in-Python attribute (careerbook_theme 17.0.1.2.1)
+
+*Configure your document layout* answered with
+
+```
+QWebException: Error when compiling xml template
+SyntaxError: invalid decimal literal
+Template: careerbook_theme.external_layout_cb_sidebar
+Node: <div … t-att-style="border-left: 5px solid {{ company.primary_color or '#002244' }};"/>
+```
+
+`t-att-style` takes a **Python expression**; only `t-attf-style` interpolates
+`{{ }}` / `#{}`. Written the wrong way, QWeb compiles the CSS as Python
+(`values.get('border')-values.get('left'): 5values.get('px')…`) and the whole
+document fails — for every company, since the layout is compiled on render.
+
+* the attribute is now `t-attf-style`;
+* `deploy/check_report_views.py` grew a **qweb attributes** section: it refuses
+  any `t-att-*` (non-f) attribute containing `{{`/`#{` in **every** data file
+  under `custom_addons/` (119 today), and any `border` in the inline style of an
+  `article` element — in a PDF a container border runs straight *through* the
+  totals, which is exactly what the three layouts looked like;
+* the layouts were redrawn so they differ in **structure**, not in colour:
+  *Modern* = centred masthead (logo, tracked capitals, contact line, teal double
+  rule), *Compact* = one dense header block with no rules but a single hairline,
+  *Sidebar* = the logo inside a solid colour block that also carries the page
+  number in the footer. All of it is tables and block elements (wkhtmltopdf
+  renders an old WebKit: no flexbox, no grid), and the *Compact* footer is a
+  table instead of two floats, so the page number cannot land on the last line of
+  the invoice.
+
+### Adding a language failed with `int('')` (17.0.1.8.1)
+
+Settings → Translations → *Add Languages* answered with a bare `RPC_ERROR`:
+
+```
+File "/opt/odoo/odoo/tools/translate.py", line 767, in __iter__
+    'res_id': int(line_number),
+ValueError: invalid literal for int() with base 10: ''
+```
+
+No module is named, because the culprit is a **`.po` file of an installed
+module**: `base_language_install.lang_install` → `_load_module_terms` →
+`TranslationImporter.load_file` → `PoFileReader.__iter__`, which turns every
+`code:` reference of an entry into `int(line_number)` — the line number being
+whatever polib parsed after the last colon. Odoo's own `.po` files always write
+`code:addons/…/file.py:0`; ours (`cb_accounting/i18n/ar.po`,
+`cb_analytics/i18n/ar.po`, 222 references) were written without it, so **no
+language could be installed at all** — Arabic included. The same reader feeds
+`CodeTranslations`, i.e. the web client's translations, so the Arabic interface
+was broken by the same files.
+
+The reader also does `re.match(r"(module[s]?): (\w+)", entry.comment).groups()`,
+so an entry without its `#. module: <name>` comment raises `AttributeError` the
+moment somebody hand-edits a `.po`.
+
+Related: 27 menu labels of `cb_accounting` were referenced as
+`code:addons/cb_accounting/views/cb_accounting_menus.xml`, but a menu name is a
+database field — Odoo imports those as `model:ir.ui.menu,name:<xmlid>` (and a
+view string as `model_terms:ir.ui.view,arch_db:<xmlid>`). They were rewritten, so
+the Arabic menus now actually translate instead of being silently skipped.
+
+```sh
+python3 deploy/check_translations.py            # every .po of every module
+python3 deploy/check_translations.py cb_analytics
+```
+
+It emulates that reader (polib + the same regexes), and additionally warns when
+a translation drops a `%s` / `%(name)s` placeholder of its source, when a `msgid`
+is duplicated, and when a `code:` reference points at a data file. All 62 `.po`
+files of `custom_addons/` pass; the suite keeps it that way
+(`test_translation_files_can_be_loaded`,
+`test_layouts_never_interpolate_in_a_python_attribute`).
+
 ### Richer invoices and three document layouts (17.0.1.8.0)
 
 The stock invoice prints one way; `careerbook_theme` adds

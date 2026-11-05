@@ -835,3 +835,91 @@ class TestLimitedAdmin(TransactionCase):
         self.assertIn('sources = [r for r in missing', source)
         self.assertIn('source_ids', source,
                       "asset sources must be excluded from `to_delete`")
+
+    # ------------------------------------------------------------------
+    # the .po files Odoo reads when a language is installed
+    # ------------------------------------------------------------------
+    def test_translation_files_can_be_loaded(self):
+        """`Add Languages` aborted with ``int('')`` on an Arabic .po file.
+
+        Odoo's ``PoFileReader.__iter__`` (``odoo/tools/translate.py``) turns a
+        ``code:`` reference into ``int(line_number)``, the line number being what
+        polib parsed after the last colon of the reference. Two of our own files
+        had
+
+            #: code:addons/cb_analytics/static/src/xml/dashboard.xml
+
+        i.e. no ``:0`` — the suffix Odoo's own .po files always carry — so
+        ``int('')`` raised and the whole language install died with a raw
+        ``RPC_ERROR`` naming no module at all.
+
+        Static guard on purpose: the crash happens while *reading the file*, so
+        it is detectable without a database. ``deploy/check_translations.py``
+        does the same over every module, and also checks the ``#. module:``
+        comment Odoo calls ``match.groups()`` on.
+        """
+        module_root = os.path.dirname(os.path.dirname(
+            os.path.abspath(cb_limited_admin.__file__)))
+        custom_addons = os.path.dirname(module_root)
+        problems = []
+        checked = 0
+        for folder, _dirs, files in os.walk(custom_addons):
+            if os.path.basename(folder) != 'i18n':
+                continue
+            for name in sorted(files):
+                if not name.endswith('.po'):
+                    continue
+                path = os.path.join(folder, name)
+                checked += 1
+                with open(path, encoding='utf-8') as handle:
+                    for number, line in enumerate(handle, 1):
+                        if not line.startswith('#:'):
+                            continue
+                        for reference in line[2:].split():
+                            if not reference.startswith('code:'):
+                                continue
+                            _head, separator, tail = reference.rpartition(':')
+                            if not (separator and tail.isdigit()):
+                                problems.append('%s:%s %s — needs %r' % (
+                                    os.path.relpath(path, custom_addons),
+                                    number, reference, reference + ':0'))
+        if not checked:
+            self.skipTest("no .po file in this checkout")
+        self.assertEqual(
+            problems, [],
+            'Odoo does int(line_number) on a code occurrence: a reference '
+            'without ":0" aborts "Add Languages" for the whole database')
+
+    def test_layouts_never_interpolate_in_a_python_attribute(self):
+        """`t-att-style` takes an expression, `t-attf-style` interpolates.
+
+        17.0.1.2.0 wrote ``t-att-style="border-left: 5px solid {{ … }};"`` and
+        QWeb compiled the CSS as Python: the document layout preview (and every
+        report using that layout) failed with ``SyntaxError: invalid decimal
+        literal``. Same defect class as the Settings xpath: the mistake is in the
+        file, so a static check is enough to catch it.
+        """
+        module_root = os.path.dirname(os.path.dirname(
+            os.path.abspath(cb_limited_admin.__file__)))
+        custom_addons = os.path.dirname(module_root)
+        offenders = []
+        checked = 0
+        for folder, _dirs, files in os.walk(custom_addons):
+            for name in sorted(files):
+                if not name.endswith('.xml'):
+                    continue
+                path = os.path.join(folder, name)
+                with open(path, encoding='utf-8') as handle:
+                    source = handle.read()
+                checked += 1
+                for match in re.finditer(r't-att-(?!f-)([a-z-]+)="([^"]*)"', source):
+                    if '{{' in match.group(2) or '#{' in match.group(2):
+                        offenders.append('%s: t-att-%s="%s"' % (
+                            os.path.relpath(path, custom_addons),
+                            match.group(1), match.group(2)[:60]))
+        if not checked:
+            self.skipTest("no xml file in this checkout")
+        self.assertEqual(
+            offenders, [],
+            'interpolation belongs to t-attf-*, otherwise QWeb compiles the '
+            'value as Python and the template cannot be rendered')

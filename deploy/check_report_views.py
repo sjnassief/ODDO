@@ -39,6 +39,7 @@ Usage::
     python3 deploy/check_report_views.py
 """
 
+import glob
 import os
 import re
 import sys
@@ -229,7 +230,9 @@ def check_layouts():
             problems.append('no <t t-out="0"/>: the report body would be empty')
         if 'web.address_layout' not in serialised:
             problems.append('no web.address_layout call')
-        if not node.xpath('.//div[contains(@class, "footer")]'):
+        # `class` may be written by `t-attf-class` (it carries the company id).
+        if not node.xpath('.//*[contains(@class, "footer") '
+                          'or contains(@t-attf-class, "footer")]'):
             problems.append('no footer block')
         if problems:
             print(f'  [FAIL] {name}: ' + '; '.join(problems))
@@ -261,11 +264,70 @@ def check_schema():
     return ok
 
 
+INTERPOLATION = ('{{', '#{')
+
+
+def check_qweb_attributes():
+    """`t-att-X` takes a Python expression; `{{ }}` / `#{}` only work in `t-attf-X`.
+
+    ``t-att-style="border-left: 5px solid {{ company.primary_color }};"`` makes
+    QWeb compile the CSS as Python, and the document dies with
+
+        SyntaxError: invalid decimal literal
+        Template: careerbook_theme.external_layout_cb_sidebar
+
+    — which is how 17.0.1.2.0 broke *Configure your document layout*, and the PDF
+    of every report, for every company. It also refuses a **border** in the
+    inline style of the ``article`` element: in a PDF that border runs straight
+    through the totals, which is what the layouts looked like.
+    """
+    ok = True
+    scanned = 0
+    # Every template of every module we own: the same mistake can be made in a
+    # landing page or a dashboard template and would be just as fatal.
+    for path in sorted(glob.glob(os.path.join(
+            ROOT, 'custom_addons', '**', '*.xml'), recursive=True)):
+        try:
+            tree = etree.parse(path)
+        except etree.XMLSyntaxError:
+            continue
+        scanned += 1
+        problems = []
+        for element in tree.getroot().iter():
+            if not isinstance(element.tag, str):
+                continue
+            for attribute, value in element.attrib.items():
+                if not isinstance(attribute, str) or not isinstance(value, str):
+                    continue
+                if attribute.startswith('t-attf-'):
+                    continue
+                if attribute.startswith('t-att-') and \
+                        any(token in value for token in INTERPOLATION):
+                    problems.append(
+                        f'{attribute}="{value[:60]}" — use t-attf-'
+                        f'{attribute[len("t-att-"):]} for #{{}}/{{{{ }}}}')
+                if 'article' in (element.get('class') or '') and \
+                        attribute.endswith('style') and 'border' in value:
+                    problems.append(
+                        f'a border in the style of the article element '
+                        f'({value[:60]}) runs through the totals in the PDF')
+        if problems:
+            ok = False
+            print(f'  [FAIL] {os.path.relpath(path, ROOT)}')
+            for problem in problems[:8]:
+                print(f'         · {problem}')
+    if ok:
+        print(f'  [OK]   {scanned} data file(s): every t-att-* attribute is a '
+              f'Python expression')
+    return ok
+
+
 def main():
     sections = [
         ('inheritance specs', check_targets),
         ('company fields', check_fields),
         ('document layouts', check_layouts),
+        ('qweb attributes', check_qweb_attributes),
         ('data file schema', check_schema),
     ]
     failures = 0
