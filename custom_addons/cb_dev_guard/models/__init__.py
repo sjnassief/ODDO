@@ -2,6 +2,7 @@
 from . import cb_tech_admin
 from . import cb_dev_gate
 from . import res_users
+from . import res_groups
 from . import security_guard
 from . import ir_http
 from . import ir_module_module

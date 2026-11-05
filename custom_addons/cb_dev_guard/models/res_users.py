@@ -15,6 +15,8 @@ administrator:
   used by the developer gate: renaming it would lock the gate forever.
 """
 
+import logging
+
 from odoo import api, models
 from odoo.exceptions import AccessError
 
@@ -26,6 +28,8 @@ from .cb_tech_admin import (
     is_tech_admin,
     tech_admin_ids,
 )
+
+_logger = logging.getLogger(__name__)
 
 LOGIN_LOCKED = (
     "CareerBook security\n"
@@ -102,7 +106,20 @@ class ResUsers(models.Model):
         # database where the access row was reverted by hand.
         if is_limited_admin(self.env):
             raise AccessError(LIMITED_ADMIN_ONLY)
-        return super().create(vals_list)
+        users = super().create(vals_list)
+        # New internal users are copied from ``base.default_user``, which
+        # ``website`` turns into a website designer: clean them before they
+        # can open the Website app or the front-end editor.
+        if 'cb.limited.admin' not in self.env:
+            # Our module is not loaded yet (base/demo data being installed).
+            return users
+        try:
+            self.env['cb.limited.admin'].sudo().cb_strip_revoked_groups(users)
+        except Exception:
+            # Never let housekeeping make user creation fail.
+            _logger.exception(
+                "cb_dev_guard: could not clean the groups of the new user(s)")
+        return users
 
     # ------------------------------------------------------------------
     # Write / delete protection

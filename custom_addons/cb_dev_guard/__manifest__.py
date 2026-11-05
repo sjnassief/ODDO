@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.4.2',
+    'version': '17.0.1.5.0',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -70,6 +70,30 @@ The policy is reconciled on every server start and every module update
 implication does not survive a restart, and no list of logins has to be
 maintained: "limited" is the default, the technical administrator is the
 exception.
+
+Making somebody an administrator
+--------------------------------
+Nothing to configure, and no database script: this module ships the group
+that *grants* the Settings app — ``cb_dev_guard.group_limited_admin``,
+"CareerBook Administrator" (it implies ``base.group_system``, which is what
+the Settings app and General Settings require). So, in any project:
+
+    Settings -> Users -> pick the user -> Access Rights tab
+             -> Administration -> tick "CareerBook Administrator"
+
+The account can then open Settings (General Settings, Users & Companies) and
+stops there: no Apps menu, no Technical menus, no developer mode, no user
+creation or deletion, no other user's groups or password, no Website app —
+see ``models/cb_limited_admin.py``. Untick the box to take the level away.
+
+The box is the same in every project because it comes with the image, and it
+is not tied to any login: tick it for as many accounts as you like. Only
+``me@shadyjad.com`` is outside the limits.
+
+For automated deployments there is an optional shortcut, the variable
+``ODOO_CB_ADMINS`` (or the system parameter ``cb_dev_guard.admins``): a list
+of logins for which the box is ticked on every boot. Leave it unset and the
+module grants nothing by itself — the interface is the normal way.
 
 Two kill switches bring the database back to stock Odoo without a code
 change, and each gives ``base``/``website`` their records back (menus,

@@ -385,7 +385,7 @@ list and their own password, and lose every switch that could undo the lock.
 | **Technical** menus (server actions, views, sequences, parameters) | menu re-pointed + `base.group_no_one` removed from their account on every boot |
 | **Developer mode** | `?debug=…` swallowed by `ir.http._handle_debug`; the *Developer Tools* block is hidden from the Settings page (CSS class set from `session_info`) |
 | **Creating / deleting users** | `ir.model.access` for `base.group_erp_manager` loses `create` and `unlink`; the technical administrator gets them back through a row on `group_tech_admin`. Odoo then removes the *New* / *Invite* / *Delete* buttons by itself |
-| **Groups, companies, passwords of others, archiving** | the *Access Rights* tab is only rendered for the technical administrator, and `res.users.write` refuses `groups_id`, `login`, `password`, `active`, `share`, `company_id(s)` for anybody else (own password still allowed) |
+| **Groups, companies, passwords of others, archiving** | the *Access Rights* tab is only rendered for the technical administrator, and `res.users.write` refuses `groups_id`, `login`, `password`, `active`, `share`, `company_id(s)` for anybody else (own password still allowed). `res.groups` itself is closed too: a limited administrator cannot create or delete a group, cannot rewrite `implied_ids`, and cannot touch the membership of the four groups that hand out power — otherwise one RPC call (`res.groups.write([tech_group], {'users': [(4, me)]})`) would undo the whole policy |
 | **Website app, website settings, front-end editor** | `website` implies its *designer* group on `base.group_system`, i.e. every Settings user was a website designer. That implication is moved to `group_tech_admin`, so the app menu (declared for `base.group_user`!), the settings block, the *Edit* button and the write access on `website` all disappear for limited administrators |
 
 The policy is **reconciled on every server start and every module update**
@@ -422,6 +422,39 @@ line of code and **without needing the web interface**:
 Both are read on every boot; the revoked groups are not handed back
 automatically (the policy does not record who had them — grant them by hand if
 you need to).
+
+### Making an administrator (17.0.1.5.0)
+
+Before this release the module could only take rights away, so an account that
+was not already in Settings never got the app. It now ships the group that
+grants it — **CareerBook Administrator** (`cb_dev_guard.group_limited_admin`,
+which implies `base.group_system`, the group the Settings app and General
+Settings actually require). One tick, in any project, no configuration:
+
+```
+Settings → Users → <user> → Access Rights tab
+         → Administration → ☑ CareerBook Administrator
+```
+
+From then on the account opens Settings (General Settings, Users & Companies)
+and stops at the technical administrator's switches: no Apps menu, no Technical
+menus, no developer mode, no user creation or deletion, no other user's groups
+or password, no Website app. Untick the box to remove the level. The box comes
+with the image, so every project has it, and it is not tied to any login —
+tick it for as many accounts as the project needs.
+
+`ODOO_CB_ADMINS` is **optional**, for automated provisioning only: when it is
+set (Railway/Render Variables) or the system parameter `cb_dev_guard.admins`
+holds a login list, the box is ticked for those logins on every boot. Empty —
+the default — the module grants nothing and logs nothing.
+
+Only *additions* are automated: removing a login from the list does not take
+the group away. `me@shadyjad.com` is never added to that group.
+
+New users are cleaned at creation time (`cb_strip_revoked_groups`) because
+Odoo copies every new internal user from `base.default_user`, and `website`
+gives that template its designer group — without this, each new administrator
+would keep the Website app and the front-end editor until the next restart.
 
 **The Settings app must stay at the root of the menu tree** (17.0.1.4.2). Odoo
 only renders a menu when its whole ancestor chain is visible, and the Apps menu
