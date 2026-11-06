@@ -33,13 +33,17 @@ LOCKED_MESSAGE = (
 def _gated(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        if request and not self.env['ir.http']._cb_dev_unlocked():
-            # Two distinct cases, two distinct answers: somebody else is not
-            # allowed at all, the technical administrator just has to unlock
-            # the gate first.
-            if not self.env['res.users']._cb_is_tech_admin():
-                raise AccessError(TECH_ADMIN_LOCKED)
-            raise AccessError(LOCKED_MESSAGE)
+        if request:
+            # Registry updates use a separate cursor while the HTTP request
+            # stays open. Reading request.env.user here can wait on locks held
+            # by that very update, leaving both cursors stuck. Check the actual
+            # request user on the cursor performing the module operation.
+            actor_env = self.env(user=request.env.uid, su=False)
+            if not actor_env['ir.http']._cb_dev_unlocked(actor_env):
+                # Distinguish an unauthorized user from a locked tech admin.
+                if not actor_env['res.users']._cb_is_tech_admin():
+                    raise AccessError(TECH_ADMIN_LOCKED)
+                raise AccessError(LOCKED_MESSAGE)
         return method(self, *args, **kwargs)
     return wrapper
 

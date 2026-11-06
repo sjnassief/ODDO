@@ -41,7 +41,7 @@ class Http(models.AbstractModel):
             return False
 
     @classmethod
-    def _cb_dev_unlocked(cls):
+    def _cb_dev_unlocked(cls, env=None):
         """Whether the current request may use gated developer features.
 
         Contexts without an HTTP request (CLI installs with ``odoo-bin -i``,
@@ -54,7 +54,7 @@ class Http(models.AbstractModel):
         """
         if not request:
             return True
-        if not cls._cb_is_tech_admin():
+        if not cls._cb_is_tech_admin(env):
             return False
         try:
             until = request.session.get('cb_dev_unlock_until') or 0

@@ -14,7 +14,11 @@ them is what stops a different kind of attempt:
 import ast
 import os
 import re
+import time
+from types import SimpleNamespace
 from unittest.mock import patch
+
+from ..models import ir_http as guard_http, ir_module_module as module_guard
 
 from odoo import Command
 from odoo.exceptions import AccessError
@@ -75,6 +79,25 @@ class TestLimitedAdmin(TransactionCase):
         TransactionCase is to give the module a truthy ``request``.
         """
         return patch.object(cb_tech_admin, 'request', object())
+
+    def test_module_gate_uses_operation_cursor_and_request_identity(self):
+        # The request environment intentionally has no user record or cursor:
+        # accessing them during a registry update could block on its own locks.
+        fake_request = SimpleNamespace(
+            env=SimpleNamespace(uid=self.tech_admin.id),
+            session={'cb_dev_unlock_until': time.time() + 60},
+        )
+        module = self.env['ir.module.module'].sudo().search([], limit=1)
+        with patch.object(module_guard, 'request', fake_request), \
+             patch.object(guard_http, 'request', fake_request):
+            self.assertTrue(module.write({}))
+            fake_request.session['cb_dev_unlock_until'] = 0
+            with self.assertRaises(AccessError):
+                module.write({})
+            fake_request.session['cb_dev_unlock_until'] = time.time() + 60
+            fake_request.env.uid = self.limited.id
+            with self.assertRaises(AccessError):
+                module.write({})
 
     # ------------------------------------------------------------------
     # group & menu reconciliation
