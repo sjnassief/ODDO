@@ -54,7 +54,7 @@ account.
 
 | Module | What it does |
 | --- | --- |
-| `cb_alraja_setup` | Setup wizard: 8 journals with 5-character codes, the two analytic accounts, the `التوريدات` stock location, the POS config, journal-based analytic distribution + a 20-item audit |
+| `cb_alraja_setup` | Setup wizard: 8 journals with 5-character codes, the two analytic accounts, the `التوريدات` stock location, the POS config, journal-based analytic distribution + a 20-item audit (plus a permissions hint when the caller has no accounting access) |
 | `cb_cheques` | Post-dated cheques in and out: register → collect/deposit → bounce, each with its accounting entry and bounce reason |
 | `cb_b2b_flow` | Internal pull from the shop shelf to the supply shelf, and the settlement between the B2B and B2C banks |
 | `cb_pos_guard` | Cashier shift guard: the drawer difference cannot be silently absorbed |

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Alraja for equipment: setup',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.0.1',
     'summary': 'فحص وتطبيق تهيئة «الرجاء للمعدات»: اليوميات، النشاطين، الكاشير، موقع B2B، والتوزيع التحليلي',
     'description': """
 CareerBook — Alraja setup
