@@ -28,8 +28,8 @@ Community: تجارة عدد ومعدات هندسية ومستلزمات مصا
 | «كأنهم شركتين» بالأسماء | مركزَي تكلفة `account.analytic.account`: **الرجاء B2C** و **الرجاء B2B** |
 | مخزن واحد | `WH` واحد + مكان فرعي **`WH/Stock/التوريدات`** لبضاعة الـB2B المسحوبة |
 | كاشير واحد | `pos.config` واحد = B2C |
-| خزنة/يومية مختلفة | `CSHB2C`, `CSHB2B`, `BNKB2C`, `BNKB2B`, `SALB2B`, `POS` |
-| فاتورة ضريبية B2B فقط | كل فواتير B2B من يومية `SALB2B` (وهي اللي هتتربط بـETA بعدين) |
+| خزنة/يومية مختلفة | `CSH2C`, `CSH2B`, `BNK2C`, `BNK2B`, `SAL2B`, `POS` |
+| فاتورة ضريبية B2B فقط | كل فواتير B2B من يومية `SAL2B` (وهي اللي هتتربط بـETA بعدين) |
 | B2B بتسحب من المحل | **تحويل مخزني داخلي** إلى `WH/Stock/التوريدات` + **سلفة داخلية** `cb.internal.advance` |
 | فلوسها بترجع لـB2C | **حساب جاري داخلي** يتسوى بـInternal Transfer من بنك B2B لبنك B2C |
 
@@ -45,7 +45,7 @@ COGS على مركز تكلفة **B2B**، ومبيعات المحل تفضل ع�
 أودو ١٧ مافيهاش «توزيع تحليلي حسب اليومية» — `account.analytic.distribution.model`
 بيتوزّع بـ partner / product / category / company بس
 (`addons/analytic/models/analytic_distribution_model.py:14`). فبنضيف الحقل والتوزيع في
-`cb_alraja_setup`: أي سطر في يومية B2C بياخد «الرجاء B2C»، وأي سطر في `SALB2B` بياخد
+`cb_alraja_setup`: أي سطر في يومية B2C بياخد «الرجاء B2C»، وأي سطر في `SAL2B` بياخد
 «الرجاء B2B». وتكلفة البضاعة المباعة بتورث التحليل من سطر الفاتورة
 (`addons/stock_account/models/account_move.py:166`)، فالهامش لكل نشاط بيطلع صح.
 
@@ -93,6 +93,12 @@ odoo-bin -d <db> --addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" 
   بيتغيّر مكان البضاعة والقيمة الدفترية على مستوى التحليل.
 * `account.payment` في ١٧ فيها `payment_reference` مش `memo`، والتحويل الداخلي
   بيتعمل بـ`is_internal_transfer` + `destination_journal_id` والطرف بيبقى شركة اليومية.
+* **كود اليومية ٥ حروف بالكتير**: `code` هو `fields.Char(size=5)`
+  (`addons/account/models/account_journal.py:80`) و`Char.convert_to_cache` **بتقص
+  بصمت** — يعني `CSHB2C` و`CSHB2B` الاتنين بيتخزنوا `CSHB2`، والبحث عن التاني بيلاقي
+  الأول، فالـB2B بتفضل من غير خزنة ومحدش بيشتكي. عشان كده الأكواد النهائية
+  `CSH2C/CSH2B/BNK2C/BNK2B/SAL2B/CHQIN/CHQOU`، والموديول بيرفض أي كود أطول من ٥ حروف
+  (`_check_journal_codes`)، وفيه اختبار بيتأكد إن الخزنتين والبنكين **سجلات مختلفة**.
 
 ## ٢. إنشاء الشركة — الحقول بالتفصيل
 
@@ -147,16 +153,16 @@ odoo-bin -d <db> --addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" 
 
 | الكود | الاسم | النوع | مركز التكلفة |
 | --- | --- | --- | --- |
-| `CSHB2C` | خزنة الرجاء B2C | نقدي | B2C |
-| `CSHB2B` | خزنة الرجاء B2B | نقدي | B2B |
-| `BNKB2C` | بنك الرجاء B2C | بنكي | B2C |
-| `BNKB2B` | بنك الرجاء B2B | بنكي | B2B |
+| `CSH2C` | خزنة الرجاء B2C | نقدي | B2C |
+| `CSH2B` | خزنة الرجاء B2B | نقدي | B2B |
+| `BNK2C` | بنك الرجاء B2C | بنكي | B2C |
+| `BNK2B` | بنك الرجاء B2B | بنكي | B2B |
 | `INS` | إنستا باي | بنكي | حسب النشاط |
 | `VFC` | فودافون كاش | بنكي | B2C |
-| `SALB2B` | مبيعات الرجاء B2B | مبيعات | B2B |
+| `SAL2B` | مبيعات الرجاء B2B | مبيعات | B2B |
 | `POS` | مبيعات الكاشير | مبيعات | B2C |
 | `CHQIN` | شيكات برسم التحصيل | بنكي | — |
-| `CHQOUT` | شيكات برسم الدفع | بنكي | — |
+| `CHQOU` | شيكات برسم الدفع | بنكي | — |
 
 **طرق دفع الكاشير**: كاش، إنستا باي، فودافون كاش، **آجل (على الحساب)** — الأخيرة
 `pay_later` في أودو وبتربط العميل بحسابه.
@@ -266,6 +272,11 @@ pos_restaurant, pos_hr, helpdesk_mgmt, fieldservice*, hr_expense
 غير لو الرقم الضريبي بقى اتنين.
 
 ## ١٠. الخطوات على الداتابيز
+
+> **سكريبتات IR Server جاهزة**: `deploy/alraja/audit.py` (فحص، ما بيكتبش) و
+> `deploy/alraja/apply.py` (تطبيق، idempotent، بيعمل commit)، والشرح خطوة بخطوة في
+> `deploy/alraja/README.md`. الترتيب: فحص → نسخة احتياطية → تطبيق → فحص تاني.
+
 
 1. **backup** (`cb_backup`).
 2. رفع الـzip من Apps → Upload (Developer Mode بحساب `me@shadyjad.com` — `cb_dev_guard`

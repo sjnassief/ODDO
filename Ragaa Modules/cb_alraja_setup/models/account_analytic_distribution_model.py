@@ -5,7 +5,7 @@ Odoo 17 can spread an analytic distribution by partner, partner category,
 product, product category, account prefix and company
 (``addons/analytic/models/analytic_distribution_model.py:14``) — but **not by
 journal**. For a workshop whose two activities are two journals, that is the one
-criterion that matters: a line in ``SALB2B`` belongs to B2B, a line in ``POS``
+criterion that matters: a line in ``SAL2B`` belongs to B2B, a line in ``POS``
 belongs to B2C.
 
 The generic machinery does the rest: ``_get_distribution`` builds its domain from

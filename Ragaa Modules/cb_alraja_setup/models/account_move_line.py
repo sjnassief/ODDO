@@ -13,7 +13,7 @@ class AccountMoveLine(models.Model):
         Two deliberate differences with the core method:
 
         * ``journal_id`` is part of the arguments, so a distribution model bound
-          to ``SALB2B`` or ``POS`` applies.
+          to ``SAL2B`` or ``POS`` applies.
         * a **product line of an invoice** gets the distribution too — but only
           when nothing was set on it, so a sale order that already carries an
           analytic account keeps it. Without this the revenue and the cost of

@@ -41,12 +41,27 @@ class TestAlrajaSetup(TransactionCase):
         wizard = self._wizard()
         wizard.action_apply()
 
-        for code in ('CSHB2C', 'CSHB2B', 'BNKB2C', 'BNKB2B', 'SALB2B',
-                     'CHQIN', 'CHQOUT'):
+        for code in ('CSH2C', 'CSH2B', 'BNK2C', 'BNK2B', 'SAL2B',
+                     'CHQIN', 'CHQOU'):
             self.assertTrue(
                 self.env['account.journal'].search([
                     ('code', '=', code), ('company_id', '=', self.company.id)]),
                 'Journal %s must exist after apply' % code)
+
+        # Odoo truncates a journal code to 5 characters: the 6-character codes
+        # of the first draft (CSHB2C / CSHB2B) collapsed into one journal, and
+        # nothing complained. These two assertions are the regression test.
+        for code in ('CSH2C', 'CSH2B', 'BNK2C', 'BNK2B', 'SAL2B', 'CHQIN', 'CHQOU'):
+            self.assertLessEqual(len(code), 5, 'A journal code longer than 5 characters '
+                                               'is silently truncated by Odoo')
+        self.assertNotEqual(
+            self.env['account.journal'].search([('code', '=', 'CSH2C')], limit=1),
+            self.env['account.journal'].search([('code', '=', 'CSH2B')], limit=1),
+            'The two cash drawers must be two different journals')
+        self.assertNotEqual(
+            self.env['account.journal'].search([('code', '=', 'BNK2C')], limit=1),
+            self.env['account.journal'].search([('code', '=', 'BNK2B')], limit=1),
+            'The two banks must be two different journals')
 
         b2c = self.env['account.analytic.account'].search([('name', '=', 'الرجاء B2C')])
         b2b = self.env['account.analytic.account'].search([('name', '=', 'الرجاء B2B')])
@@ -84,6 +99,21 @@ class TestAlrajaSetup(TransactionCase):
         wizard.action_apply()
         params = self.env['ir.config_parameter'].sudo()
 
+        # Odoo truncates a journal code to 5 characters: the 6-character codes
+        # of the first draft (CSHB2C / CSHB2B) collapsed into one journal, and
+        # nothing complained. These two assertions are the regression test.
+        for code in ('CSH2C', 'CSH2B', 'BNK2C', 'BNK2B', 'SAL2B', 'CHQIN', 'CHQOU'):
+            self.assertLessEqual(len(code), 5, 'A journal code longer than 5 characters '
+                                               'is silently truncated by Odoo')
+        self.assertNotEqual(
+            self.env['account.journal'].search([('code', '=', 'CSH2C')], limit=1),
+            self.env['account.journal'].search([('code', '=', 'CSH2B')], limit=1),
+            'The two cash drawers must be two different journals')
+        self.assertNotEqual(
+            self.env['account.journal'].search([('code', '=', 'BNK2C')], limit=1),
+            self.env['account.journal'].search([('code', '=', 'BNK2B')], limit=1),
+            'The two banks must be two different journals')
+
         b2c = self.env['account.analytic.account'].search([('name', '=', 'الرجاء B2C')])
         self.assertEqual(int(params.get_param('cb_b2b_flow.analytic_b2c_id')), b2c.id)
         self.assertEqual(params.get_param('cb_b2b_flow.mode'), 'one_company')
@@ -94,8 +124,8 @@ class TestAlrajaSetup(TransactionCase):
         self._wizard().action_apply()
         b2b = self.env['account.analytic.account'].search([('name', '=', 'الرجاء B2B')])
         salb2b = self.env['account.journal'].search([
-            ('code', '=', 'SALB2B'), ('company_id', '=', self.company.id)], limit=1)
-        self.assertTrue(salb2b, 'SALB2B must exist')
+            ('code', '=', 'SAL2B'), ('company_id', '=', self.company.id)], limit=1)
+        self.assertTrue(salb2b, 'SAL2B must exist')
 
         partner = self.env['res.partner'].create({'name': 'مصنع الأسمنت', 'customer_rank': 1})
         product = self.env['product.product'].create({
@@ -116,7 +146,7 @@ class TestAlrajaSetup(TransactionCase):
         line = invoice.invoice_line_ids
         self.assertEqual(
             line.analytic_distribution, {str(b2b.id): 100},
-            'A line booked in SALB2B belongs to the B2B activity')
+            'A line booked in SAL2B belongs to the B2B activity')
 
     def test_06_other_journals_are_not_touched(self):
         self._wizard().action_apply()

@@ -26,17 +26,26 @@ B2B = 'الرجاء B2B'
 PLAN_NAME = 'النشاطات'
 B2B_LOCATION = 'التوريدات'
 
-#: Journal codes: (code, name, type, activity)
+#: Journal codes: (code, name, type, activity).
+#:
+#: **Five characters, no more.** ``account.journal.code`` is ``fields.Char(size=5)``
+#: (``addons/account/models/account_journal.py:80``) and ``Char.convert_to_cache``
+#: silently truncates — so the obvious ``CSHB2C`` / ``CSHB2B`` pair would both be
+#: stored as ``CSHB2``, the second lookup would find the first journal, and B2B
+#: would quietly have no cash drawer at all. Hence ``CSH2C`` / ``CSH2B``.
 JOURNALS = [
-    ('CSHB2C', 'خزنة الرجاء B2C', 'cash', 'b2c'),
-    ('CSHB2B', 'خزنة الرجاء B2B', 'cash', 'b2b'),
-    ('BNKB2C', 'بنك الرجاء B2C', 'bank', 'b2c'),
-    ('BNKB2B', 'بنك الرجاء B2B', 'bank', 'b2b'),
-    ('SALB2B', 'مبيعات B2B', 'sale', 'b2b'),
+    ('CSH2C', 'خزنة الرجاء B2C', 'cash', 'b2c'),
+    ('CSH2B', 'خزنة الرجاء B2B', 'cash', 'b2b'),
+    ('BNK2C', 'بنك الرجاء B2C', 'bank', 'b2c'),
+    ('BNK2B', 'بنك الرجاء B2B', 'bank', 'b2b'),
+    ('SAL2B', 'مبيعات B2B', 'sale', 'b2b'),
     ('POS', 'كاشير الرجاء B2C', 'sale', 'b2c'),
     ('CHQIN', 'شيكات واردة', 'bank', None),
-    ('CHQOUT', 'شيكات صادرة', 'bank', None),
+    ('CHQOU', 'شيكات صادرة', 'bank', None),
 ]
+
+#: Odoo truncates a journal code to this many characters; longer codes collide.
+JOURNAL_CODE_SIZE = 5
 
 STATUS = [
     ('ok', 'Ready'),
@@ -102,9 +111,20 @@ class CbAlrajaSetup(models.TransientModel):
             ('company_id', 'in', [False, self.company_id.id]),
         ], limit=1)
 
+    @api.model
+    def _check_journal_codes(self):
+        too_long = [code for code, _n, _t, _a in JOURNALS
+                    if len(code) > JOURNAL_CODE_SIZE]
+        if too_long:
+            raise UserError(_(
+                'Journal codes are limited to %(size)s characters by Odoo; these '
+                'are longer and would silently collide: %(codes)s',
+                size=JOURNAL_CODE_SIZE, codes=', '.join(too_long)))
+
     def _requirements(self):
         """The list the wizard walks through, in creation order."""
         self.ensure_one()
+        self._check_journal_codes()
         env = self.env
         company = self.company_id
         reqs = []
@@ -113,9 +133,12 @@ class CbAlrajaSetup(models.TransientModel):
         def create_plan():
             return env['account.analytic.plan'].create({'name': PLAN_NAME})
 
+        existing_plan = self._plan()
         reqs.append({
             'code': 'analytic.plan', 'name': 'خطة التحليل «%s»' % PLAN_NAME,
             'kind': 'خطة تحليل', 'find': self._plan, 'create': create_plan,
+            'note': (_('Using the plan already in the database: %s', existing_plan.name)
+                     if existing_plan and existing_plan.name != PLAN_NAME else ''),
         })
 
         for code, name in (('b2c', B2C), ('b2b', B2B)):
@@ -148,7 +171,7 @@ class CbAlrajaSetup(models.TransientModel):
                 except Exception:                     # noqa: BLE001 — code already taken
                     # Codes are unique per company; a shop that already uses
                     # "POS" keeps its journal and gets a suffixed one.
-                    values['code'] = (jcode[:3] + str(company.id))[:5]
+                    values['code'] = (jcode[:3] + str(company.id))[:JOURNAL_CODE_SIZE]
                     return env['account.journal'].create(values)
             reqs.append({
                 'code': 'journal.%s' % code, 'name': '%s (%s)' % (name, code),
@@ -181,7 +204,7 @@ class CbAlrajaSetup(models.TransientModel):
             ], limit=1)
 
         def create_pos():
-            cash_journal = self._journal('CSHB2C') or self._journal('CSH1')
+            cash_journal = self._journal('CSH2C') or self._journal('CSH1')
             if not cash_journal:
                 raise UserError(_('Create a cash journal for %s first.', company.name))
             payment_method = env['pos.payment.method'].search([
@@ -208,7 +231,7 @@ class CbAlrajaSetup(models.TransientModel):
         # ---- analytic distribution by journal --------------------------------
         for code, journal_code, analytic_name in (
                 ('distribution.b2c', 'POS', B2C),
-                ('distribution.b2b', 'SALB2B', B2B)):
+                ('distribution.b2b', 'SAL2B', B2B)):
             def find(jcode=journal_code):
                 journal = self._journal(jcode)
                 if not journal:
@@ -288,7 +311,8 @@ class CbAlrajaSetup(models.TransientModel):
                 detail = requirement['manual']
             elif found:
                 status = 'ok'
-                detail = found.display_name if hasattr(found, 'display_name') else ''
+                detail = (requirement.get('note')
+                          or (found.display_name if hasattr(found, 'display_name') else ''))
             else:
                 status = 'missing'
                 detail = _('Will be created by "Apply".')
@@ -307,7 +331,7 @@ class CbAlrajaSetup(models.TransientModel):
                 continue
             if found:
                 rows.append(dict(requirement, status='ok',
-                                 detail=found.display_name))
+                                 detail=requirement.get('note') or found.display_name))
                 continue
             if requirement['create'] is None:
                 rows.append(dict(requirement, status='missing'))
@@ -336,8 +360,8 @@ class CbAlrajaSetup(models.TransientModel):
                 ('location_id.usage', '=', 'view'),
             ], limit=1),
             'cb_b2b_flow.dest_location_id': self._b2b_location(),
-            'cb_b2b_flow.bank_b2c_journal_id': self._journal('BNKB2C'),
-            'cb_b2b_flow.bank_b2b_journal_id': self._journal('BNKB2B'),
+            'cb_b2b_flow.bank_b2c_journal_id': self._journal('BNK2C'),
+            'cb_b2b_flow.bank_b2b_journal_id': self._journal('BNK2B'),
         }
         for key, record in mapping.items():
             if record:

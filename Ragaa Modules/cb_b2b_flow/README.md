@@ -20,7 +20,7 @@ WH/Stock  ──تحويل داخلي بالتكلفة──▶  WH/Stock/الت
               لا قيود، لا ضريبة، مخزون المحل دقيق
 
 ساق الفلوس   (cb.b2b.settlement)
-BNKB2B  ──internal transfer payment──▶  BNKB2C
+BNK2B  ──internal transfer payment──▶  BNK2C
               قيدين في نفس الشركة، مربوطين كزوج
 ```
 
@@ -45,7 +45,7 @@ BNKB2B  ──internal transfer payment──▶  BNKB2C
 * هامش التحويل — **٠** = بسعر التكلفة، ولو حبيت تحمّل مصاريف إدارية ترفعه.
 * النشاطين (الرجاء B2C / الرجاء B2B).
 * الموقعين (WH/Stock و WH/Stock/التوريدات).
-* البنكين (BNKB2B و BNKB2C).
+* البنكين (BNK2B و BNK2C).
 
 ## الاستخدام
 

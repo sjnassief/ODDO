@@ -20,7 +20,7 @@ matches it afterwards.
   account by partner, product, category, account prefix and company, but not by
   journal. Two extra lines of code in ``account.analytic.distribution.model``
   and ``account.move.line`` add the criterion that matters here: a line booked
-  in ``SALB2B`` is B2B, a line booked in ``POS`` is B2C — including the product
+  in ``SAL2B`` is B2B, a line booked in ``POS`` is B2C — including the product
   lines of invoices, without which the per-activity P&L would show revenue but
   no cost.
 * **What it refuses to touch** — company currency, chart of accounts, costing
