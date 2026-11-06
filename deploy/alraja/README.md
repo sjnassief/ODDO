@@ -127,7 +127,15 @@ python3 deploy/alraja/currency_egp_rpc.py \
 > الأدمنز ما عدا الحساب التقني `me@shadyjad.com` (مجموعة «CareerBook Technical
 > Administrator»). السكريبت بيقول الكلام ده بنفسه لو دخلت بحساب تاني.
 
-**٢. Server Action في الواجهة** (الإعدادات → تقني → Actions → Server Actions):
+**٢. Server Action في الواجهة** — الأكشنات الجاهزة كلها في
+`deploy/alraja/server_actions/` (تم اختبارها فعليًا بـ`ir.actions.server.run()`):
+
+`00_users.py` · `01_currency_egp.py` · `10_demo_1_assets.py` · `11_demo_2_purchase.py`
+· `12_demo_3_sales.py` · `13_demo_4_b2b.py` · `14_demo_5_cheques.py` ·
+`15_demo_6_pos.py` · `19_demo_purge.py` — التفاصيل في
+`deploy/alraja/server_actions/README.md`.
+
+
 أودو بينفّذ الكود جوه `safe_eval`، فممنوع `import` وممنوع أي اسم فيه `__` — وحتى
 دوك-سترينج (`"""..."""`) بيتحوّل لـ `__doc__` وبيترفض:
 
