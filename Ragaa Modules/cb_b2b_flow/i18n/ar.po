@@ -1,0 +1,364 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cb_b2b_flow 17.0.1.0.0\n"
+"Report-Msgid-Bugs-To: https://www.careerbookpro.com\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__name
+msgid "Reference"
+msgstr "المرجع"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__analytic_from_id
+msgid "From activity (B2C)"
+msgstr "من نشاط (B2C)"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__analytic_to_id
+msgid "To activity (B2B)"
+msgstr "إلى نشاط (B2B)"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__source_location_id
+msgid "From location"
+msgstr "من موقع"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__dest_location_id
+msgid "To location (B2B)"
+msgstr "إلى موقع (B2B)"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__partner_id
+msgid "Factory / end customer"
+msgstr "المصنع / العميل النهائي"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__amount_total
+msgid "Value at cost"
+msgstr "القيمة بالتكلفة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__amount_settled
+msgid "Settled"
+msgstr "المُسوَّى"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__amount_open
+msgid "Open"
+msgstr "المفتوح"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__picking_id
+msgid "Transfer"
+msgstr "التحويل المخزني"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__state
+msgid "Status"
+msgstr "الحالة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__line_ids
+msgid "Lines"
+msgstr "السطور"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__note
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__settlement_line_ids
+msgid "Settlement lines"
+msgstr "سطور التسوية"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance_line__product_id
+msgid "Product"
+msgstr "الصنف"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance_line__quantity
+msgid "Quantity"
+msgstr "الكمية"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance_line__unit_cost
+msgid "Unit cost"
+msgstr "تكلفة الوحدة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance_line__subtotal
+msgid "Subtotal"
+msgstr "الإجمالي"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance_line__standard_cost
+msgid "Current cost"
+msgstr "التكلفة الحالية"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance_line__product_uom_id
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance_line__advance_id
+msgid "Advance"
+msgstr "السحبة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__name
+msgid "Reference"
+msgstr "المرجع"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__journal_from_id
+msgid "From bank (B2B)"
+msgstr "من بنك (B2B)"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__journal_to_id
+msgid "To bank (B2C)"
+msgstr "إلى بنك (B2C)"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__advance_line_ids
+msgid "Advances settled"
+msgstr "السحبات المسددة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__amount_total
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__payment_id
+msgid "Internal transfer"
+msgstr "التحويل الداخلي"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__state
+msgid "Status"
+msgstr "الحالة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement_line__amount
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement_line__advance_open
+msgid "Open on the advance"
+msgstr "المفتوح على السحبة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement_line__settlement_state
+msgid "Settlement status"
+msgstr "حالة التسوية"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_res_config_settings__cb_b2b_mode
+msgid "Company structure"
+msgstr "شكل الشركة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_res_config_settings__cb_b2b_markup
+msgid "Transfer markup (%)"
+msgstr "هامش التحويل (%)"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_res_config_settings__cb_b2b_analytic_b2c_id
+msgid "B2C activity"
+msgstr "نشاط B2C"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_res_config_settings__cb_b2b_analytic_b2b_id
+msgid "B2B activity"
+msgstr "نشاط B2B"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_res_config_settings__cb_b2b_source_location_id
+msgid "Shop location"
+msgstr "موقع المحل"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_res_config_settings__cb_b2b_dest_location_id
+msgid "B2B location"
+msgstr "موقع B2B"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_res_config_settings__cb_b2b_bank_b2c_id
+msgid "B2C bank journal"
+msgstr "يومية بنك B2C"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_res_config_settings__cb_b2b_bank_b2b_id
+msgid "B2B bank journal"
+msgstr "يومية بنك B2B"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields.selection,name:cb_b2b_flow.selection__cb_internal_advance__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields.selection,name:cb_b2b_flow.selection__cb_internal_advance__state__pulled
+msgid "Pulled (in B2B location)"
+msgstr "مسحوبة (في موقع B2B)"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields.selection,name:cb_b2b_flow.selection__cb_internal_advance__state__settled
+msgid "Settled"
+msgstr "مُسوَّاة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields.selection,name:cb_b2b_flow.selection__cb_internal_advance__state__cancelled
+msgid "Cancelled"
+msgstr "ملغاة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields.selection,name:cb_b2b_flow.selection__cb_b2b_settlement__state__posted
+msgid "Posted"
+msgstr "مسجّلة"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields.selection,name:cb_b2b_flow.selection__res_config_settings__cb_b2b_mode__one_company
+msgid "One company, two analytic activities (recommended)"
+msgstr "شركة واحدة ونشاطان تحليليان (المستحسن)"
+
+#. module: cb_b2b_flow
+#: model:ir.model.fields.selection,name:cb_b2b_flow.selection__res_config_settings__cb_b2b_mode__two_companies
+msgid "Two real companies (not implemented)"
+msgstr "شركتان حقيقيتان (غير منفّذ)"
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "The B2B location must be different from the shop location."
+msgstr "موقع B2B لازم يكون مختلف عن موقع المحل."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "Advance %s was already pulled."
+msgstr "السحبة %s اتسحبت بالفعل."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "Add at least one product to the advance."
+msgstr "ضيف صنف واحد على الأقل للسحبة."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "No internal transfer operation type is configured for %s."
+msgstr "مفيش نوع عملية «تحويل داخلي» متظبط لـ%s."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "The transfer %s was not validated: check the stock available in %s."
+msgstr "التحويل %s ماتمّش: راجع الرصيد المتاح في %s."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "Advance %s is already settled."
+msgstr "السحبة %s اتسوّت بالفعل."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid ""
+"Advance %s already moved stock. Return the goods with a reverse transfer "
+"instead of cancelling."
+msgstr "السحبة %s حرّكت مخزون. اعمل تحويل عكسي بدل الإلغاء."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "Advance %s moved stock: it cannot go back to draft."
+msgstr "السحبة %s حرّكت مخزون: مينفعش ترجع مسودة."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "Only a pulled advance can be settled."
+msgstr "السحبة المسحوبة بس هي اللي بتتسوّى."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "Transfer"
+msgstr "التحويل المخزني"
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
+msgid "Settlement"
+msgstr "تسوية"
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
+msgid "The two activities cannot settle through the same journal."
+msgstr "النشاطين مايتسوّوش من نفس اليومية."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
+msgid "Add at least one advance to settle."
+msgstr "ضيف سحبة واحدة على الأقل للتسوية."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
+msgid "Settlement amounts must be positive."
+msgstr "مبالغ التسوية لازم تكون أكبر من صفر."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
+msgid "An advance appears twice in this settlement."
+msgstr "فيه سحبة مكررة في التسوية دي."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
+msgid "Settlement %s is already posted."
+msgstr "التسوية %s مسجّلة بالفعل."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
+msgid "Settlement %s is posted: cancel the internal transfer first."
+msgstr "التسوية %s مسجّلة: الغي التحويل الداخلي الأول."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
+msgid "Settlement %(name)s"
+msgstr "تسوية %(name)s"
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
+msgid "Internal transfer"
+msgstr "التحويل الداخلي"
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
+msgid ""
+"Advance %(name)s has only %(open)s open; the settlement asks for %(asked)s."
+msgstr "السحبة %(name)s مفتوح عليها %(open)s بس؛ والتسوية بتطلب %(asked)s."
+
+#. module: cb_b2b_flow
+#: code:addons/cb_b2b_flow/models/stock_picking.py:0
+msgid "B2B advance"
+msgstr "سحبة B2B"

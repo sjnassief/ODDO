@@ -1,0 +1,247 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cb_cheques 17.0.1.0.0\n"
+"Report-Msgid-Bugs-To: https://www.careerbookpro.com\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#. module: cb_cheques
+#: model:ir.model,name:cb_cheques.model_cb_cheque
+msgid "Cheque (incoming / outgoing)"
+msgstr "شيك (وارد / صادر)"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__name
+msgid "Cheque Number"
+msgstr "رقم الشيك"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__direction
+msgid "Direction"
+msgstr "الاتجاه"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__partner_id
+msgid "Drawer / Beneficiary"
+msgstr "الساحب / المستفيد"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__partner_type
+msgid "Partner Type"
+msgstr "نوع الطرف"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__bank_name
+msgid "Bank"
+msgstr "البنك"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__branch_name
+msgid "Branch"
+msgstr "الفرع"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__account_number
+msgid "Account / IBAN"
+msgstr "رقم الحساب / الآيبان"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__amount
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__journal_id
+msgid "Cheque Journal"
+msgstr "يومية الشيك"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__issue_date
+msgid "Issue Date"
+msgstr "تاريخ الإصدار"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__due_date
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__state
+msgid "Status"
+msgstr "الحالة"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__due_state
+msgid "Maturity"
+msgstr "قرب الاستحقاق"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__days_to_due
+msgid "Days to Due"
+msgstr "أيام للاستحقاق"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__invoice_ids
+msgid "Invoices"
+msgstr "الفواتير"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__payment_id
+msgid "Payment"
+msgstr "الدفعة"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__return_reason
+msgid "Reason (returned / cancelled)"
+msgstr "السبب (مرتجع / ملغي)"
+
+#. module: cb_cheques
+#: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__note
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__direction__in
+msgid "Incoming (from a customer)"
+msgstr "وارد (من عميل)"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__direction__out
+msgid "Outgoing (to a supplier)"
+msgstr "صادر (لمورد)"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__state__registered
+msgid "Registered"
+msgstr "مسجّل"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__state__deposited
+msgid "Deposited"
+msgstr "مودع بالبنك"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__state__collected
+msgid "Collected"
+msgstr "محصّل"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__state__returned
+msgid "Returned"
+msgstr "مرتجع"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__state__cancelled
+msgid "Cancelled"
+msgstr "ملغي"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__due_state__not_due
+msgid "Not due"
+msgstr "غير مستحق"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__due_state__due_7
+msgid "Due in 7 days"
+msgstr "مستحق خلال ٧ أيام"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__due_state__due_30
+msgid "Due in 30 days"
+msgstr "مستحق خلال ٣٠ يوم"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__due_state__overdue
+msgid "Overdue"
+msgstr "متأخر"
+
+#. module: cb_cheques
+#: model:ir.model.fields.selection,name:cb_cheques.selection__cb_cheque__due_state__closed
+msgid "Closed"
+msgstr "مقفول"
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid "Cheque %(number)s due %(due)s"
+msgstr "شيك %(number)s يستحق في %(due)s"
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid "Cheque %s is already registered."
+msgstr "الشيك %s مسجّل بالفعل."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid "Only an incoming cheque is deposited in the bank."
+msgstr "الإيداع بالبنك للشيكات الواردة فقط."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid "Cheque %s must be registered first."
+msgstr "لازم تسجّل الشيك %s الأول."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid "Cheque %s is closed."
+msgstr "الشيك %s مقفول."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid "Cheque %s was collected — use \"Returned\" to reverse it."
+msgstr "الشيك %s اتحصّل — استخدم «مرتجع» للعكس."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid ""
+"Create a bank or cash journal for %s first: the collected cheque is booked "
+"there."
+msgstr "اعمل يومية بنك أو نقدية لـ%s الأول: الشيك المحصّل بيتسجل فيها."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid ""
+"The payment was posted but could not be reconciled automatically with %s."
+msgstr "الدفعة اتسجلت بس ماقدرناش نطابقها تلقائيًا مع %s."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid ""
+"Cheque %(name)s: the due date (%(due)s) is before the issue date "
+"(%(issue)s)."
+msgstr ""
+"الشيك %(name)s: تاريخ الاستحقاق (%(due)s) قبل تاريخ الإصدار (%(issue)s)."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid "Cheque %s: the amount must be strictly positive."
+msgstr "الشيك %s: المبلغ لازم يكون أكبر من صفر."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid "This filter only supports \"is\" / \"is in\"."
+msgstr "الفلتر ده بيدعم «يساوي» أو «أحد» بس."
+
+#. module: cb_cheques
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
+msgid "Payment"
+msgstr "الدفعة"

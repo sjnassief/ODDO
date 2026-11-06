@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ list -->
+    <record id="view_cb_cheque_tree" model="ir.ui.view">
+        <field name="name">cb.cheque.list</field>
+        <field name="model">cb.cheque</field>
+        <field name="arch" type="xml">
+            <tree string="Cheques"
+                  decoration-danger="due_state == 'overdue'"
+                  decoration-warning="due_state == 'due_7'"
+                  decoration-muted="state in ('cancelled', 'collected')">
+                <field name="due_state" invisible="1"/>
+                <field name="name"/>
+                <field name="direction" widget="badge"
+                       decoration-success="direction == 'in'"
+                       decoration-info="direction == 'out'"/>
+                <field name="partner_id"/>
+                <field name="bank_name" optional="show"/>
+                <field name="issue_date" optional="hide"/>
+                <field name="due_date"/>
+                <field name="days_to_due" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" groups="base.group_multi_currency"/>
+                <field name="journal_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'collected'"
+                       decoration-danger="state == 'returned'"
+                       decoration-muted="state in ('cancelled', 'draft')"/>
+                <field name="company_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ============================================================ form -->
+    <record id="view_cb_cheque_form" model="ir.ui.view">
+        <field name="name">cb.cheque.form</field>
+        <field name="model">cb.cheque</field>
+        <field name="arch" type="xml">
+            <form string="Cheque">
+                <header>
+                    <button name="action_register" type="object" string="Register"
+                            class="btn-primary" invisible="state not in ('draft', 'returned')"/>
+                    <button name="action_deposit" type="object" string="Deposited in bank"
+                            invisible="state != 'registered' or direction != 'in'"/>
+                    <button name="action_collect" type="object" string="Collected"
+                            class="btn-primary"
+                            invisible="state not in ('registered', 'deposited')"
+                            confirm="This posts the payment in the bank journal. Continue?"/>
+                    <button name="action_return" type="object" string="Returned (bounced)"
+                            invisible="state not in ('registered', 'deposited', 'collected')"
+                            confirm="The payment will be cancelled. Continue?"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('collected', 'cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to draft"
+                            invisible="state in ('draft', 'collected')"/>
+                    <button name="action_view_payment" type="object" string="Payment"
+                            invisible="not payment_id"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,registered,deposited,collected"/>
+                </header>
+                <sheet>
+                    <field name="payment_id" invisible="1"/>
+                    <field name="partner_type" invisible="1"/>
+                    <div class="oe_button_box" name="button_box"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Cheque no."/></h1>
+                    </div>
+                    <group>
+                        <group string="Cheque">
+                            <field name="direction" widget="radio"/>
+                            <field name="partner_id"/>
+                            <field name="amount"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                            <field name="journal_id"/>
+                        </group>
+                        <group string="Dates">
+                            <field name="issue_date"/>
+                            <field name="due_date"/>
+                            <field name="days_to_due"/>
+                            <field name="due_state" widget="badge"
+                                   decoration-danger="due_state == 'overdue'"
+                                   decoration-warning="due_state == 'due_7'"/>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <group string="Bank details">
+                        <group>
+                            <field name="bank_name"/>
+                            <field name="branch_name"/>
+                        </group>
+                        <group>
+                            <field name="account_number"/>
+                            <field name="return_reason" invisible="state not in ('returned', 'cancelled')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Invoices" name="invoices">
+                            <field name="invoice_ids" widget="many2many"
+                                   domain="[('move_type', 'in', ['out_invoice','in_invoice','out_refund','in_refund']), ('state', '=', 'posted'), ('partner_id', '=', partner_id)]">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="invoice_date"/>
+                                    <field name="amount_total_signed"/>
+                                    <field name="amount_residual_signed"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================ search -->
+    <record id="view_cb_cheque_search" model="ir.ui.view">
+        <field name="name">cb.cheque.search</field>
+        <field name="model">cb.cheque</field>
+        <field name="arch" type="xml">
+            <search string="Cheques">
+                <field name="name" string="Cheque no."/>
+                <field name="partner_id"/>
+                <field name="bank_name"/>
+                <field name="journal_id"/>
+                <filter name="filter_in" string="Incoming" domain="[('direction', '=', 'in')]"/>
+                <filter name="filter_out" string="Outgoing" domain="[('direction', '=', 'out')]"/>
+                <separator/>
+                <filter name="filter_overdue" string="Overdue"
+                        domain="[('due_state', '=', 'overdue')]"/>
+                <filter name="filter_due_7" string="Due in 7 days"
+                        domain="[('due_state', '=', 'due_7')]"/>
+                <filter name="filter_due_30" string="Due in 30 days"
+                        domain="[('due_state', 'in', ['due_7', 'due_30'])]"/>
+                <filter name="filter_open" string="Open (not collected)"
+                        domain="[('state', 'in', ['draft', 'registered', 'deposited', 'returned'])]"/>
+                <separator/>
+                <filter name="filter_registered" string="Registered"
+                        domain="[('state', '=', 'registered')]"/>
+                <filter name="filter_collected" string="Collected"
+                        domain="[('state', '=', 'collected')]"/>
+                <filter name="filter_returned" string="Returned"
+                        domain="[('state', '=', 'returned')]"/>
+                <separator/>
+                <filter name="filter_my" string="My cheques" domain="[('create_uid', '=', uid)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_partner" string="Partner"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_due_month" string="Due month"
+                            context="{'group_by': 'due_date:month'}"/>
+                    <filter name="group_direction" string="Direction"
+                            context="{'group_by': 'direction'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================ pivot -->
+    <record id="view_cb_cheque_pivot" model="ir.ui.view">
+        <field name="name">cb.cheque.pivot</field>
+        <field name="model">cb.cheque</field>
+        <field name="arch" type="xml">
+            <pivot string="Cheques" sample="1">
+                <field name="partner_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cb_cheque_graph" model="ir.ui.view">
+        <field name="name">cb.cheque.graph</field>
+        <field name="model">cb.cheque</field>
+        <field name="arch" type="xml">
+            <graph string="Cheques" type="bar" sample="1">
+                <field name="due_date" interval="month"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cb_cheque_calendar" model="ir.ui.view">
+        <field name="name">cb.cheque.calendar</field>
+        <field name="model">cb.cheque</field>
+        <field name="arch" type="xml">
+            <calendar string="Cheques by due date" date_start="due_date"
+                      color="direction" mode="month">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="amount"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ============================================================ actions -->
+    <record id="action_cb_cheque_all" model="ir.actions.act_window">
+        <field name="name">Cheques</field>
+        <field name="res_model">cb.cheque</field>
+        <field name="view_mode">tree,form,calendar,pivot,graph</field>
+        <field name="search_view_id" ref="view_cb_cheque_search"/>
+        <field name="context">{'search_default_filter_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register your first cheque</p>
+            <p>
+                A post-dated cheque to a supplier, or one received from a
+                customer: enter the number and the due date, and the register
+                will tell you what falls due this week.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_cb_cheque_out" model="ir.actions.act_window">
+        <field name="name">Cheques issued</field>
+        <field name="res_model">cb.cheque</field>
+        <field name="view_mode">tree,form,calendar,pivot,graph</field>
+        <field name="domain">[('direction', '=', 'out')]</field>
+        <field name="context">{'default_direction': 'out', 'search_default_filter_open': 1}</field>
+    </record>
+
+    <record id="action_cb_cheque_in" model="ir.actions.act_window">
+        <field name="name">Cheques received</field>
+        <field name="res_model">cb.cheque</field>
+        <field name="view_mode">tree,form,calendar,pivot,graph</field>
+        <field name="domain">[('direction', '=', 'in')]</field>
+        <field name="context">{'default_direction': 'in', 'search_default_filter_open': 1}</field>
+    </record>
+
+    <record id="action_cb_cheque_due" model="ir.actions.act_window">
+        <field name="name">Falling due</field>
+        <field name="res_model">cb.cheque</field>
+        <field name="view_mode">tree,form,calendar</field>
+        <field name="domain">[('due_state', 'in', ['overdue', 'due_7', 'due_30'])]</field>
+        <field name="context">{'search_default_group_direction': 1}</field>
+    </record>
+
+    <!-- ============================================================ menus -->
+    <menuitem id="menu_cb_cheques_root" name="Cheques" sequence="26"
+              parent="account.menu_finance"
+              groups="account.group_account_invoice"/>
+
+    <menuitem id="menu_cb_cheque_all" name="All cheques" sequence="10"
+              parent="menu_cb_cheques_root" action="action_cb_cheque_all"/>
+
+    <menuitem id="menu_cb_cheque_due" name="Falling due" sequence="20"
+              parent="menu_cb_cheques_root" action="action_cb_cheque_due"/>
+
+    <menuitem id="menu_cb_cheque_out" name="Issued to suppliers" sequence="30"
+              parent="menu_cb_cheques_root" action="action_cb_cheque_out"/>
+
+    <menuitem id="menu_cb_cheque_in" name="Received from customers" sequence="40"
+              parent="menu_cb_cheques_root" action="action_cb_cheque_in"/>
+
+</odoo>

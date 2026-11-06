@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_cb_internal_advance" model="ir.sequence">
+            <field name="name">Internal advance (B2C → B2B)</field>
+            <field name="code">cb.internal.advance</field>
+            <field name="prefix">B2B/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_cb_b2b_settlement" model="ir.sequence">
+            <field name="name">Settlement B2B → B2C</field>
+            <field name="code">cb.b2b.settlement</field>
+            <field name="prefix">SET/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

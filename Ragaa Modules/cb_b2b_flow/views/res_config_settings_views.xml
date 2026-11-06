@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_cb_b2b" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.cb.b2b</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='warehouse_setting_container']" position="after">
+                <h2>B2B flow</h2>
+                <block title="Two activities, one company" name="cb_b2b_setting_container">
+                    <setting id="cb_b2b_mode_setting" string="Company structure"
+                             help="One legal entity and one tax number mean one company; the two activities are analytic.">
+                        <field name="cb_b2b_mode" widget="radio"/>
+                    </setting>
+                    <setting id="cb_b2b_markup_setting" string="Transfer markup"
+                             help="0 = goods move at cost, no internal profit and no internal VAT.">
+                        <field name="cb_b2b_markup"/>
+                    </setting>
+                    <setting id="cb_b2b_analytic_setting" string="The two activities"
+                             help="Pick the analytic accounts that stand for B2C and B2B.">
+                        <div class="content-group">
+                            <div class="row">
+                                <label for="cb_b2b_analytic_b2c_id" class="col-lg-4 o_light_label"/>
+                                <field name="cb_b2b_analytic_b2c_id"/>
+                            </div>
+                            <div class="row">
+                                <label for="cb_b2b_analytic_b2b_id" class="col-lg-4 o_light_label"/>
+                                <field name="cb_b2b_analytic_b2b_id"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="cb_b2b_location_setting" string="Locations"
+                             help="Where the goods leave from, and the B2B shelf they sit in.">
+                        <div class="content-group">
+                            <div class="row">
+                                <label for="cb_b2b_source_location_id" class="col-lg-4 o_light_label"/>
+                                <field name="cb_b2b_source_location_id"/>
+                            </div>
+                            <div class="row">
+                                <label for="cb_b2b_dest_location_id" class="col-lg-4 o_light_label"/>
+                                <field name="cb_b2b_dest_location_id"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="cb_b2b_bank_setting" string="The two bank journals"
+                             help="The settlement is an internal transfer between these two journals.">
+                        <div class="content-group">
+                            <div class="row">
+                                <label for="cb_b2b_bank_b2c_id" class="col-lg-4 o_light_label"/>
+                                <field name="cb_b2b_bank_b2c_id"/>
+                            </div>
+                            <div class="row">
+                                <label for="cb_b2b_bank_b2b_id" class="col-lg-4 o_light_label"/>
+                                <field name="cb_b2b_bank_b2b_id"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

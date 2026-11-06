@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cb_b2b_settlement_tree" model="ir.ui.view">
+        <field name="name">cb.b2b.settlement.list</field>
+        <field name="model">cb.b2b.settlement</field>
+        <field name="arch" type="xml">
+            <tree string="Settlements" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="journal_from_id"/>
+                <field name="journal_to_id"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'posted'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="company_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cb_b2b_settlement_form" model="ir.ui.view">
+        <field name="name">cb.b2b.settlement.form</field>
+        <field name="model">cb.b2b.settlement</field>
+        <field name="arch" type="xml">
+            <form string="Settlement">
+                <header>
+                    <button name="action_post" type="object" string="Post the transfer"
+                            class="btn-primary" invisible="state != 'draft'"
+                            confirm="An internal transfer will be posted from the B2B bank to the B2C bank. Continue?"/>
+                    <button name="action_view_payment" type="object" string="Internal transfer"
+                            invisible="not payment_id"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <field name="payment_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Money">
+                            <field name="date"/>
+                            <field name="journal_from_id"/>
+                            <field name="journal_to_id"/>
+                            <field name="amount_total"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Advances" name="advances">
+                            <field name="advance_line_ids">
+                                <tree editable="bottom">
+                                    <field name="company_id" invisible="1"/>
+                                    <field name="advance_id"
+                                           domain="[('state', '=', 'pulled'), ('amount_open', '&gt;', 0)]"/>
+                                    <field name="advance_open"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </tree>
+                            </field>
+                            <div class="text-muted mt-2">
+                                Settle less than the open amount to keep the rest of
+                                the advance open — the factory may pay in instalments.
+                            </div>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cb_b2b_settlement_search" model="ir.ui.view">
+        <field name="name">cb.b2b.settlement.search</field>
+        <field name="model">cb.b2b.settlement</field>
+        <field name="arch" type="xml">
+            <search string="Settlements">
+                <field name="name"/>
+                <field name="advance_line_ids" string="Advance"/>
+                <filter name="filter_posted" string="Posted" domain="[('state', '=', 'posted')]"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cb_b2b_settlement" model="ir.actions.act_window">
+        <field name="name">B2B settlements</field>
+        <field name="res_model">cb.b2b.settlement</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_cb_b2b_settlement_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Settle what B2B owes the shop</p>
+            <p>
+                When the factory pays, the money moves from the B2B bank journal to
+                the B2C one as an internal transfer, and the advances it covers are
+                closed.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cb_b2b_settlement" name="B2B settlements" sequence="30"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_cb_b2b_settlement" groups="account.group_account_invoice"/>
+
+</odoo>
