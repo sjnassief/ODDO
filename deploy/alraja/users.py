@@ -13,7 +13,7 @@ Run
 ::
 
     odoo-bin shell -d <db> --no-http \\
-        --addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" \\
+        --addons-path=odoo/addons,addons,custom_addons \\
         < deploy/alraja/users.py
 
 Environment::

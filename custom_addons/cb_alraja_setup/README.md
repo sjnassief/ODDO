@@ -48,6 +48,6 @@
 وفاتورة في يومية تانية مابتتلمسش.
 
 ```bash
-odoo-bin -d test --addons-path=odoo/addons,addons,"custom_addons,Ragaa Modules" \
+odoo-bin -d test --addons-path=odoo/addons,addons,custom_addons \
   -i cb_alraja_setup --test-tags=/cb_alraja_setup
 ```

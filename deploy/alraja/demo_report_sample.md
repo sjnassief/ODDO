@@ -70,7 +70,7 @@
 ## مسح الديمو
 
 ```bash
-ALRAJA_DEMO_PURGE=1 odoo-bin shell -d cbdemo --no-http --addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" < deploy/alraja/demo.py
+ALRAJA_DEMO_PURGE=1 odoo-bin shell -d cbdemo --no-http --addons-path=odoo/addons,addons,custom_addons < deploy/alraja/demo.py
 ```
 
 المسح بيشيل **اللي عليه علامة `ALRAJA-DEMO` بس** — مابيمسّش أي حاجة العميل عملها.

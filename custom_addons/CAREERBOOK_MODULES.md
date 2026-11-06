@@ -45,6 +45,40 @@ base,web,careerbook_theme,careerbook_theme_pos,cb_dashboard,cb_landing,cb_backup
 
 ---
 
+## The Alraja suite — `cb_alraja_setup`, `cb_cheques`, `cb_b2b_flow`, `cb_pos_guard`
+
+Built for *Alraja for equipment* (تجارة عدد ومعدات): one company, one warehouse,
+two activities — a retail counter (**B2C**) and a supply business for factories
+(**B2B**) that pulls stock out of the shop and settles from a second bank
+account.
+
+| Module | What it does |
+| --- | --- |
+| `cb_alraja_setup` | Setup wizard: 8 journals with 5-character codes, the two analytic accounts, the `التوريدات` stock location, the POS config, journal-based analytic distribution + a 20-item audit |
+| `cb_cheques` | Post-dated cheques in and out: register → collect/deposit → bounce, each with its accounting entry and bounce reason |
+| `cb_b2b_flow` | Internal pull from the shop shelf to the supply shelf, and the settlement between the B2B and B2C banks |
+| `cb_pos_guard` | Cashier shift guard: the drawer difference cannot be silently absorbed |
+
+Two things worth knowing in deployment terms:
+
+* They live in `custom_addons/`, i.e. directly on the addons path
+  (`…,/opt/odoo/custom_addons`), next to `cb_landing` — nothing to configure.
+  Before, they sat in a `Ragaa Modules/` folder whose name contains a space;
+  Odoo never scans inside such a folder, so the apps were invisible in
+  Settings → Apps no matter how many times the image was redeployed.
+* `ODOO_UPDATE_MODULES` now lists all four, so an installed module is refreshed
+  on every deploy exactly like the other CareerBook modules.
+* `account.journal.code` is `Char(size=5)`: Odoo truncates silently, so
+  `CSHB2C`/`CSHB2B` both became `CSHB2` and the B2B cash box ended up with no
+  journal of its own. Every code in `cb_alraja_setup` is therefore five
+  characters: `CSH2C`, `CSH2B`, `BNK2C`, `BNK2B`, `SAL2B`, `POS`, `CHQIN`,
+  `CHQOU`.
+
+Arabic documentation per module is in `custom_addons/<module>/README.md`; the
+build specification and the install guide are in `Ragaa Modules/`.
+
+---
+
 ## `cb_stock_guard` — no overselling
 
 Blocks a quantity larger than available stock **as it is typed**, not after
