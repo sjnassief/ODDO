@@ -26,7 +26,7 @@
 ## التركيب
 
 ```bash
-odoo-bin -d <db> --addons-path=odoo/addons,addons,"custom_addons,Ragaa Modules" -i cb_cheques
+odoo-bin -d <db> --addons-path=odoo/addons,addons,custom_addons -i cb_cheques
 ```
 
 ## الاستخدام اليومي

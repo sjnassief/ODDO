@@ -63,6 +63,6 @@ BNK2B  ──internal transfer payment──▶  BNK2C
 الهامش، التسوية الكاملة والجزئية، ومنع التسوية بأكثر من المفتوح.
 
 ```bash
-odoo-bin -d test --addons-path=odoo/addons,addons,"custom_addons,Ragaa Modules" \
+odoo-bin -d test --addons-path=odoo/addons,addons,custom_addons \
   -i cb_b2b_flow --test-tags=/cb_b2b_flow
 ```

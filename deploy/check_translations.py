@@ -138,15 +138,14 @@ def po_files():
 
     Addons may sit directly under ``custom_addons/`` or inside a vendor folder
     (``custom_addons/<vendor>/<module>/i18n``), and Odoo loads both. The Alraja
-    modules live in their own addons root, ``Ragaa Modules/`` — the folder name
-    contains a space, which is why the addons path must be quoted — so both real
-    folders are walked, and the folder name is stripped from each reference.
+    modules used to live in their own addons root (``Ragaa Modules/``, a folder
+    name with a space that forced every addons path to be quoted); they were
+    moved to ``custom_addons/`` so the deployment image ships them on the path
+    without extra configuration.
     """
     found = {}
-    roots = [CUSTOM_ADDONS, os.path.join(ROOT, 'Ragaa Modules')]
-    for root in roots:
-        if not os.path.isdir(root):
-            continue
+    root = CUSTOM_ADDONS
+    if os.path.isdir(root):
         for path in glob.glob(os.path.join(root, '**', 'i18n', '*.po'),
                               recursive=True):
             module = os.path.dirname(os.path.dirname(

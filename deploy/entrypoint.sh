@@ -268,7 +268,7 @@ fi
 # Helpdesk/Field Service modules are updated on every boot by default (other
 # third-party addons are deliberately left out). Override with
 # ODOO_UPDATE_MODULES="a,b,c"; set it to "none" to opt out entirely.
-DEFAULT_UPDATE_MODULES="careerbook_theme,careerbook_theme_pos,careerbook_theme_website,cb_landing,cb_dashboard,cb_dev_guard,cb_no_chatbot,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline,cb_whatsapp,cb_whatsapp_sales,cb_whatsapp_helpdesk,helpdesk_mgmt,base_territory,fieldservice,fieldservice_stock,fieldservice_sale,fieldservice_account,fieldservice_maintenance"
+DEFAULT_UPDATE_MODULES="careerbook_theme,careerbook_theme_pos,careerbook_theme_website,cb_landing,cb_dashboard,cb_dev_guard,cb_no_chatbot,cb_backup,cb_stock_guard,cb_stock_guard_pos,cb_pos_offline,cb_whatsapp,cb_whatsapp_sales,cb_whatsapp_helpdesk,cb_alraja_setup,cb_cheques,cb_b2b_flow,cb_pos_guard,helpdesk_mgmt,base_territory,fieldservice,fieldservice_stock,fieldservice_sale,fieldservice_account,fieldservice_maintenance"
 UPDATE_MODULES="${ODOO_UPDATE_MODULES:-$DEFAULT_UPDATE_MODULES}"
 case "$UPDATE_MODULES" in
   none|NONE|off|OFF|false|FALSE|0) UPDATE_MODULES="" ;;

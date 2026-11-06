@@ -24,7 +24,7 @@ Run
 ::
 
     odoo-bin shell -d <db> --no-http \\
-        --addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" \\
+        --addons-path=odoo/addons,addons,custom_addons \\
         < deploy/alraja/demo.py
 
 Environment::
@@ -737,7 +737,7 @@ def write_report():
         '',
         '```bash',
         'ALRAJA_DEMO_PURGE=1 odoo-bin shell -d %s --no-http '
-        '--addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" '
+        '--addons-path=odoo/addons,addons,custom_addons '
         '< deploy/alraja/demo.py' % env.cr.dbname,                             # noqa: F821
         '```',
         '',

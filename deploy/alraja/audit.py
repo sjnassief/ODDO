@@ -11,11 +11,11 @@ accountant and the developer argue about facts instead of screenshots.
 
 How to run it
 -------------
-On the IR Server, from the Odoo root, with the modules of ``Ragaa Modules/``
-present in the addons path (note the **quotes**: the folder name has a space)::
+On the IR Server, from the Odoo root, with ``custom_addons`` on the addons path
+(the four Alraja modules live there, next to ``cb_landing``)::
 
     odoo-bin shell -d <db> --no-http \
-        --addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" \
+        --addons-path=odoo/addons,addons,custom_addons \
         < deploy/alraja/audit.py
 
 Options, through the environment::

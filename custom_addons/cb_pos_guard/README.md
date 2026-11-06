@@ -31,6 +31,6 @@
 تحت التكلفة، البيع بسعر التكلفة، تجاوز المدير، إطفاء الحارس، احتساب الخصم، والمرتجعات.
 
 ```bash
-odoo-bin -d test --addons-path=odoo/addons,addons,"custom_addons,Ragaa Modules" \
+odoo-bin -d test --addons-path=odoo/addons,addons,custom_addons \
   -i cb_pos_guard --test-tags=/cb_pos_guard
 ```

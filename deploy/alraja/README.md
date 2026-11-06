@@ -1,11 +1,11 @@
 # Alraja on IR Server — الفحص والتطبيق والمستخدمين والديمو
 
 خمسة سكريبتات بتتشغل على **داتابيز العميل** (IR Server) بعد ما الموديولات الأربعة في
-`Ragaa Modules/` تتحط على السيرفر. كلهم بيتشغلوا بنفس الطريقة:
+`custom_addons/` تتحط على السيرفر. كلهم بيتشغلوا بنفس الطريقة:
 
 ```bash
 cd /opt/odoo                                   # جذر أودو
-ADDONS='odoo/addons,addons,custom_addons,"Ragaa Modules"'
+ADDONS='odoo/addons,addons,custom_addons'
 odoo-bin shell -d "$DB" --no-http --addons-path="$ADDONS" < deploy/alraja/<script>.py
 ```
 

@@ -12,9 +12,12 @@ Community: تجارة عدد ومعدات هندسية ومستلزمات مصا
 
 ---
 
-> **للتركيب على السيرفر:** الخطوات كاملة في [`INSTALL.md`](INSTALL.md) — نزّل الريبو،
-> حط المجلدات الأربعة في `custom_addons`، أعد تشغيل الخدمة، `تحديث قائمة التطبيقات`،
-> وثبّت **«CareerBook — Alraja for equipment: setup»** (بيسحب التلاتة التانية).
+> **الموديولات نفسها بقت في `custom_addons/`** — جنب `cb_landing` و`cb_dev_guard`،
+> لأن `/opt/odoo/custom_addons` هو المسار الوحيد اللي أودو بيقرأ منه موديولات
+> المشروع. المجلد ده (`Ragaa Modules/`) بقى **توثيق بس**: المواصفة (الملف ده) ودليل
+> التركيب [`INSTALL.md`](INSTALL.md) — اللي فيه خطوات النشر من GitHub على Railway،
+> وفتح بوابة 🔒، و`Update Apps List`، وتثبيت
+> **«CareerBook — Alraja for equipment: setup»** (بيسحب التلاتة التانية).
 
 ---
 
@@ -57,12 +60,11 @@ COGS على مركز تكلفة **B2B**، ومبيعات المحل تفضل ع�
 
 ## ١. الموديولات — مكتوبة ومُجرَّبة
 
-الأربعة في الفولدر ده، وكلهم **ODoo 17 Community**، وبيتركّبوا بأمر واحد
+الأربعة بقوا في `custom_addons/`، وكلهم **Odoo 17 Community**، وبيتركّبوا بأمر واحد
 (`cb_alraja_setup` بيسحب التلاتة التانيين):
 
 ```bash
-odoo-bin -d <db> --addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" \
-  -i cb_alraja_setup
+odoo-bin -d <db> --addons-path=odoo/addons,addons,custom_addons -i cb_alraja_setup
 ```
 
 | الموديول | الدور | اختبارات |

@@ -20,12 +20,12 @@ How to run it
 
     # 1. audit first, always
     odoo-bin shell -d <db> --no-http \
-        --addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" \
+        --addons-path=odoo/addons,addons,custom_addons \
         < deploy/alraja/audit.py
 
     # 2. back up the database, then apply
     odoo-bin shell -d <db> --no-http \
-        --addons-path=odoo/addons,addons,custom_addons,"Ragaa Modules" \
+        --addons-path=odoo/addons,addons,custom_addons \
         < deploy/alraja/apply.py
 
 Environment::
@@ -61,7 +61,7 @@ module = env['ir.module.module'].search(                    # noqa: F821
     [('name', '=', 'cb_alraja_setup')], limit=1)
 if not module or module.state != 'installed':
     fail('cb_alraja_setup is not installed. Install it first:\n'
-         '  odoo-bin -d <db> --addons-path=...,"Ragaa Modules" -i cb_alraja_setup')
+         '  odoo-bin -d <db> --addons-path=...,custom_addons -i cb_alraja_setup')
 
 company_id = os.environ.get('ALRAJA_COMPANY_ID')
 company = (env['res.company'].browse(int(company_id)).exists()   # noqa: F821
