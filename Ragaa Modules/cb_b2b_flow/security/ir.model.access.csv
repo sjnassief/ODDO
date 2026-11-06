@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cb_internal_advance_user,cb.internal.advance user,model_cb_internal_advance,stock.group_stock_user,1,1,1,0
+access_cb_internal_advance_manager,cb.internal.advance manager,model_cb_internal_advance,stock.group_stock_manager,1,1,1,1
+access_cb_internal_advance_line_user,cb.internal.advance.line user,model_cb_internal_advance_line,stock.group_stock_user,1,1,1,1
+access_cb_b2b_settlement_account,cb.b2b.settlement accountant,model_cb_b2b_settlement,account.group_account_invoice,1,1,1,1
+access_cb_b2b_settlement_line_account,cb.b2b.settlement.line accountant,model_cb_b2b_settlement_line,account.group_account_invoice,1,1,1,1

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ list -->
+    <record id="view_cb_internal_advance_tree" model="ir.ui.view">
+        <field name="name">cb.internal.advance.list</field>
+        <field name="model">cb.internal.advance</field>
+        <field name="arch" type="xml">
+            <tree string="B2B advances"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-success="state == 'settled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="analytic_to_id"/>
+                <field name="partner_id"/>
+                <field name="amount_total" sum="Total at cost"/>
+                <field name="amount_settled" sum="Settled"/>
+                <field name="amount_open" sum="Open"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'settled'"
+                       decoration-info="state == 'pulled'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="company_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ============================================================ form -->
+    <record id="view_cb_internal_advance_form" model="ir.ui.view">
+        <field name="name">cb.internal.advance.form</field>
+        <field name="model">cb.internal.advance</field>
+        <field name="arch" type="xml">
+            <form string="B2B advance">
+                <header>
+                    <button name="action_pull" type="object" string="Pull from the shop shelf"
+                            class="btn-primary" invisible="state != 'draft'"
+                            confirm="The internal transfer will be validated and the goods will sit in the B2B location."/>
+                    <button name="action_create_settlement" type="object" string="Settle"
+                            invisible="state != 'pulled' or amount_open &lt;= 0"/>
+                    <button name="action_view_picking" type="object" string="Transfer"
+                            invisible="not picking_id"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pulled,settled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Movement">
+                            <field name="date"/>
+                            <field name="analytic_from_id"/>
+                            <field name="analytic_to_id"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group string="Locations">
+                            <field name="source_location_id"/>
+                            <field name="dest_location_id"/>
+                            <field name="company_id"/>
+                            <field name="picking_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Valuation" col="4">
+                        <field name="amount_total"/>
+                        <field name="amount_settled"/>
+                        <field name="amount_open" decoration-danger="amount_open &gt; 0"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="lines">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="company_id" invisible="1"/>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="product_uom_id" groups="uom.group_uom"/>
+                                    <field name="standard_cost" optional="show"/>
+                                    <field name="unit_cost"/>
+                                    <field name="subtotal" sum="Total"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Settlements" name="settlements">
+                            <field name="settlement_line_ids" readonly="1">
+                                <tree>
+                                    <field name="settlement_id"/>
+                                    <field name="amount"/>
+                                    <field name="settlement_state"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================ search -->
+    <record id="view_cb_internal_advance_search" model="ir.ui.view">
+        <field name="name">cb.internal.advance.search</field>
+        <field name="model">cb.internal.advance</field>
+        <field name="arch" type="xml">
+            <search string="B2B advances">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="analytic_to_id"/>
+                <filter name="filter_open" string="Open (owed to the shop)"
+                        domain="[('state', '=', 'pulled'), ('amount_open', '&gt;', 0)]"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_settled" string="Settled" domain="[('state', '=', 'settled')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_activity" string="B2B activity"
+                            context="{'group_by': 'analytic_to_id'}"/>
+                    <filter name="group_partner" string="Factory"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Month"
+                            context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cb_internal_advance_pivot" model="ir.ui.view">
+        <field name="name">cb.internal.advance.pivot</field>
+        <field name="model">cb.internal.advance</field>
+        <field name="arch" type="xml">
+            <pivot string="B2B advances">
+                <field name="analytic_to_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="amount_open" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ============================================================ actions -->
+    <record id="action_cb_internal_advance" model="ir.actions.act_window">
+        <field name="name">B2B advances</field>
+        <field name="res_model">cb.internal.advance</field>
+        <field name="view_mode">tree,form,pivot</field>
+        <field name="search_view_id" ref="view_cb_internal_advance_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Pull goods for the B2B activity</p>
+            <p>
+                The goods leave the shop shelf and sit in the B2B location, valued
+                at cost. The amount stays open until the B2B side settles it.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_cb_internal_advance_open" model="ir.actions.act_window">
+        <field name="name">Open current account (B2B owes B2C)</field>
+        <field name="res_model">cb.internal.advance</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="domain">[('state', '=', 'pulled'), ('amount_open', '&gt;', 0)]</field>
+        <field name="context">{'search_default_group_activity': 1}</field>
+    </record>
+
+    <!-- ============================================================ menus -->
+    <menuitem id="menu_cb_b2b_root" name="B2B flow" sequence="27"
+              parent="stock.menu_stock_warehouse_mgmt"
+              groups="stock.group_stock_manager"/>
+
+    <menuitem id="menu_cb_internal_advance" name="Advances from the shop" sequence="10"
+              parent="menu_cb_b2b_root" action="action_cb_internal_advance"/>
+
+    <menuitem id="menu_cb_internal_advance_open" name="Open current account" sequence="20"
+              parent="menu_cb_b2b_root" action="action_cb_internal_advance_open"/>
+
+</odoo>

@@ -134,17 +134,24 @@ def check_file(path, module):
 
 
 def po_files():
-    """{module folder relative to custom_addons: [.po files]} — recursive.
+    """{module folder relative to its addons root: [.po files]} — recursive.
 
     Addons may sit directly under ``custom_addons/`` or inside a vendor folder
-    (``custom_addons/<vendor>/<module>/i18n``), and Odoo loads both.
+    (``custom_addons/<vendor>/<module>/i18n``), and Odoo loads both. The Alraja
+    modules live in their own addons root, ``Ragaa Modules/`` — the folder name
+    contains a space, which is why the addons path must be quoted — so both real
+    folders are walked, and the folder name is stripped from each reference.
     """
     found = {}
-    for path in glob.glob(os.path.join(CUSTOM_ADDONS, '**', 'i18n', '*.po'),
-                          recursive=True):
-        module = os.path.dirname(os.path.dirname(
-            os.path.relpath(path, CUSTOM_ADDONS)))
-        found.setdefault(module, []).append(path)
+    roots = [CUSTOM_ADDONS, os.path.join(ROOT, 'Ragaa Modules')]
+    for root in roots:
+        if not os.path.isdir(root):
+            continue
+        for path in glob.glob(os.path.join(root, '**', 'i18n', '*.po'),
+                              recursive=True):
+            module = os.path.dirname(os.path.dirname(
+                os.path.relpath(path, root)))
+            found.setdefault(module, []).append(path)
     return {module: sorted(files) for module, files in found.items()}
 
 
@@ -155,8 +162,7 @@ def main(argv):
     total = 0
     for module in sorted(set(modules)):
         files = [path for path in everything.get(module, [])
-                 if os.path.basename(os.path.dirname(os.path.dirname(
-                     os.path.relpath(path, CUSTOM_ADDONS)))) == module]
+                 if os.path.basename(os.path.dirname(os.path.dirname(path))) == module]
         if not files:
             print(f'  [..]   {module}: no .po file')
             continue

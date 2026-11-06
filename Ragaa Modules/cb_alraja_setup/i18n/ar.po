@@ -1,0 +1,164 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cb_alraja_setup 17.0.1.0.0\n"
+"Report-Msgid-Bugs-To: https://www.careerbookpro.com\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_cb_alraja_setup__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_cb_alraja_setup__audit_only
+msgid "Audit only"
+msgstr "فحص فقط"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_cb_alraja_setup__line_ids
+msgid "Checklist"
+msgstr "قائمة البنود"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_cb_alraja_setup__summary
+msgid "Summary"
+msgstr "الملخص"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_cb_alraja_setup_line__name
+msgid "Requirement"
+msgstr "البند"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_cb_alraja_setup_line__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_cb_alraja_setup_line__status
+msgid "Status"
+msgstr "الحالة"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_cb_alraja_setup_line__detail
+msgid "Detail"
+msgstr "التفصيل"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_cb_alraja_setup_line__code
+msgid "Key"
+msgstr "المفتاح"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields,field_description:cb_alraja_setup.field_account_analytic_distribution_model__journal_id
+msgid "Journal"
+msgstr "اليومية"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields.selection,name:cb_alraja_setup.selection__cb_alraja_setup_line__status__ok
+msgid "Ready"
+msgstr "جاهز"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields.selection,name:cb_alraja_setup.selection__cb_alraja_setup_line__status__missing
+msgid "Missing"
+msgstr "ناقص"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields.selection,name:cb_alraja_setup.selection__cb_alraja_setup_line__status__created
+msgid "Created"
+msgstr "اتعمل"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields.selection,name:cb_alraja_setup.selection__cb_alraja_setup_line__status__manual
+msgid "To do by hand"
+msgstr "يدويًا"
+
+#. module: cb_alraja_setup
+#: model:ir.model.fields.selection,name:cb_alraja_setup.selection__cb_alraja_setup_line__status__warning
+msgid "Warning"
+msgstr "تحذير"
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid "Create a warehouse for %s first."
+msgstr "اعمل مخزن لـ%s الأول."
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid "Create a cash journal for %s first."
+msgstr "اعمل يومية نقدية لـ%s الأول."
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid "Cash %s"
+msgstr "نقدية %s"
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid "Will be created by \"Apply\"."
+msgstr "هيتعمل بـ«تطبيق»."
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid ""
+"Create the journal %(journal)s and the analytic account %(account)s first."
+msgstr "اعمل اليومية %(journal)s ومركز التكلفة %(account)s الأول."
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid "Current: %s. Set the legal name exactly as on the tax card."
+msgstr "الحالي: %s. اكتب الاسم القانوني زي البطاقة الضريبية بالحرف."
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid ""
+"Current: %s. Enter the tax registration number — it goes on every B2B "
+"invoice and is required for ETA."
+msgstr ""
+"الحالي: %s. اكتب الرقم الضريبي — بيظهر على كل فاتورة B2B ومطلوب لمنظومة "
+"الفاتورة الإلكترونية."
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid ""
+"Current: %s. It must be EGP, and it can only be changed while the company "
+"has no accounting entries."
+msgstr "الحالي: %s. لازم تكون الجنيه المصري، ومينفعش تتغيّر بعد وجود قيود."
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid ""
+"Current: %s. Country drives the chart template (l10n_eg) and the fiscal "
+"position."
+msgstr ""
+"الحالي: %s. الدولة هي اللي بتحدد دليل الحسابات (l10n_eg) والمركز الضريبي."
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid ""
+"Current chart: %s. Do not reload the chart on a database that already has "
+"entries — fix what is missing with a new account instead."
+msgstr ""
+"الدليل الحالي: %s. ممنوع تعيد تحميل الدليل على داتابيز فيها قيود — اعمل حساب"
+" جديد للناقص."
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid "Alraja for equipment — setup"
+msgstr "الرجاء للمعدات — التهيئة"
+
+#. module: cb_alraja_setup
+#: code:addons/cb_alraja_setup/models/cb_alraja_setup.py:0
+msgid ""
+"<p><b>%(ok)s ready</b> · %(missing)s missing · %(manual)s to do by hand · "
+"%(warning)s warnings</p>"
+msgstr ""
+"<p><b>%(ok)s جاهز</b> · %(missing)s ناقص · %(manual)s يدويًا · %(warning)s "
+"تحذير</p>"
