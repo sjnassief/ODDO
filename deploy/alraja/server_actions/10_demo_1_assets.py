@@ -3,7 +3,7 @@
 #  Server Action · Model: Partners · Action To Run: Execute Python Code
 #  شغّله مرة واحدة، وبعده 11 → 15 بالترتيب.
 # =====================================================================
-# صور الأصناف (128×128، مضغوطة عشان تتحط في الأكشن) — base64
+# صور الأصناف (64×64، مضغوطة عشان تتحط في الأكشن) — base64
 IMAGES = {
     'DM-001': (
         'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAYFBMVEX///////7+///9/v71'
