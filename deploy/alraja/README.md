@@ -103,6 +103,42 @@ ALRAJA_PASSWORD='...' ALRAJA_SYNC_GROUPS=1 \
 بيمنع حذف حركة مخزون منتهية أو قيد مسجّل (وده صح). للداتابيز النضيفة: اشتغل على نسخة
 وامسحها بعد كده.
 
+## لو مش معاك شِل على السيرفر
+
+`odoo-bin shell` محتاج تيرمنال على السيرفر. لو الوصول متاح من المتصفح بس، فيه طريقين:
+
+**١. من جهازك بالـ RPC (مُختبر، والأفضل):**
+
+```bash
+python3 deploy/alraja/users_rpc.py \
+    --url https://odoo16.shadyjad.com --db <الداتابيز> \
+    --login me@shadyjad.com --password '...' \
+    --users 'aphraim@admin.com|أفرايم'
+
+python3 deploy/alraja/currency_egp_rpc.py \
+    --url https://odoo16.shadyjad.com --db <الداتابيز> \
+    --login me@shadyjad.com --password '...'
+```
+
+`--dry-run` يقول اللي هيعمله من غير ما يكتب. السكريبتين محتاجين Python 3 على جهازك
+وبس — مفيش أي حاجة تتركّب على السيرفر.
+
+> **تحذير من `cb_dev_guard`:** الموديول بيسحب صلاحية إنشاء المستخدمين من كل
+> الأدمنز ما عدا الحساب التقني `me@shadyjad.com` (مجموعة «CareerBook Technical
+> Administrator»). السكريبت بيقول الكلام ده بنفسه لو دخلت بحساب تاني.
+
+**٢. Server Action في الواجهة** (الإعدادات → تقني → Actions → Server Actions):
+أودو بينفّذ الكود جوه `safe_eval`، فممنوع `import` وممنوع أي اسم فيه `__` — وحتى
+دوك-سترينج (`"""..."""`) بيتحوّل لـ `__doc__` وبيترفض:
+
+```
+NameError: Access to forbidden name '__doc__'
+```
+
+يعني **سكريبتات الشِل مش هتشتغل هناك** أبدًا. لو مفيش غير المتصفح، استخدم النسخة
+القصيرة اللي في `deploy/alraja/server_action_users.py` (بدون imports وبدون
+دوك-سترينج، بتشتغل جوه الـ Server Action).
+
 ## اللي السكريبتات مش بتعمله أبدًا
 
 تغيير عملة شركة فيها قيود · إعادة تحميل دليل الحسابات · تغيير طريقة التكلفة ·
