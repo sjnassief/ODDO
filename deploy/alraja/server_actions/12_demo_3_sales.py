@@ -82,11 +82,21 @@ else:
                     'tax_ids': [(6, 0, [])]}),
         ],
     })
+    # الموديول بيحط التوزيع التحليلي تلقائي من اليومية؛ من غيره بنحطه هنا بالنص
+    # (نفس النتيجة على الفاتورة، بس مش هيتكرر تلقائي على اللي بعدها).
+    forced = False
+    analytic_b2b = env['account.analytic.account'].search(
+        [('name', '=', 'الرجاء B2B')], limit=1)
+    if analytic_b2b and not invoice.invoice_line_ids[0].analytic_distribution:
+        invoice.invoice_line_ids.write(
+            {'analytic_distribution': {str(analytic_b2b.id): 100}})
+        forced = True
     invoice.action_post()
     analytic_ok = bool(invoice.invoice_line_ids[0].analytic_distribution)
-    lines.append('بيع B2B: %s — %s %s — مركز التكلفة اتحدد تلقائي: %s' % (
+    lines.append('بيع B2B: %s — %s %s — مركز التكلفة: %s' % (
         invoice.name, round(invoice.amount_total, 2), COMPANY.currency_id.name,
-        'أيوه' if analytic_ok else 'لأ (راجع التوزيع التحليلي في الموديول)'))
+        'أيوه (اتحط من الأكشن)' if forced else
+        ('أيوه (تلقائي)' if analytic_ok else 'لأ')))
 
 action = {
     'type': 'ir.actions.client',
