@@ -26,6 +26,10 @@ Renaming a group or editing its comment still works, and so do the Settings
 toggles a limited administrator is supposed to use: those write ``users`` on
 business groups (multi-currency, multi-UoM, …), never on these four.
 
+Under the default **open** access policy nothing here applies: the
+administrator manages groups like any Settings administrator, and this file
+only restores the strict behaviour (`cb_dev_guard.access_policy = strict`).
+
 Command-line runs (``odoo-bin -i / -u``, module data loading, ``sudo``) are
 never blocked: the policy itself writes to these groups at every boot.
 """
@@ -33,7 +37,7 @@ never blocked: the policy itself writes to these groups at every boot.
 from odoo import models
 from odoo.exceptions import AccessError
 
-from .cb_tech_admin import LIMITED_ADMIN_ONLY, is_limited_admin
+from .cb_tech_admin import LIMITED_ADMIN_ONLY, is_restricted_admin
 
 #: Groups whose membership is a privilege switch of its own.
 PROTECTED_GROUPS = (
@@ -54,7 +58,7 @@ class ResGroups(models.Model):
         return groups
 
     def write(self, vals):
-        if is_limited_admin(self.env):
+        if is_restricted_admin(self.env):
             if 'implied_ids' in vals:
                 raise AccessError(LIMITED_ADMIN_ONLY)
             if 'users' in vals and (self & self._cb_protected_groups()):
@@ -62,13 +66,13 @@ class ResGroups(models.Model):
         return super().write(vals)
 
     def unlink(self):
-        if is_limited_admin(self.env):
+        if is_restricted_admin(self.env):
             raise AccessError(LIMITED_ADMIN_ONLY)
         return super().unlink()
 
     def create(self, vals_list):
         # A new group is only useful for a limited administrator as a bridge
         # to a group he may not touch directly, so creating one is refused.
-        if is_limited_admin(self.env):
+        if is_restricted_admin(self.env):
             raise AccessError(LIMITED_ADMIN_ONLY)
         return super().create(vals_list)

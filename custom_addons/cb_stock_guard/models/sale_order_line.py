@@ -38,9 +38,34 @@ class SaleOrderLine(models.Model):
         return qty
 
     def _cb_guard_location(self):
-        """Warehouse stock location for this line, when one is determined."""
+        """Warehouse stock location for this line, when one is determined.
+
+        ``sale.order.warehouse_id`` is a field of **sale_stock**, and this
+        module deliberately does not depend on it (``stock`` and
+        ``sale_management`` are enough). Reading it directly raised
+
+            AttributeError: 'sale.order' object has no attribute
+            'warehouse_id'
+
+        on *every* sale order line — the guard runs from the onchange while the
+        line is typed and again from the constraint when it is saved, so the
+        whole quotation screen answered "Odoo Server Error" on a database
+        without ``sale_stock`` (which is the default in this image: the module
+        is not in ``deploy/lean-addons.txt``).
+
+        With ``sale_stock`` installed the order's warehouse is used, exactly
+        as before. Without it the company's first warehouse is used instead —
+        the same stock level the invoice-side guard already reads.
+        """
         self.ensure_one()
-        warehouse = self.order_id.warehouse_id
+        order = self.order_id
+        if not order:
+            return None
+        warehouse = getattr(order, 'warehouse_id', None)     # sale_stock
+        if not warehouse:
+            warehouse = self.env['stock.warehouse'].search(
+                [('company_id', '=', (order.company_id or self.env.company).id)],
+                limit=1)
         return warehouse.lot_stock_id if warehouse else None
 
     def _cb_guard_siblings_qty(self):

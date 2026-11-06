@@ -18,7 +18,11 @@ import time
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from ..models import ir_http as guard_http, ir_module_module as module_guard
+from ..models import (
+    ir_http as guard_http,
+    ir_module_module as module_guard,
+    security_guard,
+)
 
 from odoo import Command
 from odoo.exceptions import AccessError
@@ -62,6 +66,15 @@ class TestLimitedAdmin(TransactionCase):
             name='Somebody')
 
         cls.policy = cls.env['cb.limited.admin']
+
+        # 17.0.2.0.0 made ``open`` the default policy: Settings administrators
+        # keep every permission, and only the Apps/Technical menus, developer
+        # mode and user creation/deletion stay closed. This class is the
+        # *strict* policy's suite — it is still supported and still tested, so
+        # it pins the parameter instead of relying on the default.
+        cls.env['ir.config_parameter'].sudo().set_param(
+            cb_tech_admin.ACCESS_POLICY_PARAM,
+            cb_tech_admin.ACCESS_POLICY_STRICT)
 
     def setUp(self):
         super().setUp()
@@ -1006,3 +1019,119 @@ class TestLimitedAdmin(TransactionCase):
             offenders, [],
             'QWeb widgets cannot render on a table or list element: the '
             'template fails to compile and takes the whole report with it')
+
+
+@tagged('post_install', '-at_install')
+class TestOpenPolicy(TransactionCase):
+    """The default policy: administrators are administrators.
+
+    What stays closed is what the module exists for — the Apps menu, the
+    Technical menus, developer mode, and creating/deleting users. Everything
+    else used to be taken away (website groups, group management, record
+    rules, module operations behind the Settings page), and that turned a
+    plain "Apply" on Settings → Sales into::
+
+        Access Error: CareerBook developer gate — Developer mode and app
+        management are locked, and only the technical administrator can
+        unlock them.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.group_tech = cls.env.ref('cb_dev_guard.group_tech_admin')
+        cls.tech_admin = new_test_user(
+            cls.env, login=TECH_LOGIN, groups='base.group_system',
+            name='Technical Administrator')
+        cls.limited = new_test_user(
+            cls.env, login='open.admin@example.com',
+            groups='base.group_system,base.group_erp_manager',
+            name='Open Administrator')
+        cls.policy = cls.env['cb.limited.admin']
+        cls.env['ir.config_parameter'].sudo().set_param(
+            cb_tech_admin.ACCESS_POLICY_PARAM,
+            cb_tech_admin.ACCESS_POLICY_OPEN)
+
+    def setUp(self):
+        super().setUp()
+        self.env['ir.config_parameter'].sudo().set_param(
+            cb_tech_admin.ACCESS_POLICY_PARAM,
+            cb_tech_admin.ACCESS_POLICY_OPEN)
+        self.policy.cb_apply()
+
+    def _as_web_request(self):
+        return patch.object(cb_tech_admin, 'request', object())
+
+    def _fake_request(self, uid):
+        return SimpleNamespace(
+            env=SimpleNamespace(uid=uid),
+            session={'cb_dev_unlock_until': 0},
+        )
+
+    # ------------------------------------------------------------------
+    def test_open_is_the_default(self):
+        self.env['ir.config_parameter'].sudo().search(
+            [('key', '=', cb_tech_admin.ACCESS_POLICY_PARAM)]).unlink()
+        self.assertEqual(cb_tech_admin.access_policy(self.env), 'open')
+
+    def test_permissions_are_not_stripped(self):
+        no_one = self.env.ref('base.group_no_one')
+        self.limited.write({'groups_id': [Command.link(no_one.id)]})
+        self.policy.cb_apply()
+        self.assertIn(
+            no_one, self.limited.groups_id,
+            "the open policy must not take a group away from the administrator")
+
+    def test_apps_menu_stays_hidden(self):
+        self.policy.cb_apply()
+        self.assertEqual(self.env.ref('base.menu_management').groups_id,
+                         self.group_tech)
+        self.assertEqual(self.env.ref('base.menu_custom').groups_id,
+                         self.group_tech)
+
+    def test_module_operations_pass_so_settings_can_be_saved(self):
+        """The Settings page installs modules on Apply: it must not be gated."""
+        module = self.env['ir.module.module'].sudo().search([], limit=1)
+        fake_request = self._fake_request(self.limited.id)
+        with patch.object(module_guard, 'request', fake_request), \
+                patch.object(guard_http, 'request', fake_request):
+            self.assertTrue(module.write({}))
+
+    def test_uninstalling_stays_in_the_technical_administrators_hands(self):
+        module = self.env['ir.module.module'].sudo().search([], limit=1)
+        fake_request = self._fake_request(self.limited.id)
+        with patch.object(module_guard, 'request', fake_request), \
+                patch.object(guard_http, 'request', fake_request), \
+                self.assertRaises(AccessError):
+            module.button_uninstall()
+
+    def test_security_configuration_is_open(self):
+        """Record rules and access rights are part of "all the permissions"."""
+        rule = self.env['ir.rule'].sudo().search([], limit=1)
+        with patch.object(cb_tech_admin, 'request', object()), \
+                patch.object(security_guard, 'request', object()):
+            self.assertTrue(self.env['ir.rule'].with_user(self.limited).browse(
+                rule.id).write({}))
+
+    def test_groups_can_be_managed(self):
+        group = self.env['res.groups'].sudo().search(
+            [('name', '=', 'Report Readers')], limit=1)
+        if not group:
+            group = self.env['res.groups'].sudo().create(
+                {'name': 'Report Readers'})
+        with self._as_web_request():
+            self.env['res.groups'].with_user(self.limited).browse(
+                group.id).write({'name': 'Report Readers (open)'})
+
+    def test_users_still_cannot_be_created_or_deleted(self):
+        self.assertFalse(
+            self.env['res.users'].with_user(self.limited)
+            .check_access_rights('create', raise_exception=False))
+        self.assertFalse(
+            self.env['res.users'].with_user(self.limited)
+            .check_access_rights('unlink', raise_exception=False))
+
+    def test_technical_administrator_account_stays_protected(self):
+        with self._as_web_request(), self.assertRaises(AccessError):
+            self.env['res.users'].with_user(self.limited).browse(
+                self.tech_admin.id).write({'password': 'takeover'})

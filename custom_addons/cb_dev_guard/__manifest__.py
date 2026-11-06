@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.1.8.2',
+    'version': '17.0.2.0.0',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -30,6 +30,43 @@ is installed, so the protection cannot be quietly forgotten.
 
 Command-line runs (``odoo-bin -i/-u`` used by the deploy entrypoint) carry
 no HTTP request and are never blocked.
+
+The access policy (17.0.2.0.0)
+------------------------------
+
+A Settings administrator is an administrator. Since 17.0.2.0.0 the module
+defaults to the **open** policy and only keeps closed the two things it exists
+for — plus the one rule the customer asked for:
+
+* the **Apps** menu and the **Technical** menus stay invisible;
+* **developer mode** stays locked (the ``?debug=`` parameter, the gate icon);
+* **no creating or deleting users** (``ir.model.access`` on ``res.users``).
+
+Everything else is his: every Settings tab, the permissions and groups, the
+security configuration, installing and upgrading apps from the Settings page,
+and the Website app. ``cb_dev_guard.access_policy = strict`` brings the old
+behaviour back (no website groups, no group management, no record-rule
+editing, no module operations) without a deploy.
+
+**The bug this fixes.** Saving *Settings → Sales* answered
+
+    Access Error — CareerBook developer gate
+    Developer mode and app management are locked, and only the technical
+    administrator can unlock them.
+
+because every Settings tab can install the module behind an option, and
+``ir.module.module.button_*`` refused everybody but the technical
+administrator. In ``open`` mode installing and upgrading are allowed for a
+Settings administrator; **uninstalling** an app stays in the technical
+administrator's hands, and the Apps menu stays hidden either way, so the
+install path is only reachable through the Settings page the administrator is
+supposed to use.
+
+Opening the policy also means the strict policy's clean-up is not applied any
+more: a database that was running ``strict`` gets the Website designer
+implication back on the Settings group at the next boot
+(``_cb_step_open_permissions``). Technical Features (``base.group_no_one``)
+is deliberately not handed out again — that is the developer interface.
 
 The technical administrator
 ----------------------------

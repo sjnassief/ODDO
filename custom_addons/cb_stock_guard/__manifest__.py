@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Stock Guard (No Overselling)',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.1.0',
     'summary': 'Blocks selling more than the quantity actually on hand — '
                'while the line is being typed, not after it is saved.',
     'description': """
@@ -38,6 +38,21 @@ Configuration (Settings > Inventory > CareerBook Stock Guard)
 
 Only **storable** products (``type == 'product'``) are ever checked;
 services and consumables are untouched.
+
+17.0.1.1.0 — يعمل بدون ``sale_stock``
+------------------------------------
+الموديول بيعتمد على ``stock`` + ``sale_management``، و``sale_stock`` **مش** في
+``deploy/lean-addons.txt``، يعني مفيش ``sale.order.warehouse_id`` على السيرفر.
+حارس سطر أمر البيع كان بيقرا الحقل ده مباشرة — من الـonchange (وقت الكتابة)
+ومن الـconstraint (وقت الحفظ) — فكان كل سطر بيع بيرمي:
+
+    AttributeError: 'sale.order' object has no attribute 'warehouse_id'
+
+وشاشة المبيعات كلها كانت بترد «Odoo Server Error». دلوقتي الموقع بيتحدد من
+مخزن الأمر لو ``sale_stock`` مركّب، ومن أول مخزن للشركة لو مش مركّب
+(``models/sale_order_line.py``)، والاختبارات في
+``tests/test_sale_order_line.py`` بتغطي الحالتين وبتتأكد إن منع البيع الزيادة
+لسه شغال.
     """,
     'author': 'CareerBook Co',
     'website': 'https://www.careerbookpro.com',

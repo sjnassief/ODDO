@@ -17,15 +17,23 @@ from odoo import api, models
 from odoo.exceptions import AccessError
 from odoo.http import request
 
-from .cb_tech_admin import TECH_ADMIN_ONLY
+from .cb_tech_admin import TECH_ADMIN_ONLY, is_restricted_admin
 
 
 def _cb_security_write_allowed(env):
-    """Whether the current context may rewrite the security configuration."""
+    """Whether the current context may rewrite the security configuration.
+
+    ``open`` access policy (the default since 17.0.2.0.0): a Settings
+    administrator keeps the security configuration — record rules and access
+    rights are part of "all the permissions" he was given. Only the *strict*
+    policy keeps them in the technical administrator's hands.
+    """
     if not request:
         # CLI, cron, module data loading, registry init: not a user action.
         return True
     if env.su:
+        return True
+    if not is_restricted_admin(env):
         return True
     return env['res.users']._cb_is_tech_admin()
 
