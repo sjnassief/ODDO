@@ -1,8 +1,13 @@
 # =====================================================================
-#  الرجاء للمعدات — تفريق «الشركتين» (النشاطين) جوه المحاسبة
-#  بينشئ: خطة التحليل + مركز تكلفة B2C/B2B + حسابات إيراد منفصلة
-#          + اليوميات الستة + قواعد التوزيع حسب اليومية
-#          + يرجع يوسم/يعيد تصنيف القيود القديمة
+#  الرجاء للمعدات — السكريبت الكامل: سياسة الوصول + تفريق النشاطين
+#  ٠) سياسة الوصول open + تأكيد إن إضافة/حذف المستخدمين لسه مقفولين
+#  ١) خطة التحليل
+#  ٢) مركز تكلفة B2C و B2B
+#  ٣) حسابات إيراد منفصلة: «إيراد B2C» و«إيراد B2B»
+#  ٤) اليوميات الستة + ربط إعدادات cb_b2b_flow
+#  ٥) قواعد التوزيع حسب اليومية
+#  ٦) وسم القيود القديمة + نقل سطور الإيراد لحساب نشاطها
+#  ٧) الملخص
 #  Server Action · Model: Partners · Execute Python Code · آمن للتكرار
 # =====================================================================
 COMPANY = env['res.company'].search([], limit=1, order='id')
@@ -20,6 +25,30 @@ JOURNALS = [
     ('POS', 'كاشير الرجاء B2C', 'sale', 'b2c'),
 ]
 lines = []
+
+# ── ٠) سياسة الوصول: مسؤول الإعدادات مسؤول كامل ─────────────────────
+ICP = env['ir.config_parameter'].sudo()
+previous = ICP.get_param('cb_dev_guard.access_policy', 'open')
+if previous != 'open':
+    ICP.set_param('cb_dev_guard.access_policy', 'open')
+    lines.append('سياسة الوصول: %s ← open' % previous)
+else:
+    lines.append('سياسة الوصول: open (مفتوحة بالفعل)')
+
+# موديول cb_dev_guard بيرجّع صلاحية الموقع لمجموعة الإعدادات في وضع open؛
+# بنعملها هنا كمان علشان السكريبت يبقى كامل من غير ما تستنى restart.
+designer = env.ref('website.group_website_designer', raise_if_not_found=False)
+system = env.ref('base.group_system', raise_if_not_found=False)
+if designer and system and designer not in system.implied_ids:
+    system.write({'implied_ids': [(4, designer.id)]})
+    lines.append('صلاحية الموقع (Website Designer) رجعت لمجموعة الإعدادات')
+
+User = env['res.users']
+can_create = User.check_access_rights('create', raise_exception=False)
+can_unlink = User.check_access_rights('unlink', raise_exception=False)
+lines.append('صلاحيات المستخدمين — إضافة: %s · حذف: %s (المطلوب: مقفولين)' % (
+    'مفتوحة' if can_create else 'مقفولة',
+    'مفتوحة' if can_unlink else 'مقفولة'))
 
 # ── ١) خطة التحليل ───────────────────────────────────────────────────
 Plan = env['account.analytic.plan'].sudo()
@@ -44,7 +73,7 @@ for key, name in (('b2c', B2C_NAME), ('b2b', B2B_NAME)):
 # ── ٣) حساب إيراد منفصل لكل نشاط في دليل الحسابات ───────────────────
 Account = env['account.account'].sudo()
 income_accounts = {}
-for key, name, prefix in (('b2c', INCOME_B2C, '4'), ('b2b', INCOME_B2B, '4')):
+for key, name in (('b2c', INCOME_B2C), ('b2b', INCOME_B2B)):
     account = Account.search([('name', '=', name)], limit=1)
     if not account:
         used = [int(row.code) for row in Account.search([('code', '=like', '4%')])
