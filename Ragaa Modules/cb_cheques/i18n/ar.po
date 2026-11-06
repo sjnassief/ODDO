@@ -102,6 +102,7 @@ msgstr "الفواتير"
 
 #. module: cb_cheques
 #: model:ir.model.fields,field_description:cb_cheques.field_cb_cheque__payment_id
+#: code:addons/cb_cheques/models/cb_cheque.py:0:0
 msgid "Payment"
 msgstr "الدفعة"
 
@@ -240,8 +241,3 @@ msgstr "الشيك %s: المبلغ لازم يكون أكبر من صفر."
 #: code:addons/cb_cheques/models/cb_cheque.py:0:0
 msgid "This filter only supports \"is\" / \"is in\"."
 msgstr "الفلتر ده بيدعم «يساوي» أو «أحد» بس."
-
-#. module: cb_cheques
-#: code:addons/cb_cheques/models/cb_cheque.py:0:0
-msgid "Payment"
-msgstr "الدفعة"

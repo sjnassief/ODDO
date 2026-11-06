@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_pos_guard" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.pos.guard</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_payment_section']" position="after">
+                <h2>Till guard</h2>
+                <block title="Cash and margin" name="cb_pos_guard_settings">
+                    <setting id="cb_pos_cash_tolerance_setting"
+                             string="Allowed cash difference"
+                             help="0 = the drawer must balance exactly. A negative value disables the check.">
+                        <field name="cb_pos_cash_tolerance"/>
+                    </setting>
+                    <setting id="cb_pos_below_cost_setting"
+                             string="Block selling below cost"
+                             help="A POS line under the product cost is refused. Returns are not affected.">
+                        <field name="cb_pos_block_below_cost"/>
+                        <div class="text-muted" invisible="not cb_pos_block_below_cost">
+                            <field name="cb_pos_manager_bypass"
+                                   string="Managers may still do it"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

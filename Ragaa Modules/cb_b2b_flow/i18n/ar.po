@@ -12,6 +12,7 @@ msgstr ""
 
 #. module: cb_b2b_flow
 #: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__name
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__name
 msgid "Reference"
 msgstr "المرجع"
 
@@ -52,6 +53,7 @@ msgstr "القيمة بالتكلفة"
 
 #. module: cb_b2b_flow
 #: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__amount_settled
+#: model:ir.model.fields.selection,name:cb_b2b_flow.selection__cb_internal_advance__state__settled
 msgid "Settled"
 msgstr "المُسوَّى"
 
@@ -62,11 +64,13 @@ msgstr "المفتوح"
 
 #. module: cb_b2b_flow
 #: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__picking_id
+#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
 msgid "Transfer"
 msgstr "التحويل المخزني"
 
 #. module: cb_b2b_flow
 #: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_internal_advance__state
+#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__state
 msgid "Status"
 msgstr "الحالة"
 
@@ -131,11 +135,6 @@ msgid "Advance"
 msgstr "السحبة"
 
 #. module: cb_b2b_flow
-#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__name
-msgid "Reference"
-msgstr "المرجع"
-
-#. module: cb_b2b_flow
 #: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__journal_from_id
 msgid "From bank (B2B)"
 msgstr "من بنك (B2B)"
@@ -157,13 +156,9 @@ msgstr "الإجمالي"
 
 #. module: cb_b2b_flow
 #: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__payment_id
+#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
 msgid "Internal transfer"
 msgstr "التحويل الداخلي"
-
-#. module: cb_b2b_flow
-#: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement__state
-msgid "Status"
-msgstr "الحالة"
 
 #. module: cb_b2b_flow
 #: model:ir.model.fields,field_description:cb_b2b_flow.field_cb_b2b_settlement_line__amount
@@ -229,11 +224,6 @@ msgstr "مسودة"
 #: model:ir.model.fields.selection,name:cb_b2b_flow.selection__cb_internal_advance__state__pulled
 msgid "Pulled (in B2B location)"
 msgstr "مسحوبة (في موقع B2B)"
-
-#. module: cb_b2b_flow
-#: model:ir.model.fields.selection,name:cb_b2b_flow.selection__cb_internal_advance__state__settled
-msgid "Settled"
-msgstr "مُسوَّاة"
 
 #. module: cb_b2b_flow
 #: model:ir.model.fields.selection,name:cb_b2b_flow.selection__cb_internal_advance__state__cancelled
@@ -304,11 +294,6 @@ msgstr "السحبة المسحوبة بس هي اللي بتتسوّى."
 
 #. module: cb_b2b_flow
 #: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
-msgid "Transfer"
-msgstr "التحويل المخزني"
-
-#. module: cb_b2b_flow
-#: code:addons/cb_b2b_flow/models/cb_internal_advance.py:0
 msgid "Settlement"
 msgstr "تسوية"
 
@@ -346,11 +331,6 @@ msgstr "التسوية %s مسجّلة: الغي التحويل الداخلي �
 #: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
 msgid "Settlement %(name)s"
 msgstr "تسوية %(name)s"
-
-#. module: cb_b2b_flow
-#: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0
-msgid "Internal transfer"
-msgstr "التحويل الداخلي"
 
 #. module: cb_b2b_flow
 #: code:addons/cb_b2b_flow/models/cb_b2b_settlement.py:0

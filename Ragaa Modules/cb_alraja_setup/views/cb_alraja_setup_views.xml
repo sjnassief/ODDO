@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cb_alraja_setup_form" model="ir.ui.view">
+        <field name="name">cb.alraja.setup.form</field>
+        <field name="model">cb.alraja.setup</field>
+        <field name="arch" type="xml">
+            <form string="Alraja for equipment — setup">
+                <header>
+                    <button name="action_audit" type="object" string="Audit (read only)"
+                            class="btn-primary" icon="fa-search"/>
+                    <button name="action_apply" type="object" string="Apply what is missing"
+                            icon="fa-magic"
+                            confirm="Only the missing pieces will be created: journals, the two analytic activities, the B2B location, the POS and the analytic distribution. Existing records are never modified."/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Alraja for equipment — setup</h1>
+                        <div class="text-muted">
+                            One legal entity, one tax number, one warehouse: the two
+                            activities are separated by analytic account and by journal.
+                        </div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="audit_only" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="summary" nolabel="1" colspan="2"/>
+                    <field name="line_ids" nolabel="1">
+                        <tree decoration-success="status in ('ok', 'created')"
+                              decoration-danger="status in ('missing', 'warning')"
+                              decoration-warning="status == 'manual'"
+                              create="0" delete="0">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="kind"/>
+                            <field name="status" widget="badge"
+                                   decoration-success="status == 'ok'"
+                                   decoration-info="status == 'created'"
+                                   decoration-danger="status in ('missing', 'warning')"
+                                   decoration-warning="status == 'manual'"/>
+                            <field name="detail"/>
+                            <field name="code" optional="hide"/>
+                        </tree>
+                    </field>
+                    <div class="text-muted mt-2">
+                        «Audit» never writes. «Apply» creates only what is missing, and
+                        can be run again safely. The four dangerous operations —
+                        company currency, chart of accounts, costing method,
+                        uninstalling a module — are listed as «to do by hand» on
+                        purpose.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cb_alraja_setup" model="ir.actions.act_window">
+        <field name="name">Setup &amp; audit</field>
+        <field name="res_model">cb.alraja.setup</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_cb_alraja_root" name="Alraja for equipment" sequence="4"
+              web_icon="cb_alraja_setup,static/description/icon.png"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_cb_alraja_setup" name="Setup &amp; audit" sequence="10"
+              parent="menu_cb_alraja_root" action="action_cb_alraja_setup"/>
+
+</odoo>
