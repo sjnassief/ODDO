@@ -90,7 +90,7 @@ from odoo.osv import expression
 from odoo.tools import config
 
 from ..hooks import restore_original_records
-from .cb_tech_admin import TECH_ADMIN_LOGIN, tech_admin_ids
+from .cb_tech_admin import TECH_ADMIN_LOGIN, is_open_policy, tech_admin_ids
 
 _logger = logging.getLogger(__name__)
 
@@ -339,6 +339,7 @@ class CbLimitedAdmin(models.AbstractModel):
             ('attachment_storage', self._cb_step_attachment_storage),
             ('report_style', self._cb_step_report_style),
             ('members', lambda: self._cb_step_members(group, tech_ids)),
+            ('open_permissions', self._cb_step_open_permissions),
             ('website_groups', self._cb_step_website_groups),
             ('admins', self._cb_step_admins),
             ('revoked_groups', lambda: self._cb_step_revoked_groups(tech_ids)),
@@ -691,7 +692,14 @@ class CbLimitedAdmin(models.AbstractModel):
         return sorted(tech_ids)
 
     def _cb_step_website_groups(self):
-        """Move the website-designer implication off the Settings group."""
+        """Move the website-designer implication off the Settings group.
+
+        Only the **strict** policy does that: under ``open`` the Settings
+        administrator keeps every permission he ever had, Website included
+        (``_cb_step_open_permissions`` puts the implication back).
+        """
+        if is_open_policy(self.env):
+            return False
         env = self.env
         group = env.ref(TECH_ADMIN_GROUP)
         system = env.ref(SYSTEM_GROUP)
@@ -706,6 +714,35 @@ class CbLimitedAdmin(models.AbstractModel):
             group.write({'implied_ids': [Command.link(designer.id)]})
             changed.append('given_to_tech_admin')
         return changed
+
+    def _cb_step_open_permissions(self):
+        """Give back what the strict policy used to take away.
+
+        Switching a database from ``strict`` to ``open`` has to be a real
+        change, not a promise: the groups the strict policy stripped (the
+        Website designer implication, the Technical Features group) were
+        removed from the users, and nothing recorded who had them. The one
+        thing that can be restored deterministically is the *implication*
+        ::
+
+            base.group_system --implied--> website.group_website_designer
+
+        which ``website`` declares itself, so putting it back is restoring
+        stock Odoo rather than guessing. Technical Features stays off on
+        purpose: it is the developer/technical interface the module is here
+        to hide.
+        """
+        if not is_open_policy(self.env):
+            return False
+        env = self.env
+        designer = env.ref(WEBSITE_DESIGNER_GROUP, raise_if_not_found=False)
+        system = env.ref(SYSTEM_GROUP, raise_if_not_found=False)
+        if not designer or not system:
+            return False
+        if designer in system.implied_ids:
+            return False
+        system.write({'implied_ids': [Command.link(designer.id)]})
+        return 'website designer given back to Settings administrators'
 
     def _cb_step_admins(self):
         """Tick ``group_limited_admin`` for the optionally configured logins.
@@ -756,7 +793,15 @@ class CbLimitedAdmin(models.AbstractModel):
         ])
 
     def _cb_step_revoked_groups(self, tech_ids):
-        """Nobody but the technical administrator keeps a revoked group."""
+        """Nobody but the technical administrator keeps a revoked group.
+
+        Strict policy only. Under ``open`` no group is taken away from
+        anybody: "open all the permissions" is exactly that, and the parts
+        that stay closed are the Apps/Technical menus, developer mode and
+        user creation/deletion — none of them a group of a business app.
+        """
+        if is_open_policy(self.env):
+            return False
         env = self.env
         revoked = self._cb_revoked_groups()
         if not revoked:
@@ -790,6 +835,8 @@ class CbLimitedAdmin(models.AbstractModel):
         every new administrator would keep the Website app (and the front-end
         editor) until the next restart.
         """
+        if is_open_policy(self.env):
+            return False
         revoked = self._cb_revoked_groups()
         if not revoked or not users:
             return False

@@ -90,6 +90,57 @@ def is_settings_admin(env):
                 or user.has_group('base.group_erp_manager'))
 
 
+
+# ----------------------------------------------------------------------
+# Access policy — how much a Settings administrator keeps
+# ----------------------------------------------------------------------
+#: System parameter holding the policy: ``open`` (default) or ``strict``.
+#: Readable and writable from Settings → Technical → Parameters, so a project
+#: can go back to the locked-down behaviour without a code change or a deploy.
+ACCESS_POLICY_PARAM = 'cb_dev_guard.access_policy'
+
+#: Everything the Settings administrator keeps: the Settings app in full, the
+#: permissions, the security configuration — but still no Apps menu, no
+#: developer mode, no user creation/deletion.
+ACCESS_POLICY_OPEN = 'open'
+
+#: The 17.0.1 policy: Settings administrators lose the website groups, the
+#: Technical Features group, app management and the security configuration.
+ACCESS_POLICY_STRICT = 'strict'
+
+_STRICT_VALUES = ('strict', '0', 'false', 'off', 'no', 'disabled')
+_OPEN_VALUES = ('open', '1', 'true', 'on', 'yes', 'enabled', '')
+
+
+def access_policy(env):
+    """``open`` or ``strict`` — never raises, for use in hot paths."""
+    try:
+        value = env['ir.config_parameter'].sudo().get_param(
+            ACCESS_POLICY_PARAM, ACCESS_POLICY_OPEN)
+    except Exception:                      # noqa: BLE001 — policy is best effort
+        return ACCESS_POLICY_OPEN
+    text = str(value or '').strip().lower()
+    if text in _STRICT_VALUES:
+        return ACCESS_POLICY_STRICT
+    return ACCESS_POLICY_OPEN
+
+
+def is_open_policy(env):
+    """Whether Settings administrators keep every permission (the default)."""
+    return access_policy(env) == ACCESS_POLICY_OPEN
+
+
+def is_restricted_admin(env):
+    """A Settings administrator the **strict** policy still limits.
+
+    Used by the overrides that used to call ``is_limited_admin`` directly: in
+    ``open`` mode they must all stand down, while the developer gate, the
+    Apps/Technical menus and the user create/delete rules keep working —
+    those are not permissions, they are the two things the module is for.
+    """
+    return is_limited_admin(env) and not is_open_policy(env)
+
+
 def is_limited_admin(env):
     """Whether the current *request* comes from a limited administrator.
 

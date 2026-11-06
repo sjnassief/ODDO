@@ -35,6 +35,7 @@ from .cb_tech_admin import (
     TECH_ADMIN_LOGIN,
     TECH_ADMIN_ONLY,
     is_limited_admin,
+    is_open_policy,
     is_tech_admin,
     tech_admin_ids,
 )
@@ -179,7 +180,10 @@ class ResUsers(models.Model):
         if 'login' in vals and (vals.get('login') or '').strip().lower() \
                 == TECH_ADMIN_LOGIN:
             raise AccessError(LOGIN_HIJACK_LOCKED)
-        if 'groups_id' in vals:
+        # ``open`` policy: the administrator hands out any access right, which
+        # is what "all the permissions" means. Archiving and taking over the
+        # technical administrator's login stay refused in both policies.
+        if 'groups_id' in vals and not is_open_policy(self.env):
             self._cb_check_granted_groups(vals['groups_id'])
 
     def _cb_check_granted_groups(self, commands):
