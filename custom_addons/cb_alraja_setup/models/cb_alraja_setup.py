@@ -11,6 +11,14 @@ sequence, written down as data:
   creates nothing the second time), then stores the ids in ``ir.config_parameter``
   so ``cb_b2b_flow`` and ``cb_cheques`` pick them up.
 
+Both actions run under ``sudo()``: the checklist reads (and the apply writes)
+journal, analytic, stock and POS configuration, all of which sit behind
+accounting / inventory groups that a plain *Settings* administrator does not
+have — that is exactly the account a customer's technical admin turned out to
+be, and the audit died with *"You are not allowed to access 'Analytic Plans'"*.
+The wizard itself is restricted to ``base.group_system`` by its ACL, so
+elevating inside it does not widen who can run it.
+
 What it deliberately does **not** do — because the database has movements and
 these are the four operations that break one: changing the company currency,
 reloading the chart of accounts, switching the costing method, and uninstalling
@@ -284,6 +292,28 @@ class CbAlrajaSetup(models.TransientModel):
                 'find': lambda: True, 'create': None, 'manual': detail,
             })
 
+        # ---- rights of the user running the wizard ---------------------------
+        # The wizard itself runs as sudo (see action_audit), so it will happily
+        # configure journals the caller cannot even read. Everything created
+        # here therefore stays invisible to him until he is given accounting
+        # access — say so instead of letting him wonder why the menu is empty.
+        user = self.env.user
+        has_accounting = (
+            user.has_group('account.group_account_user')
+            or user.has_group('account.group_account_manager'))
+        if not has_accounting:
+            reqs.append({
+                'code': 'user.accounting',
+                'name': 'صلاحيات المحاسبة للحساب الحالي',
+                'kind': 'صلاحيات', 'find': lambda: False, 'create': None,
+                'manual': _(
+                    'User %(login)s has no accounting access. Everything created '
+                    'here exists, but the journals and analytic plans stay '
+                    'invisible to him: Settings ▸ Users ▸ %(login)s ▸ Accounting '
+                    '→ give him access, then reload.',
+                    login=user.login),
+            })
+
         return reqs
 
     # ================================================================ actions
@@ -303,8 +333,13 @@ class CbAlrajaSetup(models.TransientModel):
         self.env['cb.alraja.setup.line'].create(values)
 
     def action_audit(self):
+        # الإعدادات المقروءة هنا (خطط تحليلية، يوميات، نقطة بيع، مواقع مخزون)
+        # محتاجة مجموعات محاسبية/مخزنية أوسع من «مدير إعدادات» — وده بالظبط
+        # حساب العميل، فالأوديت كان بيقع بـ AccessError على account.analytic.plan.
+        # الـACL بيقصر المعالج على base.group_system، فالتوسيع هنا مش بيفتح الباب.
+        wizard = self.sudo()
         rows = []
-        for requirement in self._requirements():
+        for requirement in wizard._requirements():
             found = requirement['find']()
             if requirement.get('manual'):
                 status = 'manual'
@@ -318,12 +353,13 @@ class CbAlrajaSetup(models.TransientModel):
                 detail = _('Will be created by "Apply".')
             rows.append(dict(requirement, status=status, detail=detail))
         self.write({'audit_only': True})
-        self._write_lines(rows)
+        wizard._write_lines(rows)
         return self._reopen()
 
     def action_apply(self):
+        wizard = self.sudo()          # نفس سبب action_audit
         rows = []
-        for requirement in self._requirements():
+        for requirement in wizard._requirements():
             found = requirement['find']()
             if requirement.get('manual'):
                 rows.append(dict(requirement, status='manual',
@@ -344,8 +380,8 @@ class CbAlrajaSetup(models.TransientModel):
                 rows.append(dict(requirement, status='warning',
                                  detail=str(error)))
         self.write({'audit_only': False})
-        self._write_lines(rows)
-        self._store_parameters()
+        wizard._write_lines(rows)
+        wizard._store_parameters()
         return self._reopen()
 
     def _store_parameters(self):

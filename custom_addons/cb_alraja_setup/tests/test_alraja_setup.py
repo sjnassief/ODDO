@@ -167,3 +167,43 @@ class TestAlrajaSetup(TransactionCase):
         self.assertFalse(
             invoice.invoice_line_ids.analytic_distribution,
             'A journal with no distribution model leaves the line alone')
+
+    def test_07_settings_admin_without_accounting_groups(self):
+        """Audit and Apply must survive a *Settings* admin.
+
+        The customer's technical administrator is exactly that: Apps, Settings
+        and the developer gate, but not ``Technical/Analytic Accounting`` nor
+        ``Show Full Accounting Features``. The first click on *Audit* died with
+        ``AccessError: You are not allowed to access 'Analytic Plans'
+        (account.analytic.plan) records``, because every read in the checklist
+        went through the caller's own rights.
+        """
+        Users = self.env['res.users'].sudo().with_context(no_reset_password=True)
+        try:
+            user = Users.create({
+                'name': 'Alraja settings only',
+                'login': 'cb_alraja_settings_only',
+                'email': 'cb_alraja_settings_only@example.com',
+                'groups_id': [(6, 0, [
+                    self.env.ref('base.group_user').id,
+                    self.env.ref('base.group_system').id,
+                ])],
+            })
+        except Exception:                                    # noqa: BLE001
+            self.skipTest('user creation is blocked in this database')
+        self.assertFalse(
+            user.has_group('analytic.group_analytic_accounting'),
+            'the point of the test is a user WITHOUT analytic accounting')
+
+        wizard = self.env['cb.alraja.setup'].with_user(user).create({
+            'company_id': self.company.id,
+        })
+        wizard.action_audit()
+        self.assertTrue(wizard.line_ids, 'the audit must fill the checklist')
+        self.assertIn('missing', wizard.line_ids.mapped('status'))
+
+        wizard.action_apply()
+        self.assertTrue(
+            self.env['account.journal'].search([
+                ('code', '=', 'SAL2B'), ('company_id', '=', self.company.id)]),
+            'apply creates the journals even when the caller cannot read them')
