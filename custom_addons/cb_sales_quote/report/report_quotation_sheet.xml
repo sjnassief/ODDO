@@ -87,45 +87,38 @@
                      repeated on every page by wkhtmltopdf
                      ================================================================== -->
                 <div class="header">
-                    <div t-attf-style="background-color: #{c1}; color: #ffffff; padding: 4mm 8mm 3mm 8mm; font-family: Tajawal, Lato, Arial, sans-serif;">
-                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                    <!-- Self-contained: zero margin on the wrapper, everything
+                         sized in mm inside the band. The head box is 30 mm and
+                         this band is 26 mm, so no font-metric surprise on a
+                         server can push it into the table below. -->
+                    <div t-attf-style="margin: 0; padding: 0; background-color: #{c1}; color: #ffffff; font-family: Tajawal, Lato, Arial, sans-serif;">
+                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0;">
                             <tr>
-                                <!-- the company: logo over the name, no fixed inner
-                                     table, so the picture can never push the name -->
-                                <td style="width: 44%; vertical-align: middle; border: 0; padding: 0;">
+                                <td style="width: 46%; vertical-align: middle; border: 0; padding: 3mm 0 3mm 10mm;">
                                     <t t-if="company.logo">
                                         <img t-att-src="image_data_uri(company.logo)" alt="Logo"
-                                             style="height: 11mm; width: auto; max-width: 34mm; display: block; margin-bottom: 1.5mm;"/>
+                                             style="height: 10mm; width: auto; max-width: 30mm; display: block; margin: 0 0 1mm 0;"/>
                                     </t>
                                     <div t-out="company.name"
-                                         style="font-size: 14px; font-weight: bold; line-height: 1.2;">Company</div>
+                                         style="font-size: 15px; font-weight: bold; line-height: 1.15; margin: 0;">Company</div>
                                     <div t-if="info['tagline']" t-out="info['tagline']"
-                                         style="font-size: 8px; color: #dfe5ef; margin-top: 1px; line-height: 1.3;"/>
+                                         style="font-size: 8.5px; color: #cfd8e6; margin: 1px 0 0 0; line-height: 1.2;"/>
                                 </td>
-                                <td style="width: 32%; vertical-align: middle; border: 0; padding: 0; text-align: center;">
+                                <td style="width: 28%; vertical-align: middle; border: 0; padding: 3mm 0; text-align: center;">
                                     <div t-out="lbl['sheet']"
-                                         style="font-size: 16px; font-weight: bold;">Sales Quotation</div>
+                                         style="font-size: 17px; font-weight: bold; line-height: 1.15; margin: 0;">Sales Quotation</div>
                                 </td>
-                                <td style="width: 24%; vertical-align: middle; border: 0; padding: 0; text-align: right;">
-                                    <div style="font-size: 8px; line-height: 1.5;">
-                                        <div>
-                                            <t t-out="lbl['quotation_no']"/>:
-                                            <b t-out="doc.name">SO0001</b>
-                                        </div>
-                                        <div>
-                                            <t t-out="lbl['date']"/>:
-                                            <t t-out="fmt_date(doc.date_order)"/>
-                                        </div>
-                                        <div t-if="doc.validity_date">
-                                            <t t-out="lbl['validity']"/>:
-                                            <t t-out="fmt_date(doc.validity_date)"/>
-                                        </div>
+                                <td style="width: 26%; vertical-align: middle; border: 0; padding: 3mm 10mm 3mm 0; text-align: right;">
+                                    <div style="font-size: 8.5px; line-height: 1.45; margin: 0;">
+                                        <div style="margin: 0;"><t t-out="lbl['quotation_no']"/>: <b t-out="doc.name">SO0001</b></div>
+                                        <div style="margin: 0;"><t t-out="lbl['date']"/>: <t t-out="fmt_date(doc.date_order)"/></div>
+                                        <div t-if="doc.validity_date" style="margin: 0;"><t t-out="lbl['validity']"/>: <t t-out="fmt_date(doc.validity_date)"/></div>
                                     </div>
                                 </td>
                             </tr>
                         </table>
                     </div>
-                    <div t-attf-style="height: 3px; background-color: #{c2};"/>
+                    <div t-attf-style="height: 2.5px; margin: 0; background-color: #{c2};"/>
                 </div>
 
                 <div class="footer">
@@ -156,59 +149,81 @@
                      t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id"
                      t-att-data-oe-lang="doc.env.context.get('lang')">
                     <div t-att-dir="dir"
-                         style="font-family: Tajawal, Lato, Arial, sans-serif; font-size: 9px; color: #222222; padding: 0 8mm;">
+                         style="font-family: Tajawal, Lato, Arial, sans-serif; font-size: 11px; color: #222222; padding: 1.5mm 8mm 0 8mm;">
 
-                        <!-- ========== the two cards ========== -->
-                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                        <!-- ========== the two detail blocks ==========
+                             No bordered cards: a box that is taller than its
+                             text prints as a large empty rectangle, which is
+                             what made the sheet look empty. Two clean columns
+                             with a ruled heading, the way the standard Odoo
+                             quotation sets out its Sale Information. -->
+                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 2mm;">
                             <tr>
-                                <td style="width: 50%; vertical-align: top; border: 0; padding: 0 3mm 0 0;">
-                                    <div t-attf-style="border: 1px solid #d8dde5; border-top: 3px solid #{c1}; background-color: #fbfcfe; padding: 3mm 3.5mm;">
-                                        <div t-attf-style="font-size: 8px; font-weight: bold; color: #{c1}; letter-spacing: 0.6px; border-bottom: 1px solid #e4e8ee; padding-bottom: 1.5mm; margin-bottom: 2mm;"
-                                             t-out="lbl['bill_to']">Bill to</div>
-                                        <div t-out="partner.name"
-                                             style="font-size: 11px; font-weight: bold; line-height: 1.3;"/>
-                                        <t t-if="partner_display">
-                                            <div t-out="partner_display"
-                                                 style="font-size: 8.5px; color: #444444; line-height: 1.5; margin-top: 1px;"/>
-                                        </t>
-                                        <div t-if="partner.vat"
-                                             style="font-size: 8.5px; color: #444444; line-height: 1.5;">
-                                            <t t-out="lbl['vat']"/>: <t t-out="partner.vat"/>
-                                        </div>
-                                        <div t-if="partner.phone"
-                                             style="font-size: 8.5px; color: #444444; line-height: 1.5;">
-                                            <t t-out="lbl['phone']"/>: <t t-out="partner.phone"/>
-                                        </div>
-                                        <div t-if="partner.email"
-                                             style="font-size: 8.5px; color: #444444; line-height: 1.5;">
-                                            <t t-out="lbl['email']"/>: <t t-out="partner.email"/>
-                                        </div>
+                                <!-- left half: who the quotation is for -->
+                                <td style="width: 50%; vertical-align: top; border: 0; padding: 0 5mm 0 0;">
+                                    <div t-attf-style="font-size: 12px; font-weight: bold; color: #{c1}; padding-bottom: 1.6mm; border-bottom: 2px solid #{c1}; margin-bottom: 2.5mm;"
+                                         t-out="lbl['bill_to']">Bill to</div>
+                                    <div t-out="partner.name"
+                                         style="font-size: 14px; font-weight: bold; color: #1f2937; line-height: 1.35; margin-bottom: 1.5mm;"/>
+                                    <t t-if="partner_display">
+                                        <div t-out="partner_display"
+                                             style="font-size: 10.5px; color: #4b5563; line-height: 1.6;"/>
+                                    </t>
+                                    <div t-if="partner.vat"
+                                         style="font-size: 10.5px; color: #4b5563; line-height: 1.6; padding-top: 1mm;">
+                                        <span style="font-weight: bold; color: #374151;"><t t-out="lbl['vat']"/>:</span>
+                                        <t t-out="partner.vat"/>
+                                    </div>
+                                    <div t-if="partner.phone"
+                                         style="font-size: 10.5px; color: #4b5563; line-height: 1.6;">
+                                        <span style="font-weight: bold; color: #374151;"><t t-out="lbl['phone']"/>:</span>
+                                        <t t-out="partner.phone"/>
+                                    </div>
+                                    <div t-if="partner.email"
+                                         style="font-size: 10.5px; color: #4b5563; line-height: 1.6;">
+                                        <span style="font-weight: bold; color: #374151;"><t t-out="lbl['email']"/>:</span>
+                                        <t t-out="partner.email"/>
                                     </div>
                                 </td>
-                                <td style="width: 50%; vertical-align: top; border: 0; padding: 0 0 0 3mm;">
+                                <!-- right half: the commercial terms -->
+                                <td style="width: 50%; vertical-align: top; border: 0; padding: 0 0 0 5mm;">
+                                    <div t-attf-style="font-size: 12px; font-weight: bold; color: #{c1}; padding-bottom: 1.6mm; border-bottom: 2px solid #{c1}; margin-bottom: 2.5mm;"
+                                         t-out="lbl['sale_info']">Sale Information</div>
                                     <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                                         <tr t-if="doc.client_order_ref">
-                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; color: #5a6472; vertical-align: top;"
+                                            <td style="width: 44%; border: 0; padding: 1.4mm 0; font-size: 10.5px; font-weight: bold; color: #374151; vertical-align: top;"
                                                 t-out="lbl['customer_ref']">Customer ref.</td>
-                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; font-weight: bold; vertical-align: top;"
+                                            <td style="width: 56%; border: 0; padding: 1.4mm 0; font-size: 10.5px; color: #1f2937; vertical-align: top;"
                                                 t-out="doc.client_order_ref"/>
                                         </tr>
                                         <tr t-if="doc.user_id">
-                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; color: #5a6472; vertical-align: top;"
+                                            <td style="width: 44%; border: 0; padding: 1.4mm 0; font-size: 10.5px; font-weight: bold; color: #374151; vertical-align: top;"
                                                 t-out="lbl['salesperson']">Salesperson</td>
-                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; font-weight: bold; vertical-align: top;"
+                                            <td style="width: 56%; border: 0; padding: 1.4mm 0; font-size: 10.5px; color: #1f2937; vertical-align: top;"
                                                 t-out="doc.user_id.name"/>
                                         </tr>
                                         <tr t-if="doc.payment_term_id">
-                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; color: #5a6472; vertical-align: top;"
+                                            <td style="width: 44%; border: 0; padding: 1.4mm 0; font-size: 10.5px; font-weight: bold; color: #374151; vertical-align: top;"
                                                 t-out="lbl['payment_terms']">Payment terms</td>
-                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; font-weight: bold; vertical-align: top;"
+                                            <td style="width: 56%; border: 0; padding: 1.4mm 0; font-size: 10.5px; color: #1f2937; vertical-align: top;"
                                                 t-out="doc.payment_term_id.name"/>
                                         </tr>
                                         <tr>
-                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; color: #5a6472; vertical-align: top;"
+                                            <td style="width: 44%; border: 0; padding: 1.4mm 0; font-size: 10.5px; font-weight: bold; color: #374151; vertical-align: top;"
+                                                t-out="lbl['date']">Date</td>
+                                            <td style="width: 56%; border: 0; padding: 1.4mm 0; font-size: 10.5px; color: #1f2937; vertical-align: top;"
+                                                t-out="fmt_date(doc.date_order)"/>
+                                        </tr>
+                                        <tr t-if="doc.validity_date">
+                                            <td style="width: 44%; border: 0; padding: 1.4mm 0; font-size: 10.5px; font-weight: bold; color: #374151; vertical-align: top;"
+                                                t-out="lbl['validity']">Valid until</td>
+                                            <td style="width: 56%; border: 0; padding: 1.4mm 0; font-size: 10.5px; color: #1f2937; vertical-align: top;"
+                                                t-out="fmt_date(doc.validity_date)"/>
+                                        </tr>
+                                        <tr>
+                                            <td style="width: 44%; border: 0; padding: 1.4mm 0; font-size: 10.5px; font-weight: bold; color: #374151; vertical-align: top;"
                                                 t-out="lbl['currency']">Currency</td>
-                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; font-weight: bold; vertical-align: top;"
+                                            <td style="width: 56%; border: 0; padding: 1.4mm 0; font-size: 10.5px; color: #1f2937; vertical-align: top;"
                                                 t-out="currency.name"/>
                                         </tr>
                                     </table>
@@ -217,26 +232,26 @@
                         </table>
 
                         <!-- ========== the lines ========== -->
-                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 5mm;">
+                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 7mm;">
                             <thead>
                                 <tr>
-                                    <th t-attf-style="width: 9%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                    <th t-attf-style="width: 9%; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; text-align: center; vertical-align: middle; padding: 3mm 1.2mm; border: 1px solid #{c1};"
                                         t-out="lbl['number']">Item no.</th>
-                                    <th t-attf-style="width: 29%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                    <th t-attf-style="width: 29%; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; text-align: center; vertical-align: middle; padding: 3mm 1.2mm; border: 1px solid #{c1};"
                                         t-out="lbl['item']">Item Description</th>
-                                    <th t-attf-style="width: 8%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                    <th t-attf-style="width: 8%; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; text-align: center; vertical-align: middle; padding: 3mm 1.2mm; border: 1px solid #{c1};"
                                         t-out="lbl['quantity']">Quantity</th>
-                                    <th t-attf-style="width: 8%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                    <th t-attf-style="width: 8%; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; text-align: center; vertical-align: middle; padding: 3mm 1.2mm; border: 1px solid #{c1};"
                                         t-out="lbl['uom']">Unit of measure</th>
                                     <th t-if="with_brand"
-                                        t-attf-style="width: 10%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                        t-attf-style="width: 10%; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; text-align: center; vertical-align: middle; padding: 3mm 1.2mm; border: 1px solid #{c1};"
                                         t-out="lbl['brand']">Brand</th>
-                                    <th t-attf-style="width: 13%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                    <th t-attf-style="width: 13%; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; text-align: center; vertical-align: middle; padding: 3mm 1.2mm; border: 1px solid #{c1};"
                                         t-out="lbl['unit_price']">Price</th>
-                                    <th t-attf-style="width: 13%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                    <th t-attf-style="width: 13%; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; text-align: center; vertical-align: middle; padding: 3mm 1.2mm; border: 1px solid #{c1};"
                                         t-out="lbl['total']">Total Price</th>
                                     <th t-if="with_images"
-                                        t-attf-style="width: 12%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                        t-attf-style="width: 12%; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; text-align: center; vertical-align: middle; padding: 3mm 1.2mm; border: 1px solid #{c1};"
                                         t-out="lbl['picture']">Picture</th>
                                 </tr>
                             </thead>
@@ -245,41 +260,41 @@
                                     <!-- a section heading from the order, printed full width -->
                                     <tr t-if="row['kind'] == 'section'">
                                         <td t-att-colspan="colspan"
-                                            t-attf-style="background-color: #eef1f6; color: #{c1}; font-weight: bold; font-size: 9px; border: 1px solid #dfe3ea; padding: 1.6mm 2mm;"
+                                            t-attf-style="background-color: #eef1f6; color: #{c1}; font-weight: bold; font-size: 11px; border: 1px solid #dfe3ea; padding: 2.4mm 2.5mm;"
                                             t-out="row['title']"/>
                                     </tr>
                                     <tr t-if="row['kind'] == 'note'">
                                         <td t-att-colspan="colspan"
-                                            style="background-color: #ffffff; color: #4b5563; font-size: 8.5px; font-style: italic; border: 1px solid #dfe3ea; padding: 1.6mm 2mm;"
+                                            style="background-color: #ffffff; color: #4b5563; font-size: 10.5px; font-style: italic; border: 1px solid #dfe3ea; padding: 2.4mm 2.5mm;"
                                             t-out="row['title']"/>
                                     </tr>
                                     <tr t-if="row['kind'] == 'product'">
-                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1mm; vertical-align: middle; text-align: center; color: #6b7280; font-size: 8.5px;"
+                                        <td style="border: 1px solid #dfe3ea; padding: 5mm 1.2mm; vertical-align: middle; text-align: center; color: #6b7280; font-size: 10.5px;"
                                             t-out="row['number']"/>
-                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1.8mm; vertical-align: middle;">
+                                        <td style="border: 1px solid #dfe3ea; padding: 5mm 2.2mm; vertical-align: middle;">
                                             <div t-out="row['title']"
-                                                 style="font-weight: bold; font-size: 9.5px; line-height: 1.35;"/>
+                                                 style="font-weight: bold; font-size: 12px; line-height: 1.35;"/>
                                             <div t-if="row['reference']" t-out="row['reference']"
-                                                 style="font-size: 8px; color: #6b7280; margin-top: 1px;"/>
+                                                 style="font-size: 9.5px; color: #6b7280; margin-top: 1px;"/>
                                             <div t-if="row['note']" t-out="row['note']"
-                                                 style="font-size: 8px; color: #5a6472; line-height: 1.45; margin-top: 1.5px;"/>
+                                                 style="font-size: 9.5px; color: #5a6472; line-height: 1.45; margin-top: 1.5px;"/>
                                         </td>
-                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1mm; vertical-align: middle; text-align: center; font-size: 9px;"
+                                        <td style="border: 1px solid #dfe3ea; padding: 5mm 1.2mm; vertical-align: middle; text-align: center; font-size: 11px;"
                                             t-out="row['quantity']"/>
-                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1mm; vertical-align: middle; text-align: center; font-size: 8.5px; color: #4b5563;"
+                                        <td style="border: 1px solid #dfe3ea; padding: 5mm 1.2mm; vertical-align: middle; text-align: center; font-size: 10.5px; color: #4b5563;"
                                             t-out="row['uom']"/>
                                         <td t-if="with_brand"
-                                            style="border: 1px solid #dfe3ea; padding: 2mm 1.5mm; vertical-align: middle; text-align: center; font-size: 8.5px; font-weight: bold;"
+                                            style="border: 1px solid #dfe3ea; padding: 5mm 1.5mm; vertical-align: middle; text-align: center; font-size: 10.5px; font-weight: bold;"
                                             t-out="row['brand']"/>
                                         <!-- the price before tax: VAT is stated once, at the foot -->
-                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1.5mm; vertical-align: middle; text-align: right; font-size: 9px; white-space: nowrap;"
+                                        <td style="border: 1px solid #dfe3ea; padding: 5mm 1.8mm; vertical-align: middle; text-align: right; font-size: 11px; white-space: nowrap;"
                                             t-out="row['price_unit']"/>
-                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1.5mm; vertical-align: middle; text-align: right; font-size: 9px; font-weight: bold; white-space: nowrap;"
+                                        <td style="border: 1px solid #dfe3ea; padding: 5mm 1.8mm; vertical-align: middle; text-align: right; font-size: 11.5px; font-weight: bold; white-space: nowrap;"
                                             t-out="row['subtotal']"/>
                                         <td t-if="with_images"
-                                            style="border: 1px solid #dfe3ea; padding: 1.5mm; vertical-align: middle; text-align: center;">
+                                            style="border: 1px solid #dfe3ea; padding: 3mm; vertical-align: middle; text-align: center;">
                                             <img t-if="row['image']" t-att-src="image_data_uri(row['image'])" t-att-alt="row['title']"
-                                                 style="max-width: 17mm; max-height: 17mm; width: auto; height: auto; border: 1px solid #e6e9ef;"/>
+                                                 style="max-width: 26mm; max-height: 26mm; width: auto; height: auto; border: 1px solid #e6e9ef;"/>
                                             <span t-else="" style="color: #c3c9d4; font-size: 8px;">—</span>
                                         </td>
                                     </tr>
@@ -292,46 +307,50 @@
                             </tbody>
                         </table>
 
+                        <!-- The amount in words, full width, directly under the
+                             lines: it is the sentence a customer reads first when
+                             the total surprises him. -->
+                        <div t-if="amount_words_of(doc)"
+                             t-attf-style="margin-top: 6mm; padding: 3.4mm 4mm; background-color: #f2f4f8; border-left: 4px solid #{c2}; font-size: 11px; color: #1f2937; line-height: 1.5;">
+                            <b t-attf-style="color: #{c1};"><t t-out="lbl['in_words']"/>: </b>
+                            <t t-out="amount_words_of(doc)"/>
+                        </div>
+
                         <!-- ========== notes on the left, totals on the right ========== -->
-                        <table style="width: 100%; border-collapse: collapse; margin-top: 4mm;">
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 6mm;">
                             <tr>
-                                <td style="width: 52%; vertical-align: top; border: 0; padding: 0 6mm 0 0;">
-                                    <div t-if="not is_html_empty(company.cb_quote_note)" style="margin-bottom: 3mm;">
-                                        <div t-attf-style="font-size: 8.5px; font-weight: bold; color: #{c1}; border-bottom: 1px solid #dfe3ea; padding-bottom: 1.2mm; margin-bottom: 1.6mm;"
+                                <td style="width: 50%; vertical-align: top; border: 0; padding: 0 6mm 0 0;">
+                                    <div t-if="not is_html_empty(company.cb_quote_note)">
+                                        <div t-attf-style="font-size: 12px; font-weight: bold; color: #{c1}; border-bottom: 2px solid #{c1}; padding-bottom: 1.6mm; margin-bottom: 2.5mm;"
                                              t-out="lbl['notes']">Notes</div>
                                         <div t-out="company.cb_quote_note"
-                                             style="font-size: 8.5px; color: #4b5563; line-height: 1.55;"/>
-                                    </div>
-                                    <div t-if="amount_words_of(doc)"
-                                         t-attf-style="padding: 2.4mm 3mm; background-color: #f2f4f8; border-left: 3px solid #{c2}; font-size: 8.5px; color: #333333; line-height: 1.5;">
-                                        <b t-attf-style="color: #{c1};"><t t-out="lbl['in_words']"/>: </b>
-                                        <t t-out="amount_words_of(doc)"/>
+                                             style="font-size: 10.5px; color: #4b5563; line-height: 1.65;"/>
                                     </div>
                                 </td>
-                                <td style="width: 48%; vertical-align: top; border: 0; padding: 0;">
+                                <td style="width: 50%; vertical-align: top; border: 0; padding: 0;">
                                     <!-- Three figures, in this order, nothing else:
                                          untaxed value, the VAT on it, and the total
                                          after VAT. The percentage is read from the
                                          tax records, not written into the template. -->
                                     <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                                         <tr>
-                                            <td style="width: 62%; border: 0; border-top: 1px solid #dfe3ea; padding: 1.8mm 2.5mm; font-size: 9px; color: #4b5563; text-align: right; vertical-align: middle;"
+                                            <td style="width: 62%; border: 0; border-top: 1px solid #dfe3ea; padding: 2.6mm 3mm; font-size: 11px; color: #4b5563; text-align: right; vertical-align: middle;"
                                                 t-out="lbl['total_untaxed']">Total untaxed Value</td>
-                                            <td style="width: 38%; border: 0; border-top: 1px solid #dfe3ea; padding: 1.8mm 2.5mm; font-size: 9.5px; font-weight: bold; text-align: right; vertical-align: middle; white-space: nowrap;"
+                                            <td style="width: 38%; border: 0; border-top: 1px solid #dfe3ea; padding: 2.6mm 3mm; font-size: 11.5px; font-weight: bold; text-align: right; vertical-align: middle; white-space: nowrap;"
                                                 t-out="totals['untaxed']"/>
                                         </tr>
                                         <tr t-if="totals['has_vat']">
-                                            <td style="width: 62%; border: 0; border-top: 1px solid #dfe3ea; padding: 1.8mm 2.5mm; font-size: 9px; color: #4b5563; text-align: right; vertical-align: middle;">
+                                            <td style="width: 62%; border: 0; border-top: 1px solid #dfe3ea; padding: 2.6mm 3mm; font-size: 11px; color: #4b5563; text-align: right; vertical-align: middle;">
                                                 <t t-out="lbl['vat_value']">Vat Value</t>
                                                 <t t-if="totals['vat_rate']"> <t t-out="totals['vat_rate']"/> %</t>
                                             </td>
-                                            <td style="width: 38%; border: 0; border-top: 1px solid #dfe3ea; padding: 1.8mm 2.5mm; font-size: 9.5px; font-weight: bold; text-align: right; vertical-align: middle; white-space: nowrap;"
+                                            <td style="width: 38%; border: 0; border-top: 1px solid #dfe3ea; padding: 2.6mm 3mm; font-size: 11.5px; font-weight: bold; text-align: right; vertical-align: middle; white-space: nowrap;"
                                                 t-out="totals['vat']"/>
                                         </tr>
                                         <tr>
-                                            <td t-attf-style="width: 62%; border: 0; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; padding: 2.8mm 2.5mm; text-align: right; vertical-align: middle;"
+                                            <td t-attf-style="width: 62%; border: 0; background-color: #{c1}; color: #ffffff; font-size: 12.5px; font-weight: bold; padding: 3.6mm 3mm; text-align: right; vertical-align: middle;"
                                                 t-out="lbl['total_after_vat']">Total After VAT</td>
-                                            <td t-attf-style="width: 38%; border: 0; background-color: #{c1}; color: #ffffff; font-size: 12px; font-weight: bold; padding: 2.8mm 2.5mm; text-align: right; vertical-align: middle; white-space: nowrap;">
+                                            <td t-attf-style="width: 38%; border: 0; background-color: #{c1}; color: #ffffff; font-size: 15px; font-weight: bold; padding: 3.6mm 3mm; text-align: right; vertical-align: middle; white-space: nowrap;">
                                                 <t t-out="totals['total']"/>
                                                 <t t-out="currency.symbol or currency.name"/>
                                             </td>
@@ -341,17 +360,25 @@
                             </tr>
                         </table>
 
+                        <!-- Pushes the signature block to the foot of the page.
+                             A quotation with one line leaves a third of the page
+                             empty; a signature strip floating in the middle of
+                             that white space reads as a layout mistake. 60 mm is
+                             enough to clear the totals block and land the rule
+                             near the bottom margin on a full A4. -->
+                        <div style="height: 60mm;"/>
+
                         <!-- ========== signatures ========== -->
-                        <table style="width: 100%; border-collapse: collapse; margin-top: 8mm;">
+                        <table style="width: 100%; border-collapse: collapse; page-break-inside: avoid;">
                             <tr>
                                 <td style="width: 50%; border: 0; padding: 0 4mm 0 0; vertical-align: bottom;">
-                                    <div style="height: 15mm;"/>
-                                    <div style="border-top: 1px solid #9aa3b0; padding-top: 1.5mm; font-size: 8px; color: #6b7280;"
+                                    <div style="height: 32mm;"/>
+                                    <div style="border-top: 1px solid #9aa3b0; padding-top: 2.5mm; font-size: 11px; color: #374151; font-weight: bold;"
                                          t-out="lbl['customer_signature']">Customer acceptance</div>
                                 </td>
                                 <td style="width: 50%; border: 0; padding: 0 0 0 4mm; vertical-align: bottom;">
-                                    <div style="height: 15mm;"/>
-                                    <div style="border-top: 1px solid #9aa3b0; padding-top: 1.5mm; font-size: 8px; color: #6b7280;"
+                                    <div style="height: 32mm;"/>
+                                    <div style="border-top: 1px solid #9aa3b0; padding-top: 2.5mm; font-size: 11px; color: #374151; font-weight: bold;"
                                          t-out="lbl['signature']">Signature &amp; stamp</div>
                                 </td>
                             </tr>

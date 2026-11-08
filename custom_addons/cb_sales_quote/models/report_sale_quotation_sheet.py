@@ -366,6 +366,7 @@ class ReportSaleQuotationSheet(models.AbstractModel):
         return {
             'sheet': 'Sales Quotation',
             'bill_to': 'Bill to',
+            'sale_info': 'Sale Information',
             'quotation_no': 'Quotation No.',
             'date': 'Date',
             'validity': 'Valid until',

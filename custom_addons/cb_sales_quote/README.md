@@ -54,17 +54,18 @@ the page is loaded**. After installing or upgrading this module:
 
 | Area | Content |
 | --- | --- |
-| Letterhead | Company logo, name, tagline, address out of **Settings → Companies**; the document title; quotation number, date, validity date |
-| Parties | **Bill to** card (customer name, address, tax ID, phone, e-mail) and a reference card (customer reference, salesperson, payment terms, currency) |
+| Letterhead | Company logo, name, tagline on a solid colour band; the document title in the centre; quotation number, date and validity on the right — all read from **Settings → Companies** |
+| Parties | Two ruled columns — **Bill to** (customer name, address, tax ID, phone, e-mail) and **Sale Information** (customer ref., salesperson, payment terms, date, validity, currency) |
 | Lines table | **Item no.**, **Item Description** (name, internal reference, short description), **Quantity**, **Unit of measure**, **Brand**, **Price** (before tax), **Total Price**, **Picture** — in that order |
 | Sections | A `line_section` of the order prints as a full-width band, so the catalogue keeps the grouping the salesperson used |
+| Words | The total spelled out, full width, directly under the lines |
+| Notes | The company's sheet notes on the left, the totals on the right |
 | Totals | Three rows: **Total untaxed Value**, **Vat Value NN %**, **Total After VAT NN %** |
-| Below | Amount in words, the company's sheet notes (warranty, delivery, payment), and two signature boxes |
+| Signatures | Two ruled signature boxes, pinned to the foot of the page |
 
-VAT is stated **once**, on the totals block — the lines carry the price before
-tax. The percentage in those two labels is read from the tax records, so a
-company on 15 % prints "15 %", not a hard-coded figure. A line discount has no
-column of its own: the price on the line is already the discounted one.
+The body type is 10.5–15 px (was 8–9.5 px, which is unreadable in print) and
+data rows carry 5 mm of vertical padding, so a one-line quotation still reads as
+a table rather than a strip of text in a corner.
 
 ### What adapts by itself
 
