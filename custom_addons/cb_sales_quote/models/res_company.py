@@ -15,11 +15,6 @@ class ResCompany(models.Model):
     _inherit = 'res.company'
 
     #: Arabic + English labels side by side in the sheet's headers.
-    cb_quote_bilingual = fields.Boolean(
-        'Bilingual sheet (Arabic + English)', default=True,
-        help="Print every fixed label of the quotation sheet in Arabic and in "
-             "English, side by side. Product names are printed exactly as "
-             "stored, in whatever language they were written.")
     #: The picture column.
     cb_quote_show_images = fields.Boolean(
         'Show the product picture', default=True,

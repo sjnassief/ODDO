@@ -21,11 +21,6 @@
             <field name="arch" type="xml">
                 <xpath expr="//app[@name='sale_management']" position="inside">
                     <block title="Quotation sheet" id="cb_quote_settings">
-                        <setting id="cb_quote_bilingual_setting"
-                                 string="Bilingual sheet"
-                                 help="Print every fixed label of the quotation sheet in Arabic and English. Product names are never translated by this switch.">
-                            <field name="cb_quote_bilingual"/>
-                        </setting>
                         <setting id="cb_quote_show_images_setting"
                                  string="Product picture column"
                                  help="Print the picture of each line. The column disappears on its own when no line has a picture.">

@@ -25,10 +25,11 @@ This module adds that sheet, and nothing else:
 * **The picture** — the product image, ``image_256``, which is the size the
   sheet prints. ``image_1920`` on a four-page document is 4 MB of PNG that
   wkhtmltopdf has to downscale for every line.
-* **Arabic and English on the same page** — section labels are written in both
-  languages side by side when the company's ``cb_quote_bilingual`` switch is
-  on; product names are printed exactly as stored, so an Arabic item stays
-  Arabic and a ``WS-200`` reference stays a reference.
+* **One language, English** — every fixed label is printed once, in English,
+  whatever the session language is. Product names are printed exactly as stored,
+  so an Arabic item stays Arabic and a ``WS-200`` reference stays a reference.
+  There is no bilingual mode: two languages on one line collide in a PDF and
+  make the customer work out which word belongs to which column.
 * **A page that survives a long order** — the table header repeats on every
   page (``thead``), rows never break across a page, pictures are printed at a
   fixed box so a tall image cannot push the totals, and the totals and the

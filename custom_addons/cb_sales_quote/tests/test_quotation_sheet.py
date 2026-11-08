@@ -30,7 +30,6 @@ class TestQuotationSheet(TransactionCase):
         super().setUpClass()
         cls.company = cls.env.company
         cls.company.write({
-            'cb_quote_bilingual': True,
             'cb_quote_show_images': True,
             'cb_quote_show_brand': True,
             'cb_quote_tagline': 'Welding equipment',
@@ -80,9 +79,12 @@ class TestQuotationSheet(TransactionCase):
         return self.order.order_line.filtered(
             lambda line: not line.display_type)
 
-    def _render(self, order=None):
+    def _render(self, order=None, lang=None):
         order = order or self.order
-        html, _mimetype = self.env['ir.actions.report']._render_qweb_html(
+        report = self.env['ir.actions.report']
+        if lang:
+            report = report.with_context(lang=lang)
+        html, _mimetype = report._render_qweb_html(
             'cb_sales_quote.report_quotation_sheet', order.ids)
         return html.decode() if isinstance(html, bytes) else html
 
@@ -100,13 +102,16 @@ class TestQuotationSheet(TransactionCase):
     def test_section_line_is_printed_as_a_heading(self):
         html = self._render()
         self.assertIn('Accessories', html)
-        self.assertIn('cbq-section', html)
+        # the heading is a full-width row: its cell spans every column
+        self.assertIn('colspan', html)
 
-    def test_both_labels_are_printed_when_bilingual(self):
-        html = self._render()
-        self.assertIn('Sales Quotation', html)
-        self.assertIn('عرض سعر', html)
-        self.company.cb_quote_bilingual = False
+    def test_one_language_per_sheet_and_it_is_english(self):
+        """The sheet prints in English only — never in two languages at once.
+
+        The bug this guards: the header used to print the English label and the
+        Arabic one on the same line, which in a PDF reads "Bill toمقدم إلى"
+        and makes the customer work out which word belongs to which column.
+        """
         html = self._render()
         self.assertIn('Sales Quotation', html)
         self.assertNotIn('عرض سعر', html)
@@ -130,12 +135,12 @@ class TestQuotationSheet(TransactionCase):
     def test_picture_column_is_printed_and_dropped_when_empty(self):
         html = self._render()
         self.assertIn('data:image', html)
-        self.assertIn('cbq-pic', html)
+        self.assertIn('Picture', html)
 
         self.product.image_1920 = False
         self.order.order_line.cb_line_image = False
         html = self._render()
-        self.assertNotIn('Picture</span>', html)
+        self.assertNotIn('Picture', html)
 
     def test_line_picture_overrides_the_product_picture(self):
         line = self._product_lines()[:1]
@@ -156,18 +161,17 @@ class TestQuotationSheet(TransactionCase):
         html = self._render()
         self.assertIn('Amount in words', html)
 
-    def test_arabic_session_does_not_print_the_same_label_twice(self):
-        """A bilingual sheet in an Arabic session: Arabic first, English under.
+    def test_an_arabic_session_still_prints_an_english_sheet(self):
+        """The sheet is English on every database, whatever the UI language is.
 
-        The bug this guards: writing the English side of the pair as
-        ``_('Sales Quotation')`` translates it in an Arabic session, so the
-        header printed «عرض سعر · عرض سعر» and the English half vanished.
+        The bug this guards: the labels were written as a pair and the pair was
+        chosen from the session language, so an Arabic Odoo printed an Arabic
+        sheet whose amount-in-words sentence was still English — and a *second*
+        bug turned the English side into a translation of itself, printing
+        «عرض سعر · عرض سعر».
         """
-        html = self._render()
-        self.assertEqual(html.count('Sales Quotation'), 1)
-        self.company.cb_quote_bilingual = False
-        html = self._render()
-        self.assertEqual(html.count('Sales Quotation'), 1)
+        html = self._render(lang='ar_SY')
+        self.assertIn('Sales Quotation', html)
         self.assertNotIn('عرض سعر', html)
 
     def test_sheet_prints_on_an_empty_company(self):
