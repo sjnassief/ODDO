@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Demo content: the brands a workshop actually carries, so «Quotation
+        Sheet» can be tried on a fresh demo database without typing a catalogue
+        first. Loaded only when the database was created with demo data.
+
+        No products here on purpose: a product without a picture prints an
+        empty picture column, which is the state the sheet has to survive, and
+        the standard demo catalogue already has products with images.
+    -->
+    <data noupdate="1">
+
+        <record id="brand_riland" model="cb.product.brand">
+            <field name="name">RILAND</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="brand_apt" model="cb.product.brand">
+            <field name="name">APT</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="brand_crown" model="cb.product.brand">
+            <field name="name">CROWN</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="brand_urs" model="cb.product.brand">
+            <field name="name">URS</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="brand_harris" model="cb.product.brand">
+            <field name="name">HARRIS</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="brand_smart" model="cb.product.brand">
+            <field name="name">SMART</field>
+            <field name="sequence">60</field>
+        </record>
+
+    </data>
+</odoo>

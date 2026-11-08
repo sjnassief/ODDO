@@ -1,0 +1,587 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cb_sales_quote 17.0.1.0.0\n"
+"Report-Msgid-Bugs-To: https://www.careerbookpro.com\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#. module: cb_sales_quote
+#: model:ir.actions.report,print_report_name:cb_sales_quote.action_report_quotation_sheet
+msgid "(object.state in ('draft', 'sent') and 'Quotation Sheet - %s' % (object.name)) or 'Order Sheet - %s' % (object.name)"
+msgstr "(object.state in ('draft', 'sent') and 'عرض سعر - %s' % (object.name)) or 'طلب - %s' % (object.name)"
+
+#. module: cb_sales_quote
+#: model:ir.model.constraint,message:cb_sales_quote.constraint_cb_product_brand_name_uniq
+msgid "A brand with this name already exists."
+msgstr "توجد ماركة بهذا الاسم بالفعل."
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__active
+msgid "Active"
+msgstr "مُفعّل"
+
+#. module: cb_sales_quote
+#: model_terms:ir.actions.act_window,help:cb_sales_quote.action_cb_product_brand
+msgid "Add the brand of the machines you sell"
+msgstr "أضف ماركة المعدات التي تبيعها"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Amount in words"
+msgstr "فقط وقدره"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Bilingual sheet"
+msgstr "ورقة ثنائية اللغة"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_company__cb_quote_bilingual
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_config_settings__cb_quote_bilingual
+msgid "Bilingual sheet (Arabic + English)"
+msgstr "ورقة ثنائية اللغة (عربي + إنجليزي)"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Bill to"
+msgstr "مقدم إلى"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__name
+#: model:ir.model.fields,field_description:cb_sales_quote.field_product_product__brand_id
+#: model:ir.model.fields,field_description:cb_sales_quote.field_product_template__brand_id
+#: model:ir.model.fields,field_description:cb_sales_quote.field_sale_order_line__brand_id
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.product_template_search_view_inherit_cb_brand
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_form
+msgid "Brand"
+msgstr "الماركة"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Brand column"
+msgstr "عمود الماركة"
+
+#. module: cb_sales_quote
+#: model:ir.actions.act_window,name:cb_sales_quote.action_cb_product_brand
+#: model:ir.ui.menu,name:cb_sales_quote.menu_cb_product_brand
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_search
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_tree
+msgid "Brands"
+msgstr "الماركات"
+
+#. module: cb_sales_quote
+#: model:ir.model,name:cb_sales_quote.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Company"
+msgstr "الشركة"
+
+#. module: cb_sales_quote
+#: model:ir.model,name:cb_sales_quote.model_res_config_settings
+msgid "Config Settings"
+msgstr "إعدادات التهيئة"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__create_date
+msgid "Created on"
+msgstr "تاريخ الإنشاء"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Currency"
+msgstr "العملة"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Customer"
+msgstr "العميل"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Customer acceptance"
+msgstr "توقيع العميل"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Customer ref."
+msgstr "مرجع العميل"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Delivery"
+msgstr "التسليم"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Delivery within 7 days · One-year warranty…"
+msgstr "التسليم خلال 7 أيام · ضمان سنة…"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+msgid "E-mail"
+msgstr "بريد إلكتروني"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__complete_name
+msgid "Full name"
+msgstr "الاسم بالكامل"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Grand total"
+msgstr "الإجمالي النهائي"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_search
+msgid "Group By"
+msgstr "تجميع حسب"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Item"
+msgstr "الصنف"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__write_date
+msgid "Last Updated on"
+msgstr "تاريخ آخر تحديث"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_sale_order_line__cb_line_image
+msgid "Line picture"
+msgstr "صورة السطر"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__image_128
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Logo"
+msgstr "الشعار"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "No line on this quotation."
+msgstr "لا توجد بنود على عرض السعر."
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__description
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_form
+msgid "Note"
+msgstr "ملاحظة"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "One line next to the company name, e.g. the line of business."
+msgstr "سطر واحد بجانب اسم الشركة، مثل مجال النشاط."
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_form
+msgid "Origin, warranty, anything that should not be printed on the sheet…"
+msgstr "المنشأ، الضمان، أي شيء لا يجب طبعه على الورقة…"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,help:cb_sales_quote.field_sale_order_line__cb_line_image
+msgid "Overrides the product picture on the quotation sheet."
+msgstr "يستبدل صورة المنتج في ورقة عرض السعر."
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+msgid "Page"
+msgstr "صفحة"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__parent_id
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_search
+msgid "Parent brand"
+msgstr "الماركة الأم"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Payment terms"
+msgstr "شروط الدفع"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+msgid "Phone"
+msgstr "هاتف"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model:ir.model.fields,field_description:cb_sales_quote.field_sale_order_line__cb_image_256
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Picture"
+msgstr "الصورة"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Pricelist"
+msgstr "قائمة الأسعار"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,help:cb_sales_quote.field_res_company__cb_quote_show_brand
+#: model:ir.model.fields,help:cb_sales_quote.field_res_config_settings__cb_quote_show_brand
+msgid "Print a brand column. Like the picture column, it disappears on a document where no line has a brand."
+msgstr "طباعة عمود للماركة. مثل عمود الصورة، يختفي تلقائيًا إذا لم يكن لأي سطر ماركة."
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,help:cb_sales_quote.field_res_company__cb_quote_show_images
+#: model:ir.model.fields,help:cb_sales_quote.field_res_config_settings__cb_quote_show_images
+msgid "Print a picture column. When no line of a document has a picture, the column is dropped by itself."
+msgstr "طباعة عمود للصورة. إذا لم يكن لأي سطر في المستند صورة، يُلغى العمود تلقائيًا."
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Print every fixed label of the quotation sheet in Arabic and English. Product names are never translated by this switch."
+msgstr "طباعة كل العناوين الثابتة بالعربية والإنجليزية. أسماء الأصناف لا تُترجم بواسطة هذا الخيار."
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,help:cb_sales_quote.field_res_company__cb_quote_bilingual
+#: model:ir.model.fields,help:cb_sales_quote.field_res_config_settings__cb_quote_bilingual
+msgid "Print every fixed label of the quotation sheet in Arabic and in English, side by side. Product names are printed exactly as stored, in whatever language they were written."
+msgstr "طباعة كل العناوين الثابتة في ورقة عرض السعر بالعربية والإنجليزية جنبًا إلى جنب. أسماء الأصناف تُطبع كما هي مكتوبة، بأي لغة."
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Print the brand of each line. The column disappears on its own when no line has a brand."
+msgstr "طباعة ماركة كل سطر. يختفي العمود تلقائيًا إذا لم يكن لأي سطر ماركة."
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Print the picture of each line. The column disappears on its own when no line has a picture."
+msgstr "طباعة صورة كل سطر. يختفي العمود تلقائيًا إذا لم يكن لأي سطر صورة."
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,help:cb_sales_quote.field_product_product__brand_id
+#: model:ir.model.fields,help:cb_sales_quote.field_product_template__brand_id
+msgid "Printed in the *Brand* column of the quotation sheet. When a product has no brand, the one typed on the quotation line is used instead."
+msgstr "يُطبع في عمود *الماركة* بورقة عرض السعر. وإذا لم يكن للمنتج ماركة، تُستخدم الماركة المكتوبة على سطر العرض."
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,help:cb_sales_quote.field_cb_product_brand__website
+msgid "Printed nowhere yet; kept for the salesperson."
+msgstr "لا يُطبع في أي مكان حاليًا، محفوظ لمسؤول البيع."
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Printed under the lines of the quotation sheet: warranty, delivery, payment conditions."
+msgstr "يُطبع أسفل بنود ورقة عرض السعر: الضمان، مدة التسليم، شروط الدفع."
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,help:cb_sales_quote.field_res_company__cb_quote_note
+#: model:ir.model.fields,help:cb_sales_quote.field_res_config_settings__cb_quote_note
+msgid "Printed under the lines table of the quotation sheet — warranty, delivery time, payment conditions."
+msgstr "يُطبع أسفل جدول البنود بورقة عرض السعر — الضمان، مدة التسليم، شروط الدفع."
+
+#. module: cb_sales_quote
+#: model:ir.model,name:cb_sales_quote.model_product_template
+msgid "Product"
+msgstr "المنتج"
+
+#. module: cb_sales_quote
+#: model:ir.model,name:cb_sales_quote.model_cb_product_brand
+msgid "Product brand"
+msgstr "ماركة المنتج"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Product picture column"
+msgstr "عمود صورة المنتج"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__product_count
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__product_template_ids
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_form
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_tree
+msgid "Products"
+msgstr "المنتجات"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,help:cb_sales_quote.field_sale_order_line__brand_id
+msgid "Proposed from the product; change it here when the machine is re-badged."
+msgstr "مأخوذة من المنتج، وغيّرها هنا إذا أُعيدت ماركة الجهاز."
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Qty"
+msgstr "الكمية"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Quotation No."
+msgstr "رقم العرض"
+
+#. module: cb_sales_quote
+#: model:ir.actions.report,name:cb_sales_quote.action_report_quotation_sheet
+msgid "Quotation Sheet (catalogue)"
+msgstr "عرض سعر (شكل كتالوج)"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Quotation sheet"
+msgstr "ورقة عرض السعر"
+
+#. module: cb_sales_quote
+#: model:ir.model,name:cb_sales_quote.model_report_cb_sales_quote_report_quotation_sheet
+msgid "Quotation sheet (catalogue layout)"
+msgstr "ورقة عرض السعر (تخطيط كتالوج)"
+
+#. module: cb_sales_quote
+#: model:ir.model,name:cb_sales_quote.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "سطر طلب البيع"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Sales Quotation"
+msgstr "عرض سعر"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Salesperson"
+msgstr "مسؤول البيع"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Section"
+msgstr "قسم"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__sequence
+msgid "Sequence"
+msgstr "الترتيب"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_company__cb_quote_note
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_config_settings__cb_quote_note
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Sheet notes"
+msgstr "ملاحظات الورقة"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_company__cb_quote_tagline
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_config_settings__cb_quote_tagline
+msgid "Sheet tagline"
+msgstr "السطر التعريفي في الترويسة"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_company__cb_quote_show_brand
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_config_settings__cb_quote_show_brand
+msgid "Show the brand column"
+msgstr "إظهار عمود الماركة"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_company__cb_quote_show_images
+#: model:ir.model.fields,field_description:cb_sales_quote.field_res_config_settings__cb_quote_show_images
+msgid "Show the product picture"
+msgstr "إظهار صورة المنتج"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+msgid "Signature & stamp"
+msgstr "التوقيع والختم"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Signature &amp; stamp"
+msgstr "التوقيع والختم"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,help:cb_sales_quote.field_res_company__cb_quote_tagline
+#: model:ir.model.fields,help:cb_sales_quote.field_res_config_settings__cb_quote_tagline
+msgid "Small line next to the company name in the letterhead, e.g. 'Welding & workshop equipment'."
+msgstr "سطر صغير بجانب اسم الشركة في الترويسة، مثل «معدات اللحام والورش»."
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__child_ids
+msgid "Sub-brands"
+msgstr "ماركات فرعية"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Subtotal"
+msgstr "قبل الضريبة"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+msgid "Tax"
+msgstr "ضريبة"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+msgid "Tax ID"
+msgstr "الرقم الضريبي"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+msgid "Thank you for your business."
+msgstr "شكرًا لتعاملكم معنا."
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Unit price"
+msgstr "سعر الوحدة"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "Valid until"
+msgstr "صالح حتى"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__website
+msgid "Website"
+msgstr "الموقع الإلكتروني"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Welding & workshop equipment"
+msgstr "معدات اللحام والورش"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.product_template_form_view_inherit_cb_brand
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_form
+msgid "e.g. RILAND"
+msgstr "مثال: RILAND"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.view_cb_product_brand_form
+msgid "https://"
+msgstr "https://"
+
+#. module: cb_sales_quote
+#: code:addons/cb_sales_quote/models/report_sale_quotation_sheet.py:0
+msgid "of"
+msgstr "من"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "الإجمالي"
+msgstr "الإجمالي"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "الصنف"
+msgstr "الصنف"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "الصورة"
+msgstr "الصورة"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "الكمية"
+msgstr "الكمية"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "الماركة"
+msgstr "الماركة"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "سعر الوحدة"
+msgstr "سعر الوحدة"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "عرض سعر"
+msgstr "عرض سعر"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "مقدم إلى"
+msgstr "مقدم إلى"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.report_quotation_sheet
+msgid "ملاحظات"
+msgstr "ملاحظات"
+
+#. module: cb_sales_quote
+#: model_terms:ir.actions.act_window,help:cb_sales_quote.action_cb_product_brand
+msgid ""
+"Brands are printed in the <b>Brand</b> column of the quotation sheet, and are\n"
+"proposed automatically on every line of a product that carries one."
+msgstr ""
+"تُطبع الماركات في عمود <b>الماركة</b> بورقة عرض السعر، وتُقترح تلقائيًا على كل سطر لمنتج يحمل ماركة."
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
+msgid "Letterhead tagline"
+msgstr "السطر التعريفي في الترويسة"
+
+#. module: cb_sales_quote
+#: model:ir.model.fields,field_description:cb_sales_quote.field_cb_product_brand__parent_path
+msgid "Parent Path"
+msgstr "مسار الأب"

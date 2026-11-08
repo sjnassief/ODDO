@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The brand list, and the brand form.
+
+        Two things matter here beyond the usual tree/form:
+
+        * the list is opened from the product form (a many2one «Create and
+          edit…»), so it must be *short*: name, parent, logo, product count.
+          A brand is created in four seconds by a salesperson who is typing a
+          quotation, not in a three-tab form;
+        * ``active_test`` is left alone. Archiving a brand must not hide it from
+          the products that already print it; that is what the *Archived*
+          filter is for.
+    -->
+    <data>
+
+        <record id="view_cb_product_brand_tree" model="ir.ui.view">
+            <field name="name">cb.product.brand.tree</field>
+            <field name="model">cb.product.brand</field>
+            <field name="arch" type="xml">
+                <tree string="Brands" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="image_128" widget="image" class="o_force_ltr"
+                           options="{'size': [24, 24]}"/>
+                    <field name="name"/>
+                    <field name="complete_name" optional="show"/>
+                    <field name="parent_id" optional="hide"/>
+                    <field name="product_count" string="Products"/>
+                    <field name="website" optional="hide"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_cb_product_brand_form" model="ir.ui.view">
+            <field name="name">cb.product.brand.form</field>
+            <field name="model">cb.product.brand</field>
+            <field name="arch" type="xml">
+                <form string="Brand">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_products" type="object"
+                                    class="oe_stat_button" icon="fa-cubes"
+                                    groups="sales_team.group_sale_salesman">
+                                <field name="product_count" widget="statinfo"
+                                       string="Products"/>
+                            </button>
+                        </div>
+                        <field name="image_128" widget="image" class="oe_avatar"
+                               options="{'preview_image': 'image_128'}"/>
+                        <div class="oe_title">
+                            <label for="name" string="Brand"/>
+                            <h1><field name="name" placeholder="e.g. RILAND"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="parent_id"/>
+                                <field name="website" widget="url"
+                                       placeholder="https://"/>
+                            </group>
+                            <group>
+                                <field name="sequence" groups="base.group_no_one"/>
+                                <field name="active" invisible="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Note" name="note">
+                                <field name="description" placeholder="Origin, warranty, anything that should not be printed on the sheet…"/>
+                            </page>
+                            <page string="Products" name="products">
+                                <field name="product_template_ids">
+                                    <tree string="Products">
+                                        <field name="name"/>
+                                        <field name="default_code"/>
+                                        <field name="list_price"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_cb_product_brand_search" model="ir.ui.view">
+            <field name="name">cb.product.brand.search</field>
+            <field name="model">cb.product.brand</field>
+            <field name="arch" type="xml">
+                <search string="Brands">
+                    <field name="name"/>
+                    <field name="parent_id"/>
+                    <filter name="filter_active" string="Archived"
+                            domain="[('active', '=', False)]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_parent" string="Parent brand"
+                                context="{'group_by': 'parent_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Actions and menus -->
+
+        <record id="action_cb_product_brand" model="ir.actions.act_window">
+            <field name="name">Brands</field>
+            <field name="res_model">cb.product.brand</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Add the brand of the machines you sell</p>
+                <p>Brands are printed in the <b>Brand</b> column of the quotation
+                   sheet, and are proposed automatically on every line of a
+                   product that carries one.</p>
+            </field>
+        </record>
+
+        <menuitem id="menu_cb_product_brand"
+                  name="Brands"
+                  parent="sale.product_menu_catalog"
+                  action="action_cb_product_brand"
+                  sequence="30"
+                  groups="sales_team.group_sale_manager"/>
+
+    </data>
+</odoo>
