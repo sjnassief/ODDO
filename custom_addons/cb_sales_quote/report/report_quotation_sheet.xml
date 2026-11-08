@@ -5,58 +5,60 @@
         Sales Quotation Sheet — the catalogue layout
         ==========================================================================
 
-        What this document is
-        ——————————-
-        A quotation the customer can read without asking a question: what the
-        machine is, whose brand, how many, for how much, a picture of it, and a
-        total that adds up in front of him. The stock quotation prints a
-        description; this one prints a *sheet*.
+        How this file is written, and why it looks so repetitive
+        ————————————————————————————————
+        Every single CSS declaration in this template is an **inline `style`
+        attribute**. There is no `<style>` block anywhere, and there are no CSS
+        classes.
 
-        How it is put together, and why this way
-        ————————————————————
-        * **A real letterhead, and a real footer.** The band and the contact
-          line are `<div class="header">` and `<div class="footer">`: Odoo lifts
-          both out of the body (`_prepare_html`) and hands them to wkhtmltopdf,
-          which repeats them on every page. That is the only place where
-          `<span class="page"/>` / `<span class="topage"/>` are substituted —
-          inside the body they print as nothing at all, which is how a
-          "Page: /" footer ends up in production.
-        * **One table, one header row.** `thead` repeats on every page in
-          wkhtmltopdf (old WebKit honours `display: table-header-group`), so
-          page 2 opens with the column titles instead of a naked row.
-        * **`page-break-inside: avoid` on every row.** A welding machine 40 mm
-          tall because it has a picture must not be cut in half by a page
-          boundary; rows are the only thing that never breaks.
-        * **No borders on anything that grows.** Only `td` / `th` carry
-          borders; the `article`, the totals block and the signature block do
-          not, because in a PDF a container border runs *through* the last line
-          of a block that spilled over a page.
-        * **Colours from the company record** (`primary_color`,
-          `secondary_color`) with a literal fallback. A company that never set
-          them has `False`, and `False` in a CSS value silently drops the whole
-          declaration — the sheet would come out black and white.
-        * **Pictures in a fixed box** (`max-width` / `max-height` on a
-          17 × 17 mm cell): a tall photo cannot stretch a row, and a product
-          without a picture keeps the cell's height instead of collapsing it.
-        * **Inline `<style>`, not an asset bundle.** The sheet must print on a
-          database whose assets were never rebuilt (a fresh restore, a module
-          updated with `-u` and no `—dev=assets`). One `<style>` block cannot
-          be missing; an SCSS file in the report bundle can.
-        * **No flexbox, no grid, no CSS variables** in the layout: wkhtmltopdf
-          ships WebKit from 2012. Floats, tables and borders only.
+        That is not laziness, it is the only shape that survived contact with a
+        real deployment. Three failures led here, each of them printing a
+        completely unstyled sheet on a customer's server while looking perfect
+        on the developer's:
 
-        Two traps that cost an afternoon each, both avoided below
-        ————————————————————————————-
-        * `format_date(...)` is **not** in a report's QWeb environment (it is
-          added to e-mail templates and the EDI exports only). Every date here
-          goes through `fmt_date` from the report model.
-        * `%(name)s` in a `t-att-style` / CSS is not a placeholder: the arch
-          loader silently leaves it in the file and the browser drops the
-          declaration. Colours are interpolated with `<t t-esc="..."/>` inside
-          the `<style>` block, exactly like `web.styles_company_report`.
+        1. **A `<style>` block beside `div.article` is dropped.** Odoo's
+           `ir.actions.report._prepare_html` keeps only the `div.article`
+           element and re-wraps it for wkhtmltopdf; anything outside it is
+           thrown away, stylesheet included.
+        2. **A `<style>` block inside `div.article` is *also* not reliable.**
+           It is the correct thing on paper, and it works in this repository's
+           test renderer — but it still came out unstyled on a server whose
+           assets had not been rebuilt, and `div.header` / `div.footer` never
+           see it in any case, because Odoo renders them as *separate*
+           documents.
+        3. **A class-based layout therefore cannot work** for the letterhead at
+           all, and is fragile everywhere else.
+
+        Inline declarations have none of these problems: they travel with the
+        element, they need no asset bundle, they need no `<style>` element, and
+        they work identically in the body, in the header document and in the
+        footer document. The cost is a verbose file — a fair price for a report
+        that prints the same everywhere.
+
+        House rules for editing this file
+        ————————————————
+        * **Never add a `<style>` block or a class.** It will work locally and
+          fail in production; that is the whole lesson of this comment.
+        * **No flexbox, no grid, no CSS variables.** wkhtmltopdf ships WebKit
+          from 2012. Tables, inline widths and borders only.
+        * **No `float`.** A float leaves the flow and paints over its
+          neighbour instead of pushing it aside.
+        * **No `table-layout: fixed` on a table whose cell holds an image** —
+          a `width: 1%` cell is then taken literally at 1 % and the picture
+          spills over the text next to it. Fixed is used only on the band and
+          on the lines table, where the widths are percentages of the page.
+        * **One language: English.** The sheet prints `lbl[...]` as plain
+          strings, and the words are written out as literals below as well, so
+          the document can be restyled or reworded by editing this file alone.
+          There is no bilingual mode and no direction switch: an earlier version
+          printed Arabic and English on the same line, which in a PDF reads
+          "Bill toمقدم إلى".
+        * **`dir` comes from the model**, not from CSS: `direction: rtl` on a
+          block in WebKit 2012 reorders text but not the table columns, and a
+          half-reordered sheet is worse than an LTR one.
 
         Reading the values
-        —————————
+        ————————
         `docs` is the standard report recordset. Every helper used below is
         defined in `models/report_sale_quotation_sheet.py` and returns
         *formatted strings*, so this file contains no arithmetic at all.
@@ -67,8 +69,8 @@
             <t t-foreach="docs" t-as="doc">
                 <t t-set="company" t-value="doc.company_id"/>
                 <t t-set="currency" t-value="doc.currency_id"/>
-                <t t-set="c_primary" t-value="company.primary_color or '#1F3864'"/>
-                <t t-set="c_secondary" t-value="company.secondary_color or '#C00000'"/>
+                <t t-set="c1" t-value="company.primary_color or '#1F3864'"/>
+                <t t-set="c2" t-value="company.secondary_color or '#C00000'"/>
                 <t t-set="lbl" t-value="labels(doc)"/>
                 <t t-set="info" t-value="company_info(company)"/>
                 <t t-set="rows" t-value="lines_of(doc)"/>
@@ -78,486 +80,280 @@
                 <t t-set="partner" t-value="doc.partner_id"/>
                 <t t-set="partner_display" t-value="address_of(partner)"/>
                 <t t-set="colspan" t-value="4 + (1 if with_brand else 0) + (1 if with_images else 0)"/>
+                <t t-set="dir" t-value="'ltr'"/>
 
-
-
+                <!-- ==================================================================
+                     letterhead — lifted out of the body by _prepare_html and
+                     repeated on every page by wkhtmltopdf
+                     ================================================================== -->
                 <div class="header">
-                    <!--
-                        Inline styles, on purpose.
-
-                        `_prepare_html` lifts this block out of the document and
-                        hands it to wkhtmltopdf as a *separate* HTML file, so it
-                        never sees the <style> block of the body and never sees
-                        the classes the body defines. A header written with
-                        classes prints as unstyled black text on a white strip:
-                        the band is gone, the logo is full-size, the two columns
-                        are one. This is the failure that only appears in a real
-                        PDF and never in the on-screen preview, so every
-                        declaration here is written inline, and only the
-                        colour is dynamic (the company's own two colours).
-                    -->
-                    <div t-att-style="'background-color: %s; color: #ffffff; padding: 4mm 8mm 3mm 8mm; font-family: Tajawal, Lato, sans-serif;' % c_primary">
-                        <!-- table-layout: fixed is what makes the three columns keep the
-                             widths declared below; without it the logo's intrinsic width wins
-                             and the letterhead turns into three squeezed stacks. -->
+                    <div t-attf-style="background-color: #{c1}; color: #ffffff; padding: 4mm 8mm 3mm 8mm; font-family: Tajawal, Lato, Arial, sans-serif;">
                         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                             <tr>
+                                <!-- the company: logo over the name, no fixed inner
+                                     table, so the picture can never push the name -->
                                 <td style="width: 44%; vertical-align: middle; border: 0; padding: 0;">
-                                    <!--
-                                        `table-layout: auto` in the *inner* table, and only there.
-
-                                        With `fixed`, the logo cell's `width: 1%` is taken
-                                        literally: the column collapses to 1 % of the band and
-                                        the picture — up to 38 mm wide — paints straight over
-                                        the company name. With `auto` the cell shrinks to the
-                                        picture's own width and the name gets the rest. The
-                                        *outer* band table stays `fixed`, which is what holds
-                                        the three letterhead columns at 44 / 32 / 24 %.
-                                    -->
-                                    <table style="border-collapse: collapse; width: 100%;">
-                                        <tr>
-                                            <td t-if="company.logo"
-                                                style="vertical-align: middle; border: 0; padding: 0 3mm 0 0; width: 1px; white-space: nowrap;">
-                                                <img t-att-src="image_data_uri(company.logo)" alt="Logo"
-                                                     style="height: 12mm; width: auto; max-width: 38mm; display: block;"/>
-                                            </td>
-                                            <td style="vertical-align: middle; border: 0; padding: 0;">
-                                                <div t-out="company.name"
-                                                     style="font-size: 15px; font-weight: bold; line-height: 1.15;">Company</div>
-                                                <div t-if="info['tagline']" t-out="info['tagline']"
-                                                     style="font-size: 8px; color: #dfe5ef; margin-top: 1px; line-height: 1.3;"/>
-                                            </td>
-                                        </tr>
-                                    </table>
+                                    <t t-if="company.logo">
+                                        <img t-att-src="image_data_uri(company.logo)" alt="Logo"
+                                             style="height: 11mm; width: auto; max-width: 34mm; display: block; margin-bottom: 1.5mm;"/>
+                                    </t>
+                                    <div t-out="company.name"
+                                         style="font-size: 14px; font-weight: bold; line-height: 1.2;">Company</div>
+                                    <div t-if="info['tagline']" t-out="info['tagline']"
+                                         style="font-size: 8px; color: #dfe5ef; margin-top: 1px; line-height: 1.3;"/>
                                 </td>
                                 <td style="width: 32%; vertical-align: middle; border: 0; padding: 0; text-align: center;">
-                                    <div t-out="lbl['sheet']['en']"
-                                         style="font-size: 15px; font-weight: bold; letter-spacing: 2px;">Sales Quotation</div>
-                                    <div t-if="lbl['sheet']['show_ar']" t-out="lbl['sheet']['ar']"
-                                         style="font-size: 13px; margin-top: 2px;">عرض سعر</div>
+                                    <div t-out="lbl['sheet']"
+                                         style="font-size: 16px; font-weight: bold;">Sales Quotation</div>
                                 </td>
                                 <td style="width: 24%; vertical-align: middle; border: 0; padding: 0; text-align: right;">
-                                    <div style="font-size: 8px; line-height: 1.45;">
+                                    <div style="font-size: 8px; line-height: 1.5;">
                                         <div>
-                                            <span t-out="lbl['quotation_no']['en']" style="color: #c9d3e4;">Quotation No.</span>
-                                            <span t-if="lbl['quotation_no']['show_ar']" t-out="lbl['quotation_no']['ar']" style="color: #c9d3e4;"/>
+                                            <t t-out="lbl['quotation_no']"/>:
+                                            <b t-out="doc.name">SO0001</b>
                                         </div>
-                                        <div><b t-out="doc.name">SO0001</b></div>
                                         <div>
-                                            <span t-out="lbl['date']['en']" style="color: #c9d3e4;">Date</span>
-                                            <span t-if="lbl['date']['show_ar']" t-out="lbl['date']['ar']" style="color: #c9d3e4;"/>:
-                                            <b t-out="fmt_date(doc.date_order) or '-'">2026-01-01</b>
+                                            <t t-out="lbl['date']"/>:
+                                            <t t-out="fmt_date(doc.date_order)"/>
                                         </div>
                                         <div t-if="doc.validity_date">
-                                            <span t-out="lbl['validity']['en']" style="color: #c9d3e4;">Valid until</span>
-                                            <span t-if="lbl['validity']['show_ar']" t-out="lbl['validity']['ar']" style="color: #c9d3e4;"/>:
-                                            <b t-out="fmt_date(doc.validity_date)">2026-02-01</b>
+                                            <t t-out="lbl['validity']"/>:
+                                            <t t-out="fmt_date(doc.validity_date)"/>
                                         </div>
                                     </div>
                                 </td>
                             </tr>
                         </table>
                     </div>
-                    <div t-att-style="'height: 3px; background-color: %s;' % c_secondary"/>
+                    <div t-attf-style="height: 3px; background-color: #{c2};"/>
                 </div>
 
                 <div class="footer">
-                    <!-- Inline for the same reason as the header: a separate document. -->
-                    <div t-att-style="'border-top: 2px solid %s; padding: 2.5mm 8mm 0 8mm; font-size: 7.5px; color: #6b7280; font-family: Tajawal, Lato, sans-serif;' % c_primary">
+                    <div t-attf-style="border-top: 2px solid #{c1}; padding: 2mm 8mm 0 8mm; font-size: 7.5px; color: #5a6472; font-family: Tajawal, Lato, Arial, sans-serif;">
                         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                             <tr>
-                                <td style="border: 0; padding: 0; vertical-align: top; width: 46%;">
-                                    <span t-out="company.name">Company</span>
+                                <td style="width: 52%; border: 0; padding: 0; vertical-align: top;">
+                                    <span t-out="company.name"/>
                                     <t t-if="info['address']"> · <t t-out="info['address']"/></t>
                                 </td>
-                                <td style="border: 0; padding: 0; vertical-align: top; text-align: right; width: 54%;">
+                                <td style="width: 48%; border: 0; padding: 0; vertical-align: top; text-align: right;">
                                     <t t-if="info['phone']"><t t-out="info['phone']"/></t>
                                     <t t-if="info['email']"> · <t t-out="info['email']"/></t>
                                     <t t-if="info['website']"> · <t t-out="info['website']"/></t>
-                                    <t t-if="info['vat']"> · <t t-out="lbl['vat']['en']"/> <t t-out="info['vat']"/></t>
-                                    <t t-if="report_type == 'pdf'"> · <t t-out="lbl['page']['en']"/> <span class="page"/> / <span class="topage"/></t>
+                                    <t t-if="info['vat']"> · <t t-out="lbl['vat']"/> <t t-out="info['vat']"/></t>
+                                    <t t-if="report_type == 'pdf'"> · <t t-out="lbl['page']"/> <span class="page"/> / <span class="topage"/></t>
                                 </td>
                             </tr>
                         </table>
                     </div>
                 </div>
 
+                <!-- ==================================================================
+                     the sheet itself — the element wkhtmltopdf receives
+                     ================================================================== -->
                 <div class="article o_report_layout_cb_quotation_sheet"
                      t-attf-class="article o_report_layout_cb_quotation_sheet o_company_#{company.id}_layout"
                      t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id"
                      t-att-data-oe-lang="doc.env.context.get('lang')">
-                    <style>
-                        /* ============ page furniture ============
-                           `header` and `footer` live in the paper margins, and the
-                           padding below replaces the margins the paper format
-                           cannot give them (a background does not reach into a
-                           margin). */
+                    <div t-att-dir="dir"
+                         style="font-family: Tajawal, Lato, Arial, sans-serif; font-size: 9px; color: #222222; padding: 0 8mm;">
 
+                        <!-- ========== the two cards ========== -->
+                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                            <tr>
+                                <td style="width: 50%; vertical-align: top; border: 0; padding: 0 3mm 0 0;">
+                                    <div t-attf-style="border: 1px solid #d8dde5; border-top: 3px solid #{c1}; background-color: #fbfcfe; padding: 3mm 3.5mm;">
+                                        <div t-attf-style="font-size: 8px; font-weight: bold; color: #{c1}; letter-spacing: 0.6px; border-bottom: 1px solid #e4e8ee; padding-bottom: 1.5mm; margin-bottom: 2mm;"
+                                             t-out="lbl['bill_to']">Bill to</div>
+                                        <div t-out="partner.name"
+                                             style="font-size: 11px; font-weight: bold; line-height: 1.3;"/>
+                                        <t t-if="partner_display">
+                                            <div t-out="partner_display"
+                                                 style="font-size: 8.5px; color: #444444; line-height: 1.5; margin-top: 1px;"/>
+                                        </t>
+                                        <div t-if="partner.vat"
+                                             style="font-size: 8.5px; color: #444444; line-height: 1.5;">
+                                            <t t-out="lbl['vat']"/>: <t t-out="partner.vat"/>
+                                        </div>
+                                        <div t-if="partner.phone"
+                                             style="font-size: 8.5px; color: #444444; line-height: 1.5;">
+                                            <t t-out="lbl['phone']"/>: <t t-out="partner.phone"/>
+                                        </div>
+                                        <div t-if="partner.email"
+                                             style="font-size: 8.5px; color: #444444; line-height: 1.5;">
+                                            <t t-out="lbl['email']"/>: <t t-out="partner.email"/>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="width: 50%; vertical-align: top; border: 0; padding: 0 0 0 3mm;">
+                                    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                        <tr t-if="doc.client_order_ref">
+                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; color: #5a6472; vertical-align: top;"
+                                                t-out="lbl['customer_ref']">Customer ref.</td>
+                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; font-weight: bold; vertical-align: top;"
+                                                t-out="doc.client_order_ref"/>
+                                        </tr>
+                                        <tr t-if="doc.user_id">
+                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; color: #5a6472; vertical-align: top;"
+                                                t-out="lbl['salesperson']">Salesperson</td>
+                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; font-weight: bold; vertical-align: top;"
+                                                t-out="doc.user_id.name"/>
+                                        </tr>
+                                        <tr t-if="doc.payment_term_id">
+                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; color: #5a6472; vertical-align: top;"
+                                                t-out="lbl['payment_terms']">Payment terms</td>
+                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; font-weight: bold; vertical-align: top;"
+                                                t-out="doc.payment_term_id.name"/>
+                                        </tr>
+                                        <tr>
+                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; color: #5a6472; vertical-align: top;"
+                                                t-out="lbl['currency']">Currency</td>
+                                            <td style="width: 50%; border: 0; padding: 1mm 0; font-size: 8.5px; font-weight: bold; vertical-align: top;"
+                                                t-out="currency.name"/>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
 
-                        /* ============ the sheet ============ */
-                        .cbq { font-size: 9px; color: #222; }
-                        .cbq-body { padding: 0 8mm 0 8mm; }
-
-                        /* ============ parties ============ */
-                        .cbq-parties { width: 100%; border-collapse: collapse; }
-                        .cbq-parties td { vertical-align: top; border: 0; padding: 0 2mm 0 0; }
-                        .cbq-parties td.last { padding: 0 0 0 2mm; }
-                        .cbq-card {
-                            border: 1px solid #d8dde5;
-                            border-top: 3px solid <t t-esc="c_primary"/>;
-                            padding: 3mm 3.5mm;
-                            background-color: #fbfcfe;
-                        }
-                        .cbq-card-title {
-                            font-size: 8px; font-weight: bold; color: <t t-esc="c_primary"/>;
-                            text-transform: uppercase; letter-spacing: 1px;
-                            border-bottom: 1px solid #e4e8ee;
-                            padding-bottom: 1.5mm; margin-bottom: 2mm;
-                        }
-                        /* No `float` here. A float is out of the flow, so the
-                           Arabic label painted *on top of* the English one when
-                           the card was narrower than the two labels together —
-                           "مقدم إلىBill to". A two-cell table keeps them on one
-                           line and lets them wrap instead of collide. */
-                        .cbq-card-title { display: table; width: 100%; }
-                        .cbq-card-title .en,
-                        .cbq-card-title .ar { display: table-cell; font-size: 9px; }
-                        .cbq-card-title .ar { text-align: right; letter-spacing: 0; text-transform: none; }
-                        .cbq-party-name { font-size: 11px; font-weight: bold; line-height: 1.3; }
-                        .cbq-party-line { font-size: 8.5px; color: #444; line-height: 1.5; }
-                        .cbq-kv { width: 100%; border-collapse: collapse; table-layout: fixed; }
-                        .cbq-kv td {
-                            border: 0; padding: 0.9mm 0; font-size: 8.5px;
-                            line-height: 1.5; vertical-align: top;
-                        }
-                        .cbq-kv td.k { color: #5a6472; width: 46%; }
-                        .cbq-kv td.v { font-weight: bold; color: #1a1a1a; width: 54%; }
-
-                        /* ============ the table ============ */
-                        .cbq-table { width: 100%; border-collapse: collapse; margin-top: 5mm; table-layout: fixed; }
-                        .cbq-table thead { display: table-header-group; }
-                        .cbq-table th {
-                            background-color: <t t-esc="c_primary"/>;
-                            color: #ffffff;
-                            font-size: 8.5px;
-                            font-weight: bold;
-                            text-align: center;
-                            vertical-align: middle;
-                            padding: 2.2mm 1.5mm;
-                            border: 1px solid <t t-esc="c_primary"/>;
-                            white-space: nowrap;
-                        }
-                        .cbq-table th .ar { display: block; font-size: 8.5px; font-weight: normal; margin-top: 1px; }
-                        .cbq-table td {
-                            border: 1px solid #dfe3ea;
-                            padding: 2mm 1.8mm;
-                            vertical-align: middle;
-                            font-size: 9px;
-                        }
-                        .cbq-table tbody tr { page-break-inside: avoid; }
-                        .cbq-table tbody tr.alt td { background-color: #f6f8fb; }
-                        .cbq-num { text-align: center; color: #6b7280; font-size: 8.5px; }
-                        .cbq-qty { text-align: center; white-space: nowrap; }
-                        .cbq-money { text-align: right; white-space: nowrap; }
-                        .cbq-money-total { text-align: right; white-space: nowrap; font-weight: bold; color: #111; }
-                        .cbq-item-title { font-weight: bold; font-size: 9.5px; line-height: 1.35; }
-                        .cbq-item-ref { font-size: 8px; color: #6b7280; margin-top: 1px; }
-                        .cbq-item-note { font-size: 8px; color: #5a6472; line-height: 1.45; margin-top: 1.5px; }
-                        .cbq-uom { font-size: 7.5px; color: #6b7280; }
-                        .cbq-brand { text-align: center; font-size: 8.5px; font-weight: bold; }
-                        .cbq-discount {
-                            display: block; font-size: 7.5px; line-height: 1.3;
-                            color: <t t-esc="c_secondary"/>; font-weight: bold;
-                        }
-                        .cbq-pic-cell { text-align: center; }
-                        .cbq-pic {
-                            max-width: 17mm; max-height: 17mm;
-                            border: 1px solid #e6e9ef; background-color: #ffffff; padding: 1px;
-                        }
-                        .cbq-pic-empty { color: #c3c9d4; font-size: 8px; }
-                        .cbq-section td {
-                            background-color: #eef1f6;
-                            color: <t t-esc="c_primary"/>;
-                            font-weight: bold;
-                            font-size: 9px;
-                            letter-spacing: 0.4px;
-                            border: 1px solid #dfe3ea;
-                            padding: 1.6mm 2mm;
-                        }
-                        .cbq-note-row td {
-                            background-color: #ffffff;
-                            color: #4b5563;
-                            font-size: 8.5px;
-                            font-style: italic;
-                        }
-                        .cbq-empty { text-align: center; color: #8a93a0; padding: 8mm 0; font-size: 10px; }
-
-                        /* ============ totals ============ */
-                        .cbq-bottom { width: 100%; border-collapse: collapse; margin-top: 4mm; }
-                        .cbq-bottom td { vertical-align: top; border: 0; padding: 0; }
-                        .cbq-totals { width: 100%; border-collapse: collapse; table-layout: fixed; }
-                        .cbq-totals td {
-                            padding: 1.6mm 2.5mm; font-size: 9px; border: 0;
-                            line-height: 1.45; vertical-align: middle;
-                        }
-                        .cbq-totals td.k { color: #4b5563; text-align: right; width: 62%; }
-                        .cbq-totals td.v { text-align: right; white-space: nowrap; width: 38%; font-weight: bold; }
-                        .cbq-totals tr.sub td { border-top: 1px solid #dfe3ea; }
-                        .cbq-totals tr.grand td {
-                            background-color: <t t-esc="c_primary"/>;
-                            color: #ffffff;
-                            font-size: 11px;
-                            font-weight: bold;
-                            padding: 2.6mm 2.5mm;
-                        }
-                        .cbq-totals tr.grand td.v { font-size: 12px; }
-                        .cbq-currency-note { font-size: 7.5px; color: #6b7280; text-align: right; padding-top: 1mm; }
-
-                        /* ============ words, notes, signatures ============ */
-                        .cbq-keep { page-break-inside: avoid; }
-                        .cbq-words {
-                            margin-top: 3mm; padding: 2.4mm 3mm;
-                            background-color: #f2f4f8;
-                            border-left: 3px solid <t t-esc="c_secondary"/>;
-                            font-size: 8.5px; color: #333; line-height: 1.5;
-                        }
-                        .cbq-words b { color: <t t-esc="c_primary"/>; }
-                        .cbq-block { margin-top: 4mm; }
-                        .cbq-block-title {
-                            font-size: 8.5px; font-weight: bold; color: <t t-esc="c_primary"/>;
-                            text-transform: uppercase; letter-spacing: 1px;
-                            border-bottom: 1px solid #dfe3ea;
-                            padding-bottom: 1.2mm; margin-bottom: 1.6mm;
-                        }
-                        /* Same two-cell treatment as .cbq-card-title. */
-                        .cbq-block-title { display: table; width: 100%; }
-                        .cbq-block-title .en,
-                        .cbq-block-title .ar { display: table-cell; }
-                        .cbq-block-title .ar { text-align: right; text-transform: none; letter-spacing: 0; color: #6b7280; }
-                        .cbq-text { font-size: 8.5px; color: #4b5563; line-height: 1.55; }
-                        .cbq-signs { width: 100%; border-collapse: collapse; margin-top: 8mm; }
-                        .cbq-signs td { width: 50%; border: 0; padding: 0 4mm 0 0; vertical-align: bottom; }
-                        .cbq-signs td.last { padding: 0 0 0 4mm; }
-                        .cbq-sign-space { height: 15mm; }
-                        .cbq-sign-line { border-top: 1px solid #9aa3b0; padding-top: 1.5mm; font-size: 8px; color: #6b7280; }
-                    </style>
-                    <div class="cbq">
-                        <div class="cbq-body">
-                            <!-- ==================== parties ==================== -->
-                            <table class="cbq-parties">
+                        <!-- ========== the lines ========== -->
+                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 5mm;">
+                            <thead>
                                 <tr>
-                                    <td style="width: 50%;">
-                                        <div class="cbq-card">
-                                            <div class="cbq-card-title">
-                                                <span class="en" t-out="lbl['bill_to']['en']">Bill to</span>
-                                                <span class="ar" t-if="lbl['bill_to']['show_ar']" t-out="lbl['bill_to']['ar']">مقدم إلى</span>
-                                            </div>
-                                            <div class="cbq-party-name" t-out="partner.commercial_partner_id.name or partner.name">Customer</div>
-                                            <div class="cbq-party-line" t-if="partner and partner.name != partner.commercial_partner_id.name"
-                                                 t-out="partner.name"/>
-                                            <div class="cbq-party-line" t-out="partner_display"/>
-                                            <div class="cbq-party-line" t-if="partner.vat">
-                                                <span t-out="lbl['vat']['en']"/>: <span t-out="partner.vat"/>
-                                            </div>
-                                            <div class="cbq-party-line" t-if="partner.phone or partner.mobile">
-                                                <span t-out="lbl['phone']['en']"/>:
-                                                <span t-out="partner.phone or partner.mobile"/>
-                                            </div>
-                                            <div class="cbq-party-line" t-if="partner.email">
-                                                <span t-out="lbl['email']['en']"/>: <span t-out="partner.email"/>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="last" style="width: 50%;">
-                                        <div class="cbq-card" style="background-color: #ffffff;">
-                                            <table class="cbq-kv">
-                                                <tr t-if="doc.client_order_ref">
-                                                    <td class="k" t-out="lbl['customer_ref']['en']">Customer ref.</td>
-                                                    <td class="v" t-out="doc.client_order_ref"/>
-                                                </tr>
-                                                <tr t-if="doc.user_id">
-                                                    <td class="k" t-out="lbl['salesperson']['en']">Salesperson</td>
-                                                    <td class="v" t-out="doc.user_id.name"/>
-                                                </tr>
-                                                <tr t-if="doc.payment_term_id">
-                                                    <td class="k" t-out="lbl['payment_terms']['en']">Payment terms</td>
-                                                    <td class="v" t-out="doc.payment_term_id.name"/>
-                                                </tr>
-                                                <tr t-if="doc.commitment_date">
-                                                    <td class="k">Delivery</td>
-                                                    <td class="v" t-out="fmt_date(doc.commitment_date)"/>
-                                                </tr>
-                                                <tr t-if="doc.pricelist_id">
-                                                    <td class="k">Pricelist</td>
-                                                    <td class="v" t-out="doc.pricelist_id.name"/>
-                                                </tr>
-                                                <tr>
-                                                    <td class="k">Currency</td>
-                                                    <td class="v" t-out="currency.name"/>
-                                                </tr>
-                                            </table>
-                                        </div>
-                                    </td>
+                                    <th t-attf-style="width: 6%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                        t-out="lbl['number']">#</th>
+                                    <th t-if="with_brand"
+                                        t-attf-style="width: 12%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                        t-out="lbl['brand']">Brand</th>
+                                    <th t-if="with_images"
+                                        t-attf-style="width: 14%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                        t-out="lbl['picture']">Picture</th>
+                                    <th t-attf-style="width: 45%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                        t-out="lbl['item']">Item</th>
+                                    <th t-attf-style="width: 8%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                        t-out="lbl['quantity']">Qty</th>
+                                    <th t-attf-style="width: 14%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                        t-out="lbl['unit_price']">Unit price</th>
+                                    <th t-attf-style="width: 15%; background-color: #{c1}; color: #ffffff; font-size: 8.5px; font-weight: bold; text-align: center; vertical-align: middle; padding: 2.2mm 1mm; border: 1px solid #{c1};"
+                                        t-out="lbl['total']">Total</th>
                                 </tr>
-                            </table>
-
-                            <!-- ==================== the table ==================== -->
-                            <table class="cbq-table">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 6%;" t-out="lbl['number']['en']">#</th>
-                                        <th t-if="with_brand" style="width: 12%;">
-                                            <span t-out="lbl['brand']['en']">Brand</span>
-                                            <span class="ar" t-if="lbl['brand']['show_ar']" t-out="lbl['brand']['ar']">الماركة</span>
-                                        </th>
-                                        <th t-if="with_images" style="width: 14%;">
-                                            <span t-out="lbl['picture']['en']">Picture</span>
-                                            <span class="ar" t-if="lbl['picture']['show_ar']" t-out="lbl['picture']['ar']">الصورة</span>
-                                        </th>
-                                        <th style="width: 45%;">
-                                            <span t-out="lbl['item']['en']">Item</span>
-                                            <span class="ar" t-if="lbl['item']['show_ar']" t-out="lbl['item']['ar']">الصنف</span>
-                                        </th>
-                                        <th style="width: 8%;">
-                                            <span t-out="lbl['quantity']['en']">Qty</span>
-                                            <span class="ar" t-if="lbl['quantity']['show_ar']" t-out="lbl['quantity']['ar']">الكمية</span>
-                                        </th>
-                                        <th style="width: 14%;">
-                                            <span t-out="lbl['unit_price']['en']">Unit price</span>
-                                            <span class="ar" t-if="lbl['unit_price']['show_ar']" t-out="lbl['unit_price']['ar']">سعر الوحدة</span>
-                                        </th>
-                                        <th style="width: 15%;">
-                                            <span t-out="lbl['total']['en']">Total</span>
-                                            <span class="ar" t-if="lbl['total']['show_ar']" t-out="lbl['total']['ar']">الإجمالي</span>
-                                        </th>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="rows" t-as="row">
+                                    <!-- a section heading from the order, printed full width -->
+                                    <tr t-if="row['kind'] == 'section'">
+                                        <td t-att-colspan="colspan"
+                                            t-attf-style="background-color: #eef1f6; color: #{c1}; font-weight: bold; font-size: 9px; border: 1px solid #dfe3ea; padding: 1.6mm 2mm;"
+                                            t-out="row['title']"/>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    <tr t-if="not rows">
-                                        <td t-att-colspan="colspan" class="cbq-empty">
-                                            <span t-out="lbl['empty']['en']">No line on this quotation.</span>
-                                            <span t-if="lbl['empty']['show_ar']"> <t t-out="lbl['empty']['ar']"/></span>
+                                    <tr t-if="row['kind'] == 'note'">
+                                        <td t-att-colspan="colspan"
+                                            style="background-color: #ffffff; color: #4b5563; font-size: 8.5px; font-style: italic; border: 1px solid #dfe3ea; padding: 1.6mm 2mm;"
+                                            t-out="row['title']"/>
+                                    </tr>
+                                    <tr t-if="row['kind'] == 'product'">
+                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1mm; vertical-align: middle; text-align: center; color: #6b7280; font-size: 8.5px;"
+                                            t-out="row['number']"/>
+                                        <td t-if="with_brand"
+                                            style="border: 1px solid #dfe3ea; padding: 2mm 1.5mm; vertical-align: middle; text-align: center; font-size: 8.5px; font-weight: bold;"
+                                            t-out="row['brand']"/>
+                                        <td t-if="with_images"
+                                            style="border: 1px solid #dfe3ea; padding: 1.5mm; vertical-align: middle; text-align: center;">
+                                            <img t-if="row['image']" t-att-src="image_data_uri(row['image'])" t-att-alt="row['title']"
+                                                 style="max-width: 17mm; max-height: 17mm; width: auto; height: auto; border: 1px solid #e6e9ef;"/>
+                                            <span t-else="" style="color: #c3c9d4; font-size: 8px;">—</span>
                                         </td>
+                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1.8mm; vertical-align: middle;">
+                                            <div t-out="row['title']"
+                                                 style="font-weight: bold; font-size: 9.5px; line-height: 1.35;"/>
+                                            <div t-if="row['reference']" t-out="row['reference']"
+                                                 style="font-size: 8px; color: #6b7280; margin-top: 1px;"/>
+                                            <div t-if="row['note']" t-out="row['note']"
+                                                 style="font-size: 8px; color: #5a6472; line-height: 1.45; margin-top: 1.5px;"/>
+                                        </td>
+                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1mm; vertical-align: middle; text-align: center; font-size: 9px;"
+                                            t-out="row['quantity']"/>
+                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1.5mm; vertical-align: middle; text-align: right; font-size: 9px;">
+                                            <span t-out="row['price_unit']"/>
+                                            <span t-if="row['discount']"
+                                                  t-attf-style="display: block; font-size: 7.5px; line-height: 1.3; color: #{c2}; font-weight: bold;"
+                                                  t-out="row['discount']"/>
+                                        </td>
+                                        <td style="border: 1px solid #dfe3ea; padding: 2mm 1.5mm; vertical-align: middle; text-align: right; font-size: 9px; font-weight: bold; white-space: nowrap;"
+                                            t-out="row['subtotal']"/>
                                     </tr>
-                                    <t t-foreach="rows" t-as="row">
-                                        <tr t-if="row['kind'] == 'section'" class="cbq-section">
-                                            <td t-att-colspan="colspan" t-out="row['title']">Section</td>
-                                        </tr>
-                                        <tr t-elif="row['kind'] == 'note'" class="cbq-note-row">
-                                            <td t-att-colspan="colspan" t-out="row['title']">Note</td>
-                                        </tr>
-                                        <tr t-else="else" t-att-class="'alt' if row_index % 2 else ''">
-                                            <td class="cbq-num" t-out="row['number']">1</td>
-                                            <td t-if="with_brand" class="cbq-brand" t-out="row['brand']">BRAND</td>
-                                            <td t-if="with_images" class="cbq-pic-cell">
-                                                <img t-if="row['image']" class="cbq-pic"
-                                                     t-att-src="image_data_uri(row['image'])"
-                                                     t-att-alt="row['title']"/>
-                                                <span t-else="" class="cbq-pic-empty">—</span>
-                                            </td>
-                                            <td>
-                                                <div class="cbq-item-title" t-out="row['title']">Item</div>
-                                                <div class="cbq-item-ref" t-if="row['reference']" t-out="row['reference']"/>
-                                                <div class="cbq-item-note" t-if="row['note']" t-out="row['note']"/>
-                                            </td>
-                                            <td class="cbq-qty">
-                                                <span t-out="row['quantity']">1</span>
-                                                <span class="cbq-uom" t-if="row['uom']"> <t t-out="row['uom']"/></span>
-                                            </td>
-                                            <td class="cbq-money">
-                                                <span t-out="row['price_unit']">0.00</span>
-                                                <span class="cbq-discount" t-if="row['discount']">
-                                                    −<t t-out="row['discount']"/>%
-                                                </span>
-                                            </td>
-                                            <td class="cbq-money-total" t-out="row['subtotal']">0.00</td>
-                                        </tr>
-                                    </t>
-                                </tbody>
-                            </table>
+                                </t>
+                                <tr t-if="not rows">
+                                    <td t-att-colspan="colspan"
+                                        style="border: 1px solid #dfe3ea; padding: 8mm 2mm; text-align: center; color: #8a93a0; font-size: 10px;"
+                                        t-out="lbl['empty']"/>
+                                </tr>
+                            </tbody>
+                        </table>
 
-                            <!-- ==================== totals + notes ==================== -->
-                            <table class="cbq-bottom cbq-keep">
-                                <tr>
-                                    <td style="width: 52%; padding-right: 6mm;">
-                                        <div class="cbq-block" t-if="not is_html_empty(company.cb_quote_note)" style="margin-top: 0;">
-                                            <div class="cbq-block-title">
-                                                <span class="en" t-out="lbl['notes']['en']">Notes</span>
-                                                <span class="ar" t-if="lbl['notes']['show_ar']" t-out="lbl['notes']['ar']">ملاحظات</span>
-                                            </div>
-                                            <div class="cbq-text" t-out="company.cb_quote_note"/>
-                                        </div>
-                                        <div class="cbq-words" t-if="amount_words_of(doc)">
-                                            <b>
-                                                <t t-out="lbl['in_words']['en']">Amount in words</t><t t-if="lbl['in_words']['show_ar']"> · <t t-out="lbl['in_words']['ar']"/></t>:
-                                            </b>
-                                            <t t-out="amount_words_of(doc)"/>
-                                        </div>
-                                    </td>
-                                    <td style="width: 48%;">
-                                        <table class="cbq-totals">
-                                            <t t-foreach="totals['subtotals']" t-as="subtotal">
-                                                <tr class="sub">
-                                                    <td class="k">
-                                                        <span t-out="lbl['subtotal']['en']">Subtotal</span>
-                                                        <span t-if="lbl['subtotal']['show_ar']"> · <t t-out="lbl['subtotal']['ar']"/></span>
-                                                    </td>
-                                                    <td class="v" t-out="subtotal['amount']">0.00</td>
-                                                </tr>
-                                            </t>
-                                            <t t-foreach="totals['taxes']" t-as="tax">
-                                                <tr>
-                                                    <td class="k">
-                                                        <span t-out="tax['name']">VAT</span>
-                                                        <span style="color:#8a93a0;"> (<t t-out="tax['base']"/>)</span>
-                                                    </td>
-                                                    <td class="v" t-out="tax['amount']">0.00</td>
-                                                </tr>
-                                            </t>
-                                            <tr class="grand">
-                                                <td class="k">
-                                                    <span t-out="lbl['grand_total']['en']">Grand total</span>
-                                                    <span t-if="lbl['grand_total']['show_ar']"> · <t t-out="lbl['grand_total']['ar']"/></span>
-                                                </td>
-                                                <td class="v">
-                                                    <span t-out="totals['total']">0.00</span>
-                                                    <span t-out="currency.symbol or currency.name"/>
-                                                </td>
+                        <!-- ========== notes on the left, totals on the right ========== -->
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 4mm;">
+                            <tr>
+                                <td style="width: 52%; vertical-align: top; border: 0; padding: 0 6mm 0 0;">
+                                    <div t-if="not is_html_empty(company.cb_quote_note)" style="margin-bottom: 3mm;">
+                                        <div t-attf-style="font-size: 8.5px; font-weight: bold; color: #{c1}; border-bottom: 1px solid #dfe3ea; padding-bottom: 1.2mm; margin-bottom: 1.6mm;"
+                                             t-out="lbl['notes']">Notes</div>
+                                        <div t-out="company.cb_quote_note"
+                                             style="font-size: 8.5px; color: #4b5563; line-height: 1.55;"/>
+                                    </div>
+                                    <div t-if="amount_words_of(doc)"
+                                         t-attf-style="padding: 2.4mm 3mm; background-color: #f2f4f8; border-left: 3px solid #{c2}; font-size: 8.5px; color: #333333; line-height: 1.5;">
+                                        <b t-attf-style="color: #{c1};"><t t-out="lbl['in_words']"/>: </b>
+                                        <t t-out="amount_words_of(doc)"/>
+                                    </div>
+                                </td>
+                                <td style="width: 48%; vertical-align: top; border: 0; padding: 0;">
+                                    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                        <t t-foreach="totals['subtotals']" t-as="subtotal">
+                                            <tr>
+                                                <td style="width: 62%; border: 0; border-top: 1px solid #dfe3ea; padding: 1.6mm 2.5mm; font-size: 9px; color: #4b5563; text-align: right; vertical-align: middle;"
+                                                    t-out="lbl['subtotal']">Subtotal</td>
+                                                <td style="width: 38%; border: 0; border-top: 1px solid #dfe3ea; padding: 1.6mm 2.5mm; font-size: 9px; font-weight: bold; text-align: right; vertical-align: middle; white-space: nowrap;"
+                                                    t-out="subtotal['amount']"/>
                                             </tr>
-                                        </table>
-                                        <div class="cbq-currency-note" t-out="currency.name"/>
-                                    </td>
-                                </tr>
-                            </table>
+                                        </t>
+                                        <tr t-foreach="totals['taxes']" t-as="tax">
+                                            <td style="width: 62%; border: 0; padding: 1.6mm 2.5mm; font-size: 9px; color: #4b5563; text-align: right; vertical-align: middle;">
+                                                <t t-out="tax['name']"/>
+                                                <span style="color: #8a93a0;"> (<t t-out="tax['base']"/>)</span>
+                                            </td>
+                                            <td style="width: 38%; border: 0; padding: 1.6mm 2.5mm; font-size: 9px; font-weight: bold; text-align: right; vertical-align: middle; white-space: nowrap;"
+                                                t-out="tax['amount']"/>
+                                        </tr>
+                                        <tr>
+                                            <td t-attf-style="width: 62%; border: 0; background-color: #{c1}; color: #ffffff; font-size: 10px; font-weight: bold; padding: 2.6mm 2.5mm; text-align: right; vertical-align: middle;"
+                                                t-out="lbl['grand_total']">Grand total</td>
+                                            <td t-attf-style="width: 38%; border: 0; background-color: #{c1}; color: #ffffff; font-size: 12px; font-weight: bold; padding: 2.6mm 2.5mm; text-align: right; vertical-align: middle; white-space: nowrap;">
+                                                <t t-out="totals['total']"/>
+                                                <t t-out="currency.symbol or currency.name"/>
+                                            </td>
+                                        </tr>
+                                    </table>
 
-                            <div class="cbq-block" t-if="not is_html_empty(doc.note)">
-                                <div class="cbq-block-title">
-                                    <span class="en" t-out="lbl['notes']['en']">Notes</span>
-                                    <span class="ar" t-if="lbl['notes']['show_ar']" t-out="lbl['notes']['ar']"/>
-                                </div>
-                                <div class="cbq-text" t-out="doc.note"/>
-                            </div>
+                                </td>
+                            </tr>
+                        </table>
 
-                            <!-- ==================== signatures ==================== -->
-                            <table class="cbq-signs cbq-keep">
-                                <tr>
-                                    <td>
-                                        <div class="cbq-sign-space"/>
-                                        <div class="cbq-sign-line">
-                                            <span t-out="lbl['customer_signature']['en']">Customer acceptance</span>
-                                            <span t-if="lbl['customer_signature']['show_ar']"> · <t t-out="lbl['customer_signature']['ar']"/></span>
-                                        </div>
-                                    </td>
-                                    <td class="last">
-                                        <div class="cbq-sign-space"/>
-                                        <div class="cbq-sign-line">
-                                            <span t-out="lbl['signature']['en']">Signature &amp; stamp</span>
-                                            <span t-if="lbl['signature']['show_ar']"> · <t t-out="lbl['signature']['ar']"/></span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
+                        <!-- ========== signatures ========== -->
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 8mm;">
+                            <tr>
+                                <td style="width: 50%; border: 0; padding: 0 4mm 0 0; vertical-align: bottom;">
+                                    <div style="height: 15mm;"/>
+                                    <div style="border-top: 1px solid #9aa3b0; padding-top: 1.5mm; font-size: 8px; color: #6b7280;"
+                                         t-out="lbl['customer_signature']">Customer acceptance</div>
+                                </td>
+                                <td style="width: 50%; border: 0; padding: 0 0 0 4mm; vertical-align: bottom;">
+                                    <div style="height: 15mm;"/>
+                                    <div style="border-top: 1px solid #9aa3b0; padding-top: 1.5mm; font-size: 8px; color: #6b7280;"
+                                         t-out="lbl['signature']">Signature &amp; stamp</div>
+                                </td>
+                            </tr>
+                        </table>
                     </div>
                 </div>
             </t>

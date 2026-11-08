@@ -1,9 +1,9 @@
-# CareerBook — Sales Quotation Sheet · ورقة عرض السعر
+# CareerBook — Sales Quotation Sheet
 
 A second, printable quotation for `sale.order`: the **catalogue layout** a
 workshop actually sends a customer — one row per line with the picture, the
-brand, the quantity, the unit price and the line total, in Arabic and English,
-branded from the company record.
+brand, the quantity, the unit price and the line total, in English, branded
+from the company record.
 
 It sits next to Odoo's own **Quotation / Order** report. Both are bound to
 `sale.order`, so both appear in the same Print menu; nothing standard is
@@ -65,10 +65,9 @@ the page is loaded**. After installing or upgrading this module:
 
 * **Brand column** — dropped when no line of the document has a brand.
 * **Picture column** — dropped when no line has a picture.
-* **Bilingual labels** — every fixed label is printed in English *and* Arabic
-  when the company's switch is on; in an **Arabic session** the Arabic comes
-  first and the English underneath. Product names are printed exactly as
-  stored, never translated.
+* **One language, English** — every fixed label is printed once, in English,
+  whatever the session language is. Product names are printed exactly as
+  stored, never translated, so an item stored in Arabic keeps its Arabic name.
 * **Page count** — the table header repeats on every page, a row never breaks
   across pages, and the totals and the signature block are kept together.
 
@@ -80,7 +79,6 @@ the page is loaded**. After installing or upgrading this module:
 
 | Setting | Effect |
 | --- | --- |
-| Bilingual sheet (Arabic + English) | Both languages on every fixed label |
 | Show the brand column | Print the brand column (auto-hidden when empty) |
 | Show the product picture | Print the picture column (auto-hidden when empty) |
 | Sheet notes | The text under the lines: warranty, delivery, payment terms |
@@ -124,10 +122,11 @@ The report is the one part of a module the ORM never exercises, so every test
 ./odoo-bin -c odoo.conf -d YOUR_DB --test-tags /cb_sales_quote --stop-after-init
 ```
 
-Covered: labels in one and in two languages, an Arabic session (the same label
-must not print twice), the brand/picture columns appearing and disappearing, a
-line brand overriding a product brand, the totals matching `sale.order.tax_totals`,
-an order with no lines, and a company with no logo, colours or address at all.
+Covered: one language per sheet (an Arabic session still prints English, and no
+label is printed twice), no stylesheet and no class in the printed document, no
+float or grid, the brand/picture columns appearing and disappearing, a line brand
+overriding a product brand, the totals matching `sale.order.tax_totals`, an order
+with no lines, and a company with no logo, colours or address at all.
 
 ---
 
@@ -137,21 +136,30 @@ an order with no lines, and a company with no logo, colours or address at all.
   `stock`, no `purchase`).
 * Pictures are printed from `image_256`, not `image_1920`: a four-page sheet of
   1920 px PNGs is 4 MB that wkhtmltopdf has to downscale for every row.
-* **The `<style>` block must live inside `div.article`.** Odoo's
-  `ir.actions.report._prepare_html` keeps only the `div.article` element and
-  re-wraps it in `web.minimal_layout` before calling wkhtmltopdf. Everything
-  outside it — `div#wrapwrap`, `main`, and any `<style>` sitting there — is
-  dropped. A stylesheet declared outside the article looks perfect in the
-  browser and prints as a completely unstyled sheet: navy band, bare table, and
-  the rows stacked as one long line. `tests/test_prepared_html.py` renders
-  through `_prepare_html` and asserts on the tree, so this cannot come back.
-* Nothing in the sheet is positioned with `float`. A floated label is out of the
-  flow and paints *over* its neighbour when the box is narrower than the two of
-  them — the Arabic and English halves of a card title collided exactly that
-  way. Two-cell tables do the same job and cannot overlap.
+* **There is no `<style>` block and there are no CSS classes — everything is an
+  inline `style` attribute.** Three attempts at a stylesheet all printed as an
+  unstyled sheet on a real server while looking perfect in a browser:
+  a `<style>` beside `div.article` is dropped by
+  `ir.actions.report._prepare_html` (it keeps only the article element, then
+  re-wraps it for wkhtmltopdf); a `<style>` inside the article still came out
+  unstyled on a database whose assets had not been rebuilt; and the header and
+  footer never see it at all, because Odoo renders them as *separate
+  documents*. Inline declarations travel with the element, so nothing can be
+  dropped. `tests/test_prepared_html.py` asserts that no `<style>` and no class
+  survives into the printed document.
+* **One language, English.** The sheet prints `lbl[...]` as plain strings. It
+  used to print Arabic and English on the same line, which in a PDF reads
+  "Bill toمقدم إلى" and leaves the customer guessing which word belongs to which
+  column. Every label is also written out as a literal in the template, so the
+  sheet is reworded by editing the words in one place — no translation files and
+  no settings switch.
+* Nothing in the sheet is positioned with `float`, and nothing uses flexbox or
+  grid: wkhtmltopdf ships WebKit from 2012, where a float paints over its
+  neighbour instead of pushing it aside.
 * The inner table of the letterhead (logo + name) must **not** be
-  `table-layout: fixed`: the logo cell is declared as `1px`, and under a fixed
-  layout that is taken literally, so the picture paints over the company name.
+  `table-layout: fixed`. The logo is sized by height with `width: auto` and a
+  `max-width` cap; a fixed cell declared as a percentage is taken literally and
+  the picture paints over the company name.
 * The manifest loads the **report records before the views**: the quotation
   button is written as `%(action_report_quotation_sheet)d`, and that external id
   cannot be resolved until `report/ir_actions_report.xml` has been loaded.

@@ -15,6 +15,8 @@ whatever the fiscal position, the currency or the tax grouping.
 
 from datetime import date, datetime
 
+from num2words import num2words
+
 from odoo import api, fields, models, _
 from odoo.tools import format_date as odoo_format_date
 from odoo.tools import html2plaintext, is_html_empty
@@ -156,7 +158,7 @@ class ReportSaleQuotationSheet(models.AbstractModel):
                 'uom': '' if uom in UOM_NOISE else uom,
                 'note': self._description_of(line, product),
                 'brand': line.brand_id.name if line.brand_id else '',
-                'discount': line.discount or 0.0,
+                'discount': ('-%g%%' % line.discount) if line.discount else '',
                 'quantity': self._quantity(line),
                 'price_unit': self._money(currency, line.price_unit),
                 'subtotal': self._money(currency, line.price_subtotal),
@@ -281,81 +283,93 @@ class ReportSaleQuotationSheet(models.AbstractModel):
     # Amount in words
     # ------------------------------------------------------------------
     def _amount_words_of(self, doc):
-        """The total in words, in the language of the document.
+        """The total in words, in English.
 
-        ``res.currency.amount_to_text`` needs ``num2words`` with the matching
-        language pack; a database whose language is not covered would
-        otherwise turn a printable document into a traceback.
+        This does the conversion itself instead of calling
+        ``res.currency.amount_to_text``, which resolves the language through
+        ``tools.get_lang(env).iso_code`` — a code like ``'ar_SY'`` that
+        ``num2words`` does not know — and then silently falls back to English.
+        Spelling it out here means the words always match the sheet.
+
+        Anything that fails returns ``''``: a report never raises, and the
+        template hides the block when there is nothing to print.
         """
         doc.ensure_one()
         try:
-            words = doc.currency_id.amount_to_text(doc.amount_total)
+            currency = doc.currency_id
+            decimals = currency.decimal_places
+            # NB: the middle part must not be unpacked into `_` — that name is
+            # the translation function, and shadowing it turns `_('and')` into
+            # "TypeError: 'str' object is not callable" a few lines below.
+            integer, _sep, fraction = ('%.*f' % (decimals, doc.amount_total)).partition('.')
+            unit = currency.currency_unit_label or currency.name
+            words = '%s %s' % (num2words(int(integer), lang='en').title(), unit)
+            subunit_value = int(fraction or 0)
+            if subunit_value:
+                subunit = currency.currency_subunit_label or ''
+                words += ' %s %s %s' % (
+                    _('and'), num2words(subunit_value, lang='en').title(), subunit)
         except Exception:                      # noqa: BLE001 — a report never fails
             return ''
-        return ' '.join((words or '').split())
+        words = ' '.join(words.split())
+        # A currency with no words rule comes back as the amount with no letters
+        # in it at all. Printing "Amount in words: 32,775.00" is worse than
+        # printing nothing: the label then promises something it does not
+        # deliver.
+        if not any(ch.isalpha() for ch in words):
+            return ''
+        return words
 
     # ------------------------------------------------------------------
     # Labels
     # ------------------------------------------------------------------
     def _labels(self, doc):
-        """The fixed labels, in one language or in both.
+        """The fixed labels, in English.
 
-        ``en`` is always **English** and ``ar`` is always **Arabic** — the
-        template prints ``en``, then ``ar`` underneath when the company's
-        switch is on. That is why the English side is a literal and not
-        ``_('Sales Quotation')``: under an Arabic session ``_()`` returns the
-        Arabic string, and a sheet printing "عرض سعر · عرض سعر" is exactly what
-        the previous version did. The *session* language is still honoured —
-        for a customer whose language is Arabic Odoo calls this report in
-        Arabic, and the two sides are then swapped so the Arabic reads first.
-        Product names are never touched: an item written in Arabic stays Arabic
-        on an English sheet, which is the point.
+        The sheet prints in **one language**, and that language is English. It
+        used to print both at once, which in a PDF reads "Bill to" and "مقدم
+        إلى" on the same line and leaves the customer to work out which word
+        belongs to which column.
+
+        These are plain strings, not a pair of languages. Every label is also
+        written out as a literal in the template, so the sheet can be restyled —
+        or translated — by editing the words in one place.
+
+        Product names are never touched: an item stored in Arabic keeps its
+        Arabic name, because that is the product's own name, not a label.
         """
-        bilingual = bool(doc.company_id.cb_quote_bilingual)
-        pairs = {
-            'sheet': ('Sales Quotation', 'عرض سعر'),
-            'bill_to': ('Bill to', 'مقدم إلى'),
-            'quotation_no': ('Quotation No.', 'رقم العرض'),
-            'date': ('Date', 'التاريخ'),
-            'validity': ('Valid until', 'صالح حتى'),
-            'salesperson': ('Salesperson', 'مسؤول البيع'),
-            'payment_terms': ('Payment terms', 'شروط الدفع'),
-            'customer_ref': ('Customer ref.', 'مرجع العميل'),
-            'item': ('Item', 'الصنف'),
-            'brand': ('Brand', 'الماركة'),
-            'quantity': ('Qty', 'الكمية'),
-            'unit_price': ('Unit price', 'سعر الوحدة'),
-            'total': ('Total', 'الإجمالي'),
-            'picture': ('Picture', 'الصورة'),
-            'number': ('#', '#'),
-            'subtotal': ('Subtotal', 'قبل الضريبة'),
-            'grand_total': ('Grand total', 'الإجمالي النهائي'),
-            'in_words': ('Amount in words', 'فقط وقدره'),
-            'notes': ('Notes', 'ملاحظات'),
-            'signature': ('Signature & stamp', 'التوقيع والختم'),
-            'customer_signature': ('Customer acceptance', 'توقيع العميل'),
-            'page': ('Page', 'صفحة'),
-            'of': ('of', 'من'),
-            'vat': ('Tax ID', 'الرقم الضريبي'),
-            'phone': ('Phone', 'هاتف'),
-            'email': ('E-mail', 'بريد إلكتروني'),
-            'website': ('Website', 'الموقع'),
-            'empty': ('No line on this quotation.', 'لا توجد بنود في عرض السعر.'),
-            'thank_you': ('Thank you for your business.', 'شكرًا لتعاملكم معنا.'),
+        return {
+            'sheet': 'Sales Quotation',
+            'bill_to': 'Bill to',
+            'quotation_no': 'Quotation No.',
+            'date': 'Date',
+            'validity': 'Valid until',
+            'salesperson': 'Salesperson',
+            'payment_terms': 'Payment terms',
+            'customer_ref': 'Customer ref.',
+            'item': 'Item',
+            'brand': 'Brand',
+            'quantity': 'Qty',
+            'unit_price': 'Unit price',
+            'total': 'Total',
+            'currency': 'Currency',
+            'picture': 'Picture',
+            'number': '#',
+            'subtotal': 'Subtotal',
+            'grand_total': 'Grand total',
+            'in_words': 'Amount in words',
+            'notes': 'Notes',
+            'signature': 'Signature & stamp',
+            'customer_signature': 'Customer acceptance',
+            'page': 'Page',
+            'of': 'of',
+            'vat': 'Tax ID',
+            'phone': 'Phone',
+            'email': 'E-mail',
+            'website': 'Website',
+            'empty': 'No line on this quotation.',
+            'thank_you': 'Thank you for your business.',
         }
-        # A customer whose language is Arabic reads the Arabic label first and
-        # the English one underneath; the sheet is bilingual either way.
-        arabic_session = (doc.env.lang or doc.env.context.get('lang') or
-                          'en_US').startswith('ar')
-        labels = {}
-        for key, (english, arabic) in pairs.items():
-            labels[key] = {
-                'en': arabic if arabic_session else english,
-                'ar': english if arabic_session else arabic,
-                'show_ar': bilingual,
-            }
-        labels['bilingual'] = bilingual
-        return labels
 
     # ------------------------------------------------------------------
     # Letterhead
