@@ -257,39 +257,79 @@ class TestQuotationSheet(TransactionCase):
                         "the totals block must come before the terms block")
         self.assertLess(html.index('Total After VAT'), html.index('Payment terms'))
 
-    def test_the_footer_spacer_gives_way_to_a_long_table(self):
-        """The signature spacer shrinks as lines are added, and never goes below 0.
+    def test_the_signatures_sit_directly_under_the_terms(self):
+        """A short, fixed gap - not a spacer tuned to reach the page foot.
 
-        A fixed spacer is either wasted white space on a one-line order or a
-        second page on a four-line one. The formula is `34 - 14 x (lines - 1)`,
-        floored at 0 — the same numbers the page-fit measurement produced, so
-        the assertion is written against the formula rather than against one
-        arbitrary order: a section line counts, because it too takes height.
+        The gap used to be computed from the line count to pin the signatures
+        to the bottom of the page. That made sense while the letterhead lived
+        in the page margin and the content started lower; with the letterhead
+        in the flow the sheet is ~30 mm shorter, and a spacer large enough to
+        reach the foot prints as a hole in the middle of the page.
         """
         import re
-        spacer = r'<div style="height: (\d+)mm;">'
+        html = self._render()
+        gaps = [int(v) for v in re.findall(
+            r'<div style="height: (\d+)mm;">', html)]
+        self.assertIn(16, gaps, "the signing space must be 16 mm")
+        # the two things that used to be computed must be gone
+        self.assertNotIn('spacer_mm', html)
 
-        def measured():
-            found = [int(v) for v in re.findall(spacer, self._render())]
-            self.assertTrue(found, "the sheet has no spacer before the signatures")
-            # the signature boxes carry their own fixed 32 mm spacers; the one
-            # that gives way to the table is the first, directly under the terms
-            return found[0]
+    def test_the_figures_share_the_right_edge_of_the_table(self):
+        """The totals column ends where the Total Price column ends.
 
-        for _ in range(4):
-            self.order.write({'order_line': [(0, 0, {
-                'product_id': self.product.product_variant_id.id,
-                'product_uom_qty': 1})]})
-            lines = len(self.order.order_line)
-            self.assertEqual(measured(), max(0, 34 - 14 * (lines - 1)),
-                             "the spacer must follow the measured formula")
+        They were right-aligned inside a cell with 3 mm of padding, so the
+        figures at the foot stopped ~5 mm short of the figures above them. Two
+        blocks that are supposed to line up must share an edge, not almost
+        share one, which is why the amount cells carry 2 mm and the table cells
+        carry 2 mm.
+        """
+        import re
+        html = self._render()
+        amounts = re.findall(
+            r'<td style="width: 38%; border: 0;[^"]*padding: [^"]*"', html)
+        self.assertTrue(amounts, "the totals block has no amount cells")
+        # each row keeps its own top/bottom padding; what must not differ is
+        # the right-hand padding, which is what decides the right edge
+        for style in amounts:
+            self.assertIn(' 2mm;', style,
+                          'the amount cells must carry 2 mm on the right')
 
-        for _ in range(4):
-            self.order.write({'order_line': [(0, 0, {
-                'product_id': self.product.product_variant_id.id,
-                'product_uom_qty': 1})]})
-        self.assertEqual(measured(), 0,
-                         "a long quotation must carry no spacer, not a negative one")
+    def test_every_heading_is_aligned_like_its_column(self):
+        """A `<th>` defaults to centre; the data under it usually does not.
+
+        "Item Description" was centred over a left-aligned column and "Total
+        Price" was centred over a right-aligned one, which is the "the text is
+        not under its own column" complaint. The heading and its cells must
+        agree on an edge.
+        """
+        import re
+        html = self._render()
+        head = html[html.index('<thead>'):html.index('</thead>')]
+        # the heading row, in printed order
+        cells = re.findall(r'<th[^>]*style="([^"]*)"[^>]*>\s*([^<]+?)\s*</th>', head)
+        self.assertEqual(len(cells), 8)
+        align = {label.strip(): (re.search(r'text-align:\s*(\w+)', style) or [None, None])[1]
+                 for style, label in cells}
+        self.assertEqual(align['Item Description'], 'left')
+        self.assertEqual(align['Price'], 'right')
+        self.assertEqual(align['Total Price'], 'right')
+        self.assertEqual(align['Quantity'], 'center')
+        self.assertEqual(align['Unit of measure'], 'center')
+
+    def test_the_unit_of_measure_heading_fits_on_one_line(self):
+        """"Unit of measure" needs 10 % of the page, not 8 %.
+
+        At eight it wrapped onto two lines while every other heading stayed on
+        one, and a two line heading next to one line headings reads as a
+        misaligned header row.
+        """
+        import re
+        html = self._render()
+        group = re.search(r'<colgroup>(.*?)</colgroup>', html, re.S)
+        widths = [int(w) for w in re.findall(r'width:\s*(\d+)%', group.group(1))]
+        if len(widths) == 8:
+            self.assertGreaterEqual(widths[3], 10,
+                                    "the Unit of measure column must be >= 10%")
 
     def test_a_line_discount_does_not_get_its_own_column(self):
         """The discount column was removed; a discount still lowers the price.

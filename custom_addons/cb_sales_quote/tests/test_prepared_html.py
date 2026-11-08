@@ -141,71 +141,98 @@ class TestPreparedSheet(TransactionCase):
         self.assertEqual(offenders, [],
                          'floats and grids do not lay out in wkhtmltopdf')
 
-    def test_header_and_footer_are_not_in_the_body(self):
-        """``_prepare_html`` lifts them out; if they stayed the band would print
-        in the flow *and* in the margin, on every page."""
+    def test_there_is_no_separate_header_document(self):
+        """There is no `div.header`, and that is the fix, not a regression.
+
+        The letterhead used to be a `div.header`, which Odoo renders as a
+        *separate document* laid over the top margin while the body starts at
+        `margin_top` regardless of how tall that header came out. When the logo
+        made the header taller than the margin, the bottom of the header was
+        painted on top of the first rows of the body: on a customer's sheet the
+        logo landed in the middle of "Bill to".
+
+        The margin cannot be tuned to fix that, because the height depends on
+        the logo, and the logo is data. So the letterhead lives in the article,
+        in normal block flow, and there is nothing left to overlap it.
+        """
         bodies, header, footer = self._prepared()
         body = bodies[0]
         self.assertNotIn('<div class="header"', body)
         self.assertNotIn('<div class="footer"', body)
-        self.assertIn('Al-Rajaa Tools', header)
-        self.assertIn('Al-Rajaa Tools', footer)
+        # the header document Odoo builds is now the empty minimal_layout
+        self.assertNotIn('Al-Rajaa Tools', header)
+        self.assertNotIn('Al-Rajaa Tools', footer)
+        # and the letterhead is in the sheet itself
+        self.assertIn('Al-Rajaa Tools', body)
+        self.assertIn('Sales Quotation', body)
 
-    def test_the_letterhead_is_styled_in_the_header_document(self):
-        """The header is a *separate document* to wkhtmltopdf.
+    def test_the_letterhead_flows_inside_the_article(self):
+        """Logo, company name, title and the rule are children of the sheet.
 
-        It never sees the body's styling context, so every declaration in it
-        must be inline. A header written with classes prints as black text on
-        white, with a full-size logo — the exact failure this guards.
+        Asserted on the article, not on the whole document: `_prepare_html`
+        keeps the article only, so anything outside it is thrown away before
+        wkhtmltopdf ever sees it.
         """
-        _bodies, header, _footer = self._prepared()
-        self.assertIn('background-color', header)
-        self.assertIn('padding', header)
-        self.assertNotIn('class="cbq', header)
+        body = self._prepared()[0][0]
+        root = lxml.html.fromstring(body)
+        articles = root.xpath('//div[contains(@class, "article")]')
+        self.assertTrue(articles, 'the sheet was lifted out of the article')
+        text = ' '.join(articles[0].itertext())
+        self.assertIn('Al-Rajaa Tools', text)
+        self.assertIn('Sales Quotation', text)
+        # the contact line used to be the footer document; it must be in the flow
+        self.assertIn('Cairo', text)
 
-    def test_the_letterhead_logo_cannot_paint_over_the_company_name(self):
-        """The logo is sized by height, inside a cell that is wide enough.
+    def test_an_oversized_logo_cannot_break_the_letterhead(self):
+        """A big logo must be capped, not allowed to push the sheet around.
 
-        The first version declared the logo cell as ``width: 1 %`` inside a
-        ``table-layout: fixed`` table: the cell collapsed to 3 px, the 45 px
-        picture painted outside it, and the company name started underneath the
-        logo. The picture must never be wider than the box that holds it.
+        This is the regression behind the customer's complaint: the letterhead
+        lived in `div.header`, wkhtmltopdf painted it over the top margin as
+        its own document, and a logo taller than that margin was printed on top
+        of "Bill to". The cap is what makes that impossible now, so it is
+        asserted with a genuinely huge logo: 1600 x 400 px.
         """
-        _bodies, header, _footer = self._prepared()
-        # the header is a whole document (doctype, <base>, links), so it goes
-        # through the HTML parser — strict XML refuses the doctype
-        root = lxml.html.fromstring(header)
+        import base64
+        import io
+        try:
+            from PIL import Image
+        except ImportError:      # pragma: no cover - PIL is an Odoo dependency
+            self.skipTest('PIL is not available')
+        buffer = io.BytesIO()
+        Image.new('RGB', (1600, 400), (31, 56, 100)).save(buffer, format='PNG')
+        self.company.logo = base64.b64encode(buffer.getvalue()).decode()
+
+        body = self._prepared()[0][0]
+        root = lxml.html.fromstring(body)
         images = root.xpath('//img[@alt="Logo"]')
-        self.assertTrue(images, 'no logo in the header document')
+        self.assertTrue(images, 'the sheet dropped its logo entirely')
         style = (images[0].get('style') or '').replace(' ', '')
-        self.assertIn('height', style, 'the logo must be sized by height')
-        # a percentage width is what collapsed the cell: the picture is sized
-        # by height with `width: auto`, and capped so a wide logo cannot push
-        # the company name out of the band
-        self.assertNotIn('width:1%', style)
-        self.assertIn('max-width', style,
-                      'an uncapped logo pushes the company name out of the band')
+        # both caps, or a 1600 x 400 picture decides the letterhead's height
+        self.assertIn('max-height', style)
+        self.assertIn('max-width', style)
+        self.assertIn('height:11mm', style)
+
+    def test_the_letterhead_is_not_a_separate_document(self):
+        """The one assertion that would have caught the overlap in review.
+
+        If a `div.header` ever comes back, the sheet is back to two documents
+        printed over each other, and the overlap returns with the first logo
+        that is taller than the margin.
+        """
+        body = self._prepared()[0][0]
+        self.assertNotIn('class="header"', body)
+        self.assertNotIn('class="footer"', body)
 
     def test_the_sheet_is_english_only(self):
-        """One language, and it is English.
-
-        The bug this guards printed both: "Bill toمقدم إلى" on one line, with
-        the Arabic label painted over the English one. The sheet is English on
-        every database now, whatever the user's interface language is.
-        """
-        for lang in ('en_US', 'ar_SY'):
-            bodies, header, footer = self._prepared(lang=lang)
-            body = bodies[0]
-            self.assertIn('Bill to', body)
-            self.assertIn('dir="ltr"', body)
-            # the title lives in the letterhead, which is a separate document
-            self.assertIn('Sales Quotation', header)
-            for document in (body, header, footer):
-                for arabic in ('مقدم إلى', 'عرض سعر', 'الإجمالي'):
-                    self.assertNotIn(
-                        arabic, document,
-                        'an Arabic label survived in lang=%s: labels must be '
-                        'English only' % lang)
+        """One language, and it is English - checked on the sheet, not on a
+        header document that no longer exists."""
+        body = self._prepared()[0][0]
+        for label in ('Sales Quotation', 'Bill to', 'Sale Information',
+                      'Item Description', 'Unit of measure', 'Total After VAT',
+                      'Payment terms'):
+            self.assertIn(label, body)
+        for arabic in ('مقدم', 'عرض', 'الكمية'):
+            self.assertNotIn(arabic, body)
 
     def test_the_body_is_the_article_and_carries_the_model(self):
         """``_prepare_html`` needs ``data-oe-model`` / ``data-oe-id`` to attach

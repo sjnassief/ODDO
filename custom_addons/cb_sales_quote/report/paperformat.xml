@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!--
-        A paper format of its own, because a catalogue is not a letter.
+        A paper format of its own, because a quotation is not a letter.
 
-        The four numbers that matter
-        —————————————-
-        * **margin_top 30 mm** — the height of the header. wkhtmltopdf paints
-          its header html in the *margin*, so the margin has to be tall
-          enough to hold it, or the first row of the table is printed
-          underneath the header. The header was measured at 27.7 mm (logo,
-          company name, tagline, and the one rule under the whole line) and
-          30 mm leaves it about 2 mm of air. Odoo's default (40 mm) reserves
-          half the page for a two-line address. Do not grow the header to fill
-          the margin: at exactly 30 mm there is no slack and the rule lands on
-          the first table row.
-        * **header_spacing 0** — the gap wkhtmltopdf puts between the header and
-          the body. Odoo's default adds a stripe of air that the header does not
-          account for, which pushes the body down inside a fixed top margin.
-        * **margin_bottom 20 mm** — room for the contact line and the page
-          number (the footer was measured at 9.6 mm). Odoo 17 has no `footer_spacing` field, so the footer's own
-          padding is 0 and the whole space is reserved here.
-        * **dpi 96** — one CSS pixel is one device pixel, so what the on-screen
-          preview shows is what the PDF prints. At Odoo's default of 90 a 9 px
-          table rounds down visibly.
+        The sheet renders as ONE document now: letterhead, detail blocks,
+        lines, totals, terms, signatures and contact line all flow inside the
+        article. There is no `div.header`, so there is no header margin to
+        reserve and nothing to paint over the first rows of the body.
 
-        The side margins are 0 and the *content* carries 8 mm of padding: that
-        is what lets the rules of the header and the table reach the edge of the
-        paper. A margin would stop them 8 mm short and leave two white strips.
+        The four numbers, and why they are these
+        _______________________________________
+        * **margin_top 10 mm** - the sheet starts 10 mm from the paper edge.
+          This used to be 30 mm: the 20 mm above it reserved the top margin for
+          the separate header document. That reservation is exactly what broke
+          when a logo came out taller than expected - the body still started at
+          the margin, but the header no longer ended at it. With the letterhead
+          in the flow, the margin is a margin again.
+        * **margin_bottom 10 mm** - symmetric. The contact line is in the flow
+          too, so no room has to be reserved for a footer document.
+        * **margin_left / margin_right 0** - the content carries its own 8 mm
+          of side padding, which lets the rules of the table reach the edge of
+          the text block without a second, invisible margin on top of it.
+        * **header_spacing 0** - there is no header any more, but Odoo still
+          writes this value when `header_line` is off, and a non-zero value
+          would push the whole body down inside the top margin.
+        * **dpi 96** - one CSS pixel is one device pixel, so the on-screen
+          preview and the PDF agree. Odoo's default of 90 changes the size of
+          a 10.5 px label by about 6 %.
     -->
     <data>
 
@@ -35,8 +35,8 @@
             <field name="default" eval="False"/>
             <field name="format">A4</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">30</field>
-            <field name="margin_bottom">20</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
             <field name="margin_left">0</field>
             <field name="margin_right">0</field>
             <field name="header_line" eval="False"/>

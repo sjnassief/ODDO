@@ -105,13 +105,19 @@ on white.
 ### Page fit
 
 The sheet is measured, not guessed. A4 is 297 mm, and the paper format takes
-30 mm at the top and 20 mm at the bottom, which leaves 247 mm. Measured in a
-real Chromium print render: a one-line quotation is ~200 mm, every further line
-adds ~13.5 mm, and the signature strip is pushed towards the foot of the page by
-a spacer of `34 - 14 x (lines - 1)` mm, floored at zero. One to three lines
-therefore land at ~238 mm and four lines or more carry no spacer at all, so an
-ordinary quotation prints on **one** page. If you change the type size or the
+10 mm at the top and 10 mm at the bottom, which leaves 277 mm. Measured in a
+real Chromium print render: a one-line quotation is ~230 mm, every further line
+adds ~13.5 mm, and the signatures follow the terms after a flat 16 mm of
+signing space. One to five lines therefore print on **one** page; the six-line
+sample measures 306 mm and spills to two. If you change the type size or the
 row padding, re-measure before trusting those two numbers.
+
+The gap above the signatures used to be computed from the line count
+(`34 - 14 x (lines - 1)` mm) to push them towards the page foot. That was
+written while the letterhead lived in the page margin and pushed the body down;
+with the letterhead in the flow the sheet is ~30 mm shorter, and the same
+formula printed as a hole in the middle of the page. It is now a flat 16 mm:
+signing space, not a stretched rubber band.
 
 ### Brand
 
@@ -165,11 +171,12 @@ with no lines, and a company with no logo, colours or address at all.
   a `<style>` beside `div.article` is dropped by
   `ir.actions.report._prepare_html` (it keeps only the article element, then
   re-wraps it for wkhtmltopdf); a `<style>` inside the article still came out
-  unstyled on a database whose assets had not been rebuilt; and the header and
-  footer never see it at all, because Odoo renders them as *separate
-  documents*. Inline declarations travel with the element, so nothing can be
-  dropped. `tests/test_prepared_html.py` asserts that no `<style>` and no class
-  survives into the printed document.
+  unstyled on a database whose assets had not been rebuilt. (There is also no
+  `div.header` any more — see the letterhead note below; a separate header
+  document would never have seen the body's styling in any case.)
+  Inline declarations travel with the element, so nothing can be dropped.
+  `tests/test_prepared_html.py` asserts that no `<style>` and no class survives
+  into the printed document.
 * **One language, English.** The sheet prints `lbl[...]` as plain strings. It
   used to print Arabic and English on the same line, which in a PDF reads
   "Bill toمقدم إلى" and leaves the customer guessing which word belongs to which
@@ -187,17 +194,30 @@ with no lines, and a company with no logo, colours or address at all.
   button is written as `%(action_report_quotation_sheet)d`, and that external id
   cannot be resolved until `report/ir_actions_report.xml` has been loaded.
   Reversing the two groups makes the module fail to install.
-* The letterhead and the footer are **inline-styled** on purpose. Odoo renders
-  `div.header` / `div.footer` as separate documents for wkhtmltopdf, so they
-  never see the `<style>` block of the body — a class-based letterhead prints as
-  unstyled black text. Do not "clean this up" into CSS classes.
-* The paper format is `A4`, top margin 30 mm, bottom 20 mm, sides 0. wkhtmltopdf
-  paints `div.header` **inside** the top margin, so the header owns that 30 mm:
-  it is 27.7 mm tall as measured, which leaves ~2 mm of slack. Never let the
-  header fill its margin — at exactly 30 mm there is no slack at all, and the
-  last line of the header lands on top of the first row of the table. The side
-  padding is carried by the body instead of by the page, so the rules can reach
-  the paper edge without the text running off it.
+* **The letterhead is not a `div.header`, and must not go back to being one.**
+  This is the fix behind "the logo runs into the text". Odoo renders
+  `div.header` as a *separate document* and wkhtmltopdf paints it over the top
+  margin, while the body starts at `margin_top` no matter how tall the header
+  actually came out. A logo that makes the header taller than the margin is
+  therefore printed on top of the first rows of the sheet — on a customer's
+  copy, on "Bill to". No margin value fixes that, because the height depends on
+  the logo and the logo is data. The letterhead (logo, company name, tagline,
+  title, number, date, validity) and the contact line now live **inside the one
+  `div.article`**, in normal block flow: there is no second document left to
+  overlap anything. `tests/test_prepared_html.py` asserts that no
+  `class="header"` and no `class="footer"` ever comes back.
+* The logo is capped in **both** directions: `height: 11mm`, `max-height:
+  11mm`, `max-width: 40mm`, `width: auto`. An uncapped logo is what made the
+  letterhead outgrow its box in the first place; a 1600 x 400 px picture is
+  printed at 40 x 11 mm and moves nothing.
+* The paper format is `A4`, 10 mm top and bottom, 0 on the sides, with
+  `header_spacing: 0`. The sides are 0 because the sheet's own padding carries
+  them: the rules then reach the paper edge while the text stays 8 mm inside
+  it. There is no page margin to reserve, because there is no header document
+  to reserve it for.
+* There are no page numbers. They lived in the `div.footer`, which is the
+  separate footer document that went away with the header; a one-page
+  quotation does not need "1 / 1" in the corner.
 * The line table uses a `<colgroup>`, not a `width` on each `<th>`. Typing the
   percentage on the header cell and switching on `table-layout: fixed` does
   nothing: a fixed layout takes its column widths from the *first* row, and a
