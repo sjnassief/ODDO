@@ -54,12 +54,17 @@ the page is loaded**. After installing or upgrading this module:
 
 | Area | Content |
 | --- | --- |
-| Letterhead | Company logo, name, tagline, address out of **Settings → Companies**; the document title in both languages; quotation number, date, validity date |
+| Letterhead | Company logo, name, tagline, address out of **Settings → Companies**; the document title; quotation number, date, validity date |
 | Parties | **Bill to** card (customer name, address, tax ID, phone, e-mail) and a reference card (customer reference, salesperson, payment terms, currency) |
-| Lines table | `#`, **Brand · الماركة**, **Picture · الصورة**, **Item · الصنف** (name, internal reference, short description), **Qty · الكمية**, **Unit price · سعر الوحدة** (with the discount under it), **Total · الإجمالي** |
+| Lines table | **Item no.**, **Item Description** (name, internal reference, short description), **Quantity**, **Unit of measure**, **Brand**, **Price** (before tax), **Total Price**, **Picture** — in that order |
 | Sections | A `line_section` of the order prints as a full-width band, so the catalogue keeps the grouping the salesperson used |
-| Totals | Subtotal, each tax group with its base, then the grand total on a navy band |
+| Totals | Three rows: **Total untaxed Value**, **Vat Value NN %**, **Total After VAT NN %** |
 | Below | Amount in words, the company's sheet notes (warranty, delivery, payment), and two signature boxes |
+
+VAT is stated **once**, on the totals block — the lines carry the price before
+tax. The percentage in those two labels is read from the tax records, so a
+company on 15 % prints "15 %", not a hard-coded figure. A line discount has no
+column of its own: the price on the line is already the discounted one.
 
 ### What adapts by itself
 
