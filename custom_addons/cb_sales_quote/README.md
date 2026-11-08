@@ -137,6 +137,25 @@ an order with no lines, and a company with no logo, colours or address at all.
   `stock`, no `purchase`).
 * Pictures are printed from `image_256`, not `image_1920`: a four-page sheet of
   1920 px PNGs is 4 MB that wkhtmltopdf has to downscale for every row.
+* **The `<style>` block must live inside `div.article`.** Odoo's
+  `ir.actions.report._prepare_html` keeps only the `div.article` element and
+  re-wraps it in `web.minimal_layout` before calling wkhtmltopdf. Everything
+  outside it — `div#wrapwrap`, `main`, and any `<style>` sitting there — is
+  dropped. A stylesheet declared outside the article looks perfect in the
+  browser and prints as a completely unstyled sheet: navy band, bare table, and
+  the rows stacked as one long line. `tests/test_prepared_html.py` renders
+  through `_prepare_html` and asserts on the tree, so this cannot come back.
+* Nothing in the sheet is positioned with `float`. A floated label is out of the
+  flow and paints *over* its neighbour when the box is narrower than the two of
+  them — the Arabic and English halves of a card title collided exactly that
+  way. Two-cell tables do the same job and cannot overlap.
+* The inner table of the letterhead (logo + name) must **not** be
+  `table-layout: fixed`: the logo cell is declared as `1px`, and under a fixed
+  layout that is taken literally, so the picture paints over the company name.
+* The manifest loads the **report records before the views**: the quotation
+  button is written as `%(action_report_quotation_sheet)d`, and that external id
+  cannot be resolved until `report/ir_actions_report.xml` has been loaded.
+  Reversing the two groups makes the module fail to install.
 * The letterhead and the footer are **inline-styled** on purpose. Odoo renders
   `div.header` / `div.footer` as separate documents for wkhtmltopdf, so they
   never see the `<style>` block of the body — a class-based letterhead prints as

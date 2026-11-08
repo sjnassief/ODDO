@@ -79,149 +79,7 @@
                 <t t-set="partner_display" t-value="address_of(partner)"/>
                 <t t-set="colspan" t-value="4 + (1 if with_brand else 0) + (1 if with_images else 0)"/>
 
-                <style>
-                    /* ============ page furniture ============
-                       `header` and `footer` live in the paper margins, and the
-                       padding below replaces the margins the paper format
-                       cannot give them (a background does not reach into a
-                       margin). */
 
-
-                    /* ============ the sheet ============ */
-                    .cbq { font-size: 9px; color: #222; }
-                    .cbq-body { padding: 0 8mm 0 8mm; }
-
-                    /* ============ parties ============ */
-                    .cbq-parties { width: 100%; border-collapse: collapse; }
-                    .cbq-parties td { vertical-align: top; border: 0; padding: 0 2mm 0 0; }
-                    .cbq-parties td.last { padding: 0 0 0 2mm; }
-                    .cbq-card {
-                        border: 1px solid #d8dde5;
-                        border-top: 3px solid <t t-esc="c_primary"/>;
-                        padding: 3mm 3.5mm;
-                        background-color: #fbfcfe;
-                    }
-                    .cbq-card-title {
-                        font-size: 8px; font-weight: bold; color: <t t-esc="c_primary"/>;
-                        text-transform: uppercase; letter-spacing: 1px;
-                        border-bottom: 1px solid #e4e8ee;
-                        padding-bottom: 1.5mm; margin-bottom: 2mm;
-                    }
-                    .cbq-card-title .ar { float: left; font-size: 9px; letter-spacing: 0; text-transform: none; }
-                    .cbq-party-name { font-size: 11px; font-weight: bold; line-height: 1.3; }
-                    .cbq-party-line { font-size: 8.5px; color: #444; line-height: 1.5; }
-                    .cbq-kv { width: 100%; border-collapse: collapse; table-layout: fixed; }
-                    .cbq-kv td {
-                        border: 0; padding: 0.9mm 0; font-size: 8.5px;
-                        line-height: 1.5; vertical-align: top;
-                    }
-                    .cbq-kv td.k { color: #5a6472; width: 46%; }
-                    .cbq-kv td.v { font-weight: bold; color: #1a1a1a; width: 54%; }
-
-                    /* ============ the table ============ */
-                    .cbq-table { width: 100%; border-collapse: collapse; margin-top: 5mm; table-layout: fixed; }
-                    .cbq-table thead { display: table-header-group; }
-                    .cbq-table th {
-                        background-color: <t t-esc="c_primary"/>;
-                        color: #ffffff;
-                        font-size: 8.5px;
-                        font-weight: bold;
-                        text-align: center;
-                        vertical-align: middle;
-                        padding: 2.2mm 1.5mm;
-                        border: 1px solid <t t-esc="c_primary"/>;
-                        white-space: nowrap;
-                    }
-                    .cbq-table th .ar { display: block; font-size: 8.5px; font-weight: normal; margin-top: 1px; }
-                    .cbq-table td {
-                        border: 1px solid #dfe3ea;
-                        padding: 2mm 1.8mm;
-                        vertical-align: middle;
-                        font-size: 9px;
-                    }
-                    .cbq-table tbody tr { page-break-inside: avoid; }
-                    .cbq-table tbody tr.alt td { background-color: #f6f8fb; }
-                    .cbq-num { text-align: center; color: #6b7280; font-size: 8.5px; }
-                    .cbq-qty { text-align: center; white-space: nowrap; }
-                    .cbq-money { text-align: right; white-space: nowrap; }
-                    .cbq-money-total { text-align: right; white-space: nowrap; font-weight: bold; color: #111; }
-                    .cbq-item-title { font-weight: bold; font-size: 9.5px; line-height: 1.35; }
-                    .cbq-item-ref { font-size: 8px; color: #6b7280; margin-top: 1px; }
-                    .cbq-item-note { font-size: 8px; color: #5a6472; line-height: 1.45; margin-top: 1.5px; }
-                    .cbq-uom { font-size: 7.5px; color: #6b7280; }
-                    .cbq-brand { text-align: center; font-size: 8.5px; font-weight: bold; }
-                    .cbq-discount {
-                        display: block; font-size: 7.5px; line-height: 1.3;
-                        color: <t t-esc="c_secondary"/>; font-weight: bold;
-                    }
-                    .cbq-pic-cell { text-align: center; }
-                    .cbq-pic {
-                        max-width: 17mm; max-height: 17mm;
-                        border: 1px solid #e6e9ef; background-color: #ffffff; padding: 1px;
-                    }
-                    .cbq-pic-empty { color: #c3c9d4; font-size: 8px; }
-                    .cbq-section td {
-                        background-color: #eef1f6;
-                        color: <t t-esc="c_primary"/>;
-                        font-weight: bold;
-                        font-size: 9px;
-                        letter-spacing: 0.4px;
-                        border: 1px solid #dfe3ea;
-                        padding: 1.6mm 2mm;
-                    }
-                    .cbq-note-row td {
-                        background-color: #ffffff;
-                        color: #4b5563;
-                        font-size: 8.5px;
-                        font-style: italic;
-                    }
-                    .cbq-empty { text-align: center; color: #8a93a0; padding: 8mm 0; font-size: 10px; }
-
-                    /* ============ totals ============ */
-                    .cbq-bottom { width: 100%; border-collapse: collapse; margin-top: 4mm; }
-                    .cbq-bottom td { vertical-align: top; border: 0; padding: 0; }
-                    .cbq-totals { width: 100%; border-collapse: collapse; table-layout: fixed; }
-                    .cbq-totals td {
-                        padding: 1.6mm 2.5mm; font-size: 9px; border: 0;
-                        line-height: 1.45; vertical-align: middle;
-                    }
-                    .cbq-totals td.k { color: #4b5563; text-align: right; width: 62%; }
-                    .cbq-totals td.v { text-align: right; white-space: nowrap; width: 38%; font-weight: bold; }
-                    .cbq-totals tr.sub td { border-top: 1px solid #dfe3ea; }
-                    .cbq-totals tr.grand td {
-                        background-color: <t t-esc="c_primary"/>;
-                        color: #ffffff;
-                        font-size: 11px;
-                        font-weight: bold;
-                        padding: 2.6mm 2.5mm;
-                    }
-                    .cbq-totals tr.grand td.v { font-size: 12px; }
-                    .cbq-currency-note { font-size: 7.5px; color: #6b7280; text-align: right; padding-top: 1mm; }
-
-                    /* ============ words, notes, signatures ============ */
-                    .cbq-keep { page-break-inside: avoid; }
-                    .cbq-words {
-                        margin-top: 3mm; padding: 2.4mm 3mm;
-                        background-color: #f2f4f8;
-                        border-left: 3px solid <t t-esc="c_secondary"/>;
-                        font-size: 8.5px; color: #333; line-height: 1.5;
-                    }
-                    .cbq-words b { color: <t t-esc="c_primary"/>; }
-                    .cbq-block { margin-top: 4mm; }
-                    .cbq-block-title {
-                        font-size: 8.5px; font-weight: bold; color: <t t-esc="c_primary"/>;
-                        text-transform: uppercase; letter-spacing: 1px;
-                        border-bottom: 1px solid #dfe3ea;
-                        padding-bottom: 1.2mm; margin-bottom: 1.6mm;
-                    }
-                    .cbq-block-title .ar { text-transform: none; letter-spacing: 0; margin-left: 4px; color: #6b7280; }
-                    .cbq-text { font-size: 8.5px; color: #4b5563; line-height: 1.55; }
-                    .cbq-signs { width: 100%; border-collapse: collapse; margin-top: 8mm; }
-                    .cbq-signs td { width: 50%; border: 0; padding: 0 4mm 0 0; vertical-align: bottom; }
-                    .cbq-signs td.last { padding: 0 0 0 4mm; }
-                    .cbq-sign-space { height: 15mm; }
-                    .cbq-sign-line { border-top: 1px solid #9aa3b0; padding-top: 1.5mm; font-size: 8px; color: #6b7280; }
-                </style>
 
                 <div class="header">
                     <!--
@@ -245,12 +103,23 @@
                         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                             <tr>
                                 <td style="width: 44%; vertical-align: middle; border: 0; padding: 0;">
-                                    <table style="border-collapse: collapse; table-layout: fixed; width: 100%;">
+                                    <!--
+                                        `table-layout: auto` in the *inner* table, and only there.
+
+                                        With `fixed`, the logo cell's `width: 1%` is taken
+                                        literally: the column collapses to 1 % of the band and
+                                        the picture — up to 38 mm wide — paints straight over
+                                        the company name. With `auto` the cell shrinks to the
+                                        picture's own width and the name gets the rest. The
+                                        *outer* band table stays `fixed`, which is what holds
+                                        the three letterhead columns at 44 / 32 / 24 %.
+                                    -->
+                                    <table style="border-collapse: collapse; width: 100%;">
                                         <tr>
                                             <td t-if="company.logo"
-                                                style="vertical-align: middle; border: 0; padding: 0 3mm 0 0; width: 1%;">
+                                                style="vertical-align: middle; border: 0; padding: 0 3mm 0 0; width: 1px; white-space: nowrap;">
                                                 <img t-att-src="image_data_uri(company.logo)" alt="Logo"
-                                                     style="max-height: 12mm; max-width: 38mm;"/>
+                                                     style="height: 12mm; width: auto; max-width: 38mm; display: block;"/>
                                             </td>
                                             <td style="vertical-align: middle; border: 0; padding: 0;">
                                                 <div t-out="company.name"
@@ -317,6 +186,161 @@
                      t-attf-class="article o_report_layout_cb_quotation_sheet o_company_#{company.id}_layout"
                      t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id"
                      t-att-data-oe-lang="doc.env.context.get('lang')">
+                    <style>
+                        /* ============ page furniture ============
+                           `header` and `footer` live in the paper margins, and the
+                           padding below replaces the margins the paper format
+                           cannot give them (a background does not reach into a
+                           margin). */
+
+
+                        /* ============ the sheet ============ */
+                        .cbq { font-size: 9px; color: #222; }
+                        .cbq-body { padding: 0 8mm 0 8mm; }
+
+                        /* ============ parties ============ */
+                        .cbq-parties { width: 100%; border-collapse: collapse; }
+                        .cbq-parties td { vertical-align: top; border: 0; padding: 0 2mm 0 0; }
+                        .cbq-parties td.last { padding: 0 0 0 2mm; }
+                        .cbq-card {
+                            border: 1px solid #d8dde5;
+                            border-top: 3px solid <t t-esc="c_primary"/>;
+                            padding: 3mm 3.5mm;
+                            background-color: #fbfcfe;
+                        }
+                        .cbq-card-title {
+                            font-size: 8px; font-weight: bold; color: <t t-esc="c_primary"/>;
+                            text-transform: uppercase; letter-spacing: 1px;
+                            border-bottom: 1px solid #e4e8ee;
+                            padding-bottom: 1.5mm; margin-bottom: 2mm;
+                        }
+                        /* No `float` here. A float is out of the flow, so the
+                           Arabic label painted *on top of* the English one when
+                           the card was narrower than the two labels together —
+                           "مقدم إلىBill to". A two-cell table keeps them on one
+                           line and lets them wrap instead of collide. */
+                        .cbq-card-title { display: table; width: 100%; }
+                        .cbq-card-title .en,
+                        .cbq-card-title .ar { display: table-cell; font-size: 9px; }
+                        .cbq-card-title .ar { text-align: right; letter-spacing: 0; text-transform: none; }
+                        .cbq-party-name { font-size: 11px; font-weight: bold; line-height: 1.3; }
+                        .cbq-party-line { font-size: 8.5px; color: #444; line-height: 1.5; }
+                        .cbq-kv { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                        .cbq-kv td {
+                            border: 0; padding: 0.9mm 0; font-size: 8.5px;
+                            line-height: 1.5; vertical-align: top;
+                        }
+                        .cbq-kv td.k { color: #5a6472; width: 46%; }
+                        .cbq-kv td.v { font-weight: bold; color: #1a1a1a; width: 54%; }
+
+                        /* ============ the table ============ */
+                        .cbq-table { width: 100%; border-collapse: collapse; margin-top: 5mm; table-layout: fixed; }
+                        .cbq-table thead { display: table-header-group; }
+                        .cbq-table th {
+                            background-color: <t t-esc="c_primary"/>;
+                            color: #ffffff;
+                            font-size: 8.5px;
+                            font-weight: bold;
+                            text-align: center;
+                            vertical-align: middle;
+                            padding: 2.2mm 1.5mm;
+                            border: 1px solid <t t-esc="c_primary"/>;
+                            white-space: nowrap;
+                        }
+                        .cbq-table th .ar { display: block; font-size: 8.5px; font-weight: normal; margin-top: 1px; }
+                        .cbq-table td {
+                            border: 1px solid #dfe3ea;
+                            padding: 2mm 1.8mm;
+                            vertical-align: middle;
+                            font-size: 9px;
+                        }
+                        .cbq-table tbody tr { page-break-inside: avoid; }
+                        .cbq-table tbody tr.alt td { background-color: #f6f8fb; }
+                        .cbq-num { text-align: center; color: #6b7280; font-size: 8.5px; }
+                        .cbq-qty { text-align: center; white-space: nowrap; }
+                        .cbq-money { text-align: right; white-space: nowrap; }
+                        .cbq-money-total { text-align: right; white-space: nowrap; font-weight: bold; color: #111; }
+                        .cbq-item-title { font-weight: bold; font-size: 9.5px; line-height: 1.35; }
+                        .cbq-item-ref { font-size: 8px; color: #6b7280; margin-top: 1px; }
+                        .cbq-item-note { font-size: 8px; color: #5a6472; line-height: 1.45; margin-top: 1.5px; }
+                        .cbq-uom { font-size: 7.5px; color: #6b7280; }
+                        .cbq-brand { text-align: center; font-size: 8.5px; font-weight: bold; }
+                        .cbq-discount {
+                            display: block; font-size: 7.5px; line-height: 1.3;
+                            color: <t t-esc="c_secondary"/>; font-weight: bold;
+                        }
+                        .cbq-pic-cell { text-align: center; }
+                        .cbq-pic {
+                            max-width: 17mm; max-height: 17mm;
+                            border: 1px solid #e6e9ef; background-color: #ffffff; padding: 1px;
+                        }
+                        .cbq-pic-empty { color: #c3c9d4; font-size: 8px; }
+                        .cbq-section td {
+                            background-color: #eef1f6;
+                            color: <t t-esc="c_primary"/>;
+                            font-weight: bold;
+                            font-size: 9px;
+                            letter-spacing: 0.4px;
+                            border: 1px solid #dfe3ea;
+                            padding: 1.6mm 2mm;
+                        }
+                        .cbq-note-row td {
+                            background-color: #ffffff;
+                            color: #4b5563;
+                            font-size: 8.5px;
+                            font-style: italic;
+                        }
+                        .cbq-empty { text-align: center; color: #8a93a0; padding: 8mm 0; font-size: 10px; }
+
+                        /* ============ totals ============ */
+                        .cbq-bottom { width: 100%; border-collapse: collapse; margin-top: 4mm; }
+                        .cbq-bottom td { vertical-align: top; border: 0; padding: 0; }
+                        .cbq-totals { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                        .cbq-totals td {
+                            padding: 1.6mm 2.5mm; font-size: 9px; border: 0;
+                            line-height: 1.45; vertical-align: middle;
+                        }
+                        .cbq-totals td.k { color: #4b5563; text-align: right; width: 62%; }
+                        .cbq-totals td.v { text-align: right; white-space: nowrap; width: 38%; font-weight: bold; }
+                        .cbq-totals tr.sub td { border-top: 1px solid #dfe3ea; }
+                        .cbq-totals tr.grand td {
+                            background-color: <t t-esc="c_primary"/>;
+                            color: #ffffff;
+                            font-size: 11px;
+                            font-weight: bold;
+                            padding: 2.6mm 2.5mm;
+                        }
+                        .cbq-totals tr.grand td.v { font-size: 12px; }
+                        .cbq-currency-note { font-size: 7.5px; color: #6b7280; text-align: right; padding-top: 1mm; }
+
+                        /* ============ words, notes, signatures ============ */
+                        .cbq-keep { page-break-inside: avoid; }
+                        .cbq-words {
+                            margin-top: 3mm; padding: 2.4mm 3mm;
+                            background-color: #f2f4f8;
+                            border-left: 3px solid <t t-esc="c_secondary"/>;
+                            font-size: 8.5px; color: #333; line-height: 1.5;
+                        }
+                        .cbq-words b { color: <t t-esc="c_primary"/>; }
+                        .cbq-block { margin-top: 4mm; }
+                        .cbq-block-title {
+                            font-size: 8.5px; font-weight: bold; color: <t t-esc="c_primary"/>;
+                            text-transform: uppercase; letter-spacing: 1px;
+                            border-bottom: 1px solid #dfe3ea;
+                            padding-bottom: 1.2mm; margin-bottom: 1.6mm;
+                        }
+                        /* Same two-cell treatment as .cbq-card-title. */
+                        .cbq-block-title { display: table; width: 100%; }
+                        .cbq-block-title .en,
+                        .cbq-block-title .ar { display: table-cell; }
+                        .cbq-block-title .ar { text-align: right; text-transform: none; letter-spacing: 0; color: #6b7280; }
+                        .cbq-text { font-size: 8.5px; color: #4b5563; line-height: 1.55; }
+                        .cbq-signs { width: 100%; border-collapse: collapse; margin-top: 8mm; }
+                        .cbq-signs td { width: 50%; border: 0; padding: 0 4mm 0 0; vertical-align: bottom; }
+                        .cbq-signs td.last { padding: 0 0 0 4mm; }
+                        .cbq-sign-space { height: 15mm; }
+                        .cbq-sign-line { border-top: 1px solid #9aa3b0; padding-top: 1.5mm; font-size: 8px; color: #6b7280; }
+                    </style>
                     <div class="cbq">
                         <div class="cbq-body">
                             <!-- ==================== parties ==================== -->
@@ -325,7 +349,7 @@
                                     <td style="width: 50%;">
                                         <div class="cbq-card">
                                             <div class="cbq-card-title">
-                                                <span t-out="lbl['bill_to']['en']">Bill to</span>
+                                                <span class="en" t-out="lbl['bill_to']['en']">Bill to</span>
                                                 <span class="ar" t-if="lbl['bill_to']['show_ar']" t-out="lbl['bill_to']['ar']">مقدم إلى</span>
                                             </div>
                                             <div class="cbq-party-name" t-out="partner.commercial_partner_id.name or partner.name">Customer</div>
@@ -458,7 +482,7 @@
                                     <td style="width: 52%; padding-right: 6mm;">
                                         <div class="cbq-block" t-if="not is_html_empty(company.cb_quote_note)" style="margin-top: 0;">
                                             <div class="cbq-block-title">
-                                                <span t-out="lbl['notes']['en']">Notes</span>
+                                                <span class="en" t-out="lbl['notes']['en']">Notes</span>
                                                 <span class="ar" t-if="lbl['notes']['show_ar']" t-out="lbl['notes']['ar']">ملاحظات</span>
                                             </div>
                                             <div class="cbq-text" t-out="company.cb_quote_note"/>
@@ -508,7 +532,7 @@
 
                             <div class="cbq-block" t-if="not is_html_empty(doc.note)">
                                 <div class="cbq-block-title">
-                                    <span t-out="lbl['notes']['en']">Notes</span>
+                                    <span class="en" t-out="lbl['notes']['en']">Notes</span>
                                     <span class="ar" t-if="lbl['notes']['show_ar']" t-out="lbl['notes']['ar']"/>
                                 </div>
                                 <div class="cbq-text" t-out="doc.note"/>

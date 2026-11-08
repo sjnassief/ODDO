@@ -58,13 +58,18 @@ What it deliberately does not do
     'depends': ['sale_management'],
     'data': [
         'security/ir.model.access.csv',
+        # The report *records* must exist before the views that reference them:
+        # `views/sale_order_views.xml` resolves %(action_report_quotation_sheet)d,
+        # and an external id can only be resolved once the record that carries
+        # it has been loaded. Reverse these two groups and the module fails to
+        # install with KeyError: ('ir.model.data', …, 'cb_sales_quote.action_…').
+        'report/paperformat.xml',
+        'report/ir_actions_report.xml',
+        'report/report_quotation_sheet.xml',
         'views/product_brand_views.xml',
         'views/product_views.xml',
         'views/sale_order_views.xml',
         'views/res_config_settings_views.xml',
-        'report/paperformat.xml',
-        'report/ir_actions_report.xml',
-        'report/report_quotation_sheet.xml',
     ],
     # The demo brands are the ones a workshop actually asks for, so the sheet
     # can be tried on a fresh demo database without typing a catalogue first.
