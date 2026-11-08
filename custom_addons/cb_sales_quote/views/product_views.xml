@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The brand on the product form, under the barcode, plus a column and a
+        filter on the product list.
+
+        It is an ordinary many2one with the standard «Create and edit…»
+        behaviour: the salesperson typing a quotation can create the brand on
+        the spot and Odoo brings him back to the line he was on.
+
+        ``brand_id`` lives on ``product.template``; a *variant* reads it through
+        ``product_tmpl_id``, which is why the column is added to the template
+        list only — the variant list is a technical view that already carries
+        the product name.
+    -->
+    <data>
+
+        <!--
+            The barcode field lives in ``product_template_only_form_view`` (the
+            *Product Template* form), not in the common one: ``product_views.xml``
+            builds the "Common" form, ``product_template_views.xml`` builds the
+            template form on top of it and adds the codes block there. Patching
+            the field itself — not a ``group[@name]`` wrapper — keeps this view
+            working if that block is renamed.
+        -->
+        <record id="product_template_form_view_inherit_cb_brand" model="ir.ui.view">
+            <field name="name">product.template.form.inherit.cb.sales.quote.brand</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='barcode']" position="after">
+                    <field name="brand_id" placeholder="e.g. RILAND"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="product_template_tree_view_inherit_cb_brand" model="ir.ui.view">
+            <field name="name">product.template.tree.inherit.cb.sales.quote.brand</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_tree_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='default_code']" position="after">
+                    <field name="brand_id" optional="show"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="product_template_search_view_inherit_cb_brand" model="ir.ui.view">
+            <field name="name">product.template.search.inherit.cb.sales.quote.brand</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_search_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='categ_id']" position="after">
+                    <field name="brand_id"/>
+                </xpath>
+                <xpath expr="//group[@expand='1']" position="inside">
+                    <filter name="group_brand" string="Brand"
+                            context="{'group_by': 'brand_id'}"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

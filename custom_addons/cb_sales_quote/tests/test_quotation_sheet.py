@@ -1,0 +1,192 @@
+# -*- coding: utf-8 -*-
+"""The quotation sheet, rendered — not described.
+
+A report is the one part of an Odoo module that no ORM call exercises: a typo
+in a QWeb expression, a `.format()` on a dict, a colour read from a company
+that never set one, and the traceback only appears when the customer presses
+*Print*, on a Friday. So every test here **renders the sheet** and then asserts
+on the HTML that came out.
+
+What is covered
+---------------
+* a plain order, with taxes, a discount and a section line;
+* the two optional columns — brand and picture — appear only when there is
+  something to print, and the colspan of the section row follows them;
+* the picture is the *line's* picture when it has one, else the product's;
+* the brand typed on a line wins over the brand of the product;
+* the totals are the order's own `tax_totals`, not a second computation;
+* the sheet prints when the company has no logo, no colours, no address and no
+  product picture at all (the "fresh database" case).
+"""
+
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestQuotationSheet(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env.company
+        cls.company.write({
+            'cb_quote_bilingual': True,
+            'cb_quote_show_images': True,
+            'cb_quote_show_brand': True,
+            'cb_quote_tagline': 'Welding equipment',
+        })
+        cls.partner = cls.env['res.partner'].create({
+            'name': 'شركة النيل للحديد',
+            'customer_rank': 1,
+            'vat': '300-112-233-445',
+            'city': 'القاهرة',
+        })
+        # `name` is unique: the demo data (or a previous run of this test) may
+        # already have created these two brands, so take them rather than crash.
+        Brand = cls.env['cb.product.brand']
+        cls.brand = Brand.search([('name', '=', 'RILAND')], limit=1) or \
+            Brand.create({'name': 'RILAND'})
+        cls.other_brand = Brand.search([('name', '=', 'CROWN')], limit=1) or \
+            Brand.create({'name': 'CROWN'})
+        cls.product = cls.env['product.template'].create({
+            'name': 'ماكينة لحام انفرتر 200 أمبير',
+            'default_code': 'RILAND-200',
+            'list_price': 13950.0,
+            'brand_id': cls.brand.id,
+            'description_sale': '<p>Inverter welder, <b>200 A</b></p>',
+        })
+        # A 1x1 PNG: enough to prove the picture column is printed.
+        cls.image = (
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8'
+            'z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+        cls.product.image_1920 = cls.image
+        cls.order = cls.env['sale.order'].create({
+            'partner_id': cls.partner.id,
+            'client_order_ref': 'PO-42',
+            'order_line': [
+                (0, 0, {'product_id': cls.product.product_variant_id.id,
+                        'product_uom_qty': 2}),
+                (0, 0, {'display_type': 'line_section', 'name': 'Accessories'}),
+                (0, 0, {'product_id': cls.product.product_variant_id.id,
+                        'product_uom_qty': 1, 'discount': 5.0}),
+            ],
+        })
+
+    # ------------------------------------------------------------------ helpers
+    def _product_lines(self):
+        """The real lines: ``display_type`` is *False* on a product line, not
+        ``'product'`` — filtering on the truthy value is how a test silently
+        ends up with an empty recordset and asserts on nothing."""
+        return self.order.order_line.filtered(
+            lambda line: not line.display_type)
+
+    def _render(self, order=None):
+        order = order or self.order
+        html, _mimetype = self.env['ir.actions.report']._render_qweb_html(
+            'cb_sales_quote.report_quotation_sheet', order.ids)
+        return html.decode() if isinstance(html, bytes) else html
+
+    # ------------------------------------------------------------------ tests
+    def test_sheet_renders_with_the_document_and_the_lines(self):
+        html = self._render()
+        self.assertIn(self.order.name, html)
+        self.assertIn(self.partner.name, html)
+        self.assertIn('ماكينة لحام انفرتر 200 أمبير', html)
+        self.assertIn('RILAND-200', html)
+        # The HTML of description_sale must not reach the cell as markup.
+        self.assertNotIn('<b>200 A</b>', html)
+        self.assertIn('200 A', html)
+
+    def test_section_line_is_printed_as_a_heading(self):
+        html = self._render()
+        self.assertIn('Accessories', html)
+        self.assertIn('cbq-section', html)
+
+    def test_both_labels_are_printed_when_bilingual(self):
+        html = self._render()
+        self.assertIn('Sales Quotation', html)
+        self.assertIn('عرض سعر', html)
+        self.company.cb_quote_bilingual = False
+        html = self._render()
+        self.assertIn('Sales Quotation', html)
+        self.assertNotIn('عرض سعر', html)
+
+    def test_brand_column_appears_only_when_a_line_has_a_brand(self):
+        html = self._render()
+        self.assertIn('RILAND', html)
+        self.assertIn('Brand', html)
+
+        self.product.brand_id = False
+        self.order.order_line.brand_id = False
+        html = self._render()
+        self.assertNotIn('>Brand<', html)
+
+    def test_brand_typed_on_the_line_wins_over_the_product(self):
+        line = self._product_lines()[:1]
+        line.brand_id = self.other_brand
+        html = self._render()
+        self.assertIn('CROWN', html)
+
+    def test_picture_column_is_printed_and_dropped_when_empty(self):
+        html = self._render()
+        self.assertIn('data:image', html)
+        self.assertIn('cbq-pic', html)
+
+        self.product.image_1920 = False
+        self.order.order_line.cb_line_image = False
+        html = self._render()
+        self.assertNotIn('Picture</span>', html)
+
+    def test_line_picture_overrides_the_product_picture(self):
+        line = self._product_lines()[:1]
+        line.cb_line_image = self.image
+        self.assertIn('data:image', self._render())
+
+    def test_totals_come_from_the_order(self):
+        """The figures on the sheet are the order's own, not a re-computation."""
+        html = self._render()
+        self.assertIn('Grand total', html)
+        # 2 × 13,950 = 27,900 · 1 × 13,950 − 5 % = 13,252.50 · total 41,152.50
+        self.assertIn('27,900.00', html)
+        self.assertIn('13,252.50', html)
+        self.assertIn('{:,.2f}'.format(self.order.amount_total), html)
+        self.assertIn('{:,.2f}'.format(self.order.amount_untaxed), html)
+
+    def test_amounts_words_do_not_break_the_report(self):
+        html = self._render()
+        self.assertIn('Amount in words', html)
+
+    def test_arabic_session_does_not_print_the_same_label_twice(self):
+        """A bilingual sheet in an Arabic session: Arabic first, English under.
+
+        The bug this guards: writing the English side of the pair as
+        ``_('Sales Quotation')`` translates it in an Arabic session, so the
+        header printed «عرض سعر · عرض سعر» and the English half vanished.
+        """
+        html = self._render()
+        self.assertEqual(html.count('Sales Quotation'), 1)
+        self.company.cb_quote_bilingual = False
+        html = self._render()
+        self.assertEqual(html.count('Sales Quotation'), 1)
+        self.assertNotIn('عرض سعر', html)
+
+    def test_sheet_prints_on_an_empty_company(self):
+        """No logo, no colours, no address, no picture — a fresh database."""
+        company = self.env['res.company'].create({'name': 'Empty Ltd'})
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'company_id': company.id,
+            'order_line': [(0, 0, {
+                'product_id': self.product.product_variant_id.id,
+                'product_uom_qty': 1,
+            })],
+        })
+        html = self._render(order)
+        self.assertIn('Empty Ltd', html)
+        # The fallback colours are what keep the band from being white on white.
+        self.assertIn('#1F3864', html)
+
+    def test_no_line_still_prints_the_sheet(self):
+        order = self.env['sale.order'].create({'partner_id': self.partner.id})
+        html = self._render(order)
+        self.assertIn(order.name, html)

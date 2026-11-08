@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Settings → Sales → *Quotation sheet*.
+
+        Inserted **inside** the existing Sales app (``name="sale_management"``)
+        so it follows the visibility of that app instead of opening a page of
+        its own. One ``<setting>`` per switch, each one a ``related`` field of
+        ``res.config.settings`` writing the company.
+
+        ``help`` is a *translated* attribute in Odoo 17, so the inheritance may
+        not select on it: ``help`` goes on the ``<setting>`` (rendered as its
+        tooltip), never on the ``<xpath>``.
+    -->
+    <data>
+
+        <record id="res_config_settings_view_form_cb_quote" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit.cb.sales.quote</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//app[@name='sale_management']" position="inside">
+                    <block title="Quotation sheet" id="cb_quote_settings">
+                        <setting id="cb_quote_bilingual_setting"
+                                 string="Bilingual sheet"
+                                 help="Print every fixed label of the quotation sheet in Arabic and English. Product names are never translated by this switch.">
+                            <field name="cb_quote_bilingual"/>
+                        </setting>
+                        <setting id="cb_quote_show_images_setting"
+                                 string="Product picture column"
+                                 help="Print the picture of each line. The column disappears on its own when no line has a picture.">
+                            <field name="cb_quote_show_images"/>
+                        </setting>
+                        <setting id="cb_quote_show_brand_setting"
+                                 string="Brand column"
+                                 help="Print the brand of each line. The column disappears on its own when no line has a brand.">
+                            <field name="cb_quote_show_brand"/>
+                        </setting>
+                        <setting id="cb_quote_tagline_setting"
+                                 string="Letterhead tagline"
+                                 help="One line next to the company name, e.g. the line of business."
+                                 company_dependent="0">
+                            <field name="cb_quote_tagline" placeholder="Welding &amp; workshop equipment"/>
+                        </setting>
+                        <setting id="cb_quote_note_setting"
+                                 string="Sheet notes"
+                                 help="Printed under the lines of the quotation sheet: warranty, delivery, payment conditions.">
+                            <field name="cb_quote_note" placeholder="Delivery within 7 days · One-year warranty…"/>
+                        </setting>
+                    </block>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

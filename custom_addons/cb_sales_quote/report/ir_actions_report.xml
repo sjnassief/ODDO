@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        A **second** report on ``sale.order``, next to Odoo's *Quotation / Order*.
+
+        It is not a replacement: the standard report is what the accountant
+        needs (taxes per line, delivery addresses, the portal link), this one is
+        what the customer receives. Both appear in the *Print* menu, both are
+        available on the order form and in the list view.
+
+        ``groups_id`` is left empty on purpose — a quotation is printed by
+        whoever is allowed to read the order; the record rules on
+        ``sale.order`` are what decide, not a second ACL.
+    -->
+    <data>
+
+        <record id="action_report_quotation_sheet" model="ir.actions.report">
+            <field name="name">Quotation Sheet (catalogue)</field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">cb_sales_quote.report_quotation_sheet</field>
+            <field name="report_file">cb_sales_quote.report_quotation_sheet</field>
+            <field name="paperformat_id" ref="paperformat_quotation_sheet"/>
+            <field name="print_report_name">(object.state in ('draft', 'sent') and 'Quotation Sheet - %s' % (object.name)) or 'Order Sheet - %s' % (object.name)</field>
+            <field name="binding_model_id" ref="sale.model_sale_order"/>
+            <field name="binding_type">report</field>
+            <field name="attachment">False</field>
+            <field name="attachment_use">False</field>
+        </record>
+
+    </data>
+</odoo>

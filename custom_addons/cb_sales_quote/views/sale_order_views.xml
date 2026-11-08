@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Two optional columns on the order lines.
+
+        They are *optional* (``optional="hide"`` by default) and **not** on the
+        standard quotation list by accident: the salesperson ticks them once,
+        Odoo remembers, and the brand is then visible while a quotation is
+        being typed instead of after it is printed. Nothing is added to the
+        invoice, and nothing is added to the standard PDF.
+    -->
+    <data>
+
+        <record id="sale_order_form_view_inherit_cb_quote" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.cb.sales.quote</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='order_line']/tree/field[@name='product_template_id']" position="after">
+                    <field name="brand_id" optional="show"
+                           options="{'no_create': False}"
+                           attrs="{'column_invisible': [('parent.company_id.cb_quote_show_brand', '=', False)]}"/>
+                    <field name="cb_line_image" widget="image" optional="hide"
+                           options="{'size': [40, 40], 'preview_image': 'cb_image_256'}"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="sale_order_line_tree_view_inherit_cb_quote" model="ir.ui.view">
+            <field name="name">sale.order.line.tree.inherit.cb.sales.quote</field>
+            <field name="model">sale.order.line</field>
+            <field name="inherit_id" ref="sale.view_order_line_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="brand_id" optional="show"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>
