@@ -27,7 +27,6 @@ actually given: the body, the header document and the footer document.
 
 import lxml.html
 
-from lxml import etree
 
 from odoo.tests import TransactionCase, tagged
 
@@ -101,7 +100,7 @@ class TestPreparedSheet(TransactionCase):
         class either. Nothing can be dropped, because nothing is out of band.
         """
         body = self._prepared()[0][0]
-        root = etree.fromstring(body)
+        root = lxml.html.fromstring(body)
         self.assertEqual(root.xpath('//style'), [],
                          'a <style> block is back: it will print unstyled on '
                          'a database whose assets were not rebuilt')
@@ -174,7 +173,7 @@ class TestPreparedSheet(TransactionCase):
         """
         _bodies, header, _footer = self._prepared()
         # the header is a whole document (doctype, <base>, links), so it goes
-        # through the HTML parser — lxml.etree refuses the doctype
+        # through the HTML parser — strict XML refuses the doctype
         root = lxml.html.fromstring(header)
         images = root.xpath('//img[@alt="Logo"]')
         self.assertTrue(images, 'no logo in the header document')
@@ -212,7 +211,7 @@ class TestPreparedSheet(TransactionCase):
         """``_prepare_html`` needs ``data-oe-model`` / ``data-oe-id`` to attach
         a PDF to the record; a misspelt attribute silently disables that."""
         body = self._prepared()[0][0]
-        root = etree.fromstring(body)
+        root = lxml.html.fromstring(body)
         articles = root.xpath('//div[contains(@class, "article")]')
         self.assertEqual(len(articles), 1)
         self.assertEqual(articles[0].get('data-oe-model'), 'sale.order')
