@@ -33,6 +33,10 @@ class TestQuotationSheet(TransactionCase):
             'cb_quote_show_images': True,
             'cb_quote_show_brand': True,
             'cb_quote_tagline': 'Welding equipment',
+            # the terms block is conditional on the company having notes, so a
+            # test that asserts the heading is there must not depend on whether
+            # the database it runs on happens to have them filled in
+            'cb_quote_note': '<p>Warranty: 12 months. Delivery: 5 days.</p>',
         })
         cls.partner = cls.env['res.partner'].create({
             'name': 'شركة النيل للحديد',
@@ -179,6 +183,113 @@ class TestQuotationSheet(TransactionCase):
         self.assertEqual(titles, ['Item no.', 'Item Description', 'Quantity',
                                   'Unit of measure', 'Brand', 'Price',
                                   'Total Price', 'Picture'])
+
+    def test_the_columns_get_their_widths_from_a_colgroup(self):
+        """Column widths live on a `<colgroup>`, one `<col>` per column.
+
+        `table-layout: fixed` reads its column widths from the first row only,
+        and a `<th>` that carries a bare percentage has no preferred width: the
+        eight columns all came out equal, "Unit of measure" wrapped onto two
+        lines and the picture column floated wide. A `<colgroup>` is the
+        element that sizes the columns for every row, so it is asserted here.
+        """
+        import re
+        html = self._render()
+        self.assertIn('table-layout: fixed', html)
+        group = re.search(r'<colgroup>(.*?)</colgroup>', html, re.S)
+        self.assertIsNotNone(group, "the line table has no colgroup")
+        widths = re.findall(r'width:\s*(\d+)%', group.group(1))
+        self.assertEqual(len(widths), 8, "one <col> per printed column")
+        self.assertEqual(sum(int(w) for w in widths), 100,
+                         "the eight columns must fill exactly one page width")
+
+    def test_the_table_still_fills_the_page_when_a_column_is_dropped(self):
+        """Dropping the brand or the picture must not leave a notch on the right.
+
+        The eight widths are written for the eight column case. With the picture
+        column switched off the table only reached 78 % of the page width and
+        stopped in mid air, which a printer reads as a broken layout rather than
+        as a narrow table. The percentages are re-normalised in the template, so
+        every combination has to add up to 100.
+        """
+        import re
+
+        def widths():
+            html = self._render()
+            group = re.search(r'<colgroup>(.*?)</colgroup>', html, re.S)
+            self.assertIsNotNone(group, "the line table has no colgroup")
+            return [int(w) for w in re.findall(r'width:\s*(\d+)%', group.group(1))]
+
+        for brand in (True, False):
+            for images in (True, False):
+                self.company.write({'cb_quote_show_brand': brand,
+                                    'cb_quote_show_images': images})
+                found = widths()
+                self.assertEqual(len(found), 6 + brand + images,
+                                 "one <col> per printed column")
+                self.assertEqual(sum(found), 100,
+                                 "brand=%s images=%s must still fill the page"
+                                 % (brand, images))
+
+    def test_the_sheet_is_plain_not_a_poster(self):
+        """The look is Odoo's own detail block: white page, thin rules.
+
+        The sheet used to be a navy band over a set of bordered cards. Both were
+        removed on purpose, so both are asserted absent — a redesign that comes
+        back through a stray background colour is the kind of change that only
+        shows up on paper.
+        """
+        html = self._render()
+        self.assertNotIn('background-color: #f2f4f8', html)   # the grey strip
+        self.assertNotIn('border-left: 4px solid', html)      # the red accent bar
+        self.assertIn('border-bottom: 1px solid #e5e7eb', html)  # hairline rows
+        self.assertIn('Payment terms', html)
+
+    def test_the_totals_sit_under_the_table_and_not_beside_the_notes(self):
+        """Totals last, right aligned, with the terms block below them.
+
+        When the totals shared a row with the notes, the notes ended up next to
+        three empty cells and the bottom half of the page read as a gap.
+        """
+        html = self._render()
+        self.assertLess(html.index('Total untaxed Value'),
+                        html.index('Payment terms'),
+                        "the totals block must come before the terms block")
+        self.assertLess(html.index('Total After VAT'), html.index('Payment terms'))
+
+    def test_the_footer_spacer_gives_way_to_a_long_table(self):
+        """The signature spacer shrinks as lines are added, and never goes below 0.
+
+        A fixed spacer is either wasted white space on a one-line order or a
+        second page on a four-line one. The formula is `34 - 14 x (lines - 1)`,
+        floored at 0 — the same numbers the page-fit measurement produced, so
+        the assertion is written against the formula rather than against one
+        arbitrary order: a section line counts, because it too takes height.
+        """
+        import re
+        spacer = r'<div style="height: (\d+)mm;">'
+
+        def measured():
+            found = [int(v) for v in re.findall(spacer, self._render())]
+            self.assertTrue(found, "the sheet has no spacer before the signatures")
+            # the signature boxes carry their own fixed 32 mm spacers; the one
+            # that gives way to the table is the first, directly under the terms
+            return found[0]
+
+        for _ in range(4):
+            self.order.write({'order_line': [(0, 0, {
+                'product_id': self.product.product_variant_id.id,
+                'product_uom_qty': 1})]})
+            lines = len(self.order.order_line)
+            self.assertEqual(measured(), max(0, 34 - 14 * (lines - 1)),
+                             "the spacer must follow the measured formula")
+
+        for _ in range(4):
+            self.order.write({'order_line': [(0, 0, {
+                'product_id': self.product.product_variant_id.id,
+                'product_uom_qty': 1})]})
+        self.assertEqual(measured(), 0,
+                         "a long quotation must carry no spacer, not a negative one")
 
     def test_a_line_discount_does_not_get_its_own_column(self):
         """The discount column was removed; a discount still lowers the price.

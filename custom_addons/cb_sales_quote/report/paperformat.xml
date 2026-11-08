@@ -5,16 +5,18 @@
 
         The four numbers that matter
         —————————————-
-        * **margin_top 28 mm** — the height of the letterhead band. wkhtmltopdf
-          paints its `—header-html` in the *margin*, so the margin has to be
-          tall enough to hold it, or the first row of the table is printed
-          underneath the band. The band was measured at 24.5 mm (two lines of
-          company name, the tagline, the address) and 28 mm leaves it 3 mm of
-          air. Odoo's default (40 mm) reserves half the page for a two-line
-          address; this sheet needs a band, and 28 mm is the band.
+        * **margin_top 30 mm** — the height of the header. wkhtmltopdf paints
+          its header html in the *margin*, so the margin has to be tall
+          enough to hold it, or the first row of the table is printed
+          underneath the header. The header was measured at 27.7 mm (logo,
+          company name, tagline, and the one rule under the whole line) and
+          30 mm leaves it about 2 mm of air. Odoo's default (40 mm) reserves
+          half the page for a two-line address. Do not grow the header to fill
+          the margin: at exactly 30 mm there is no slack and the rule lands on
+          the first table row.
         * **header_spacing 0** — the gap wkhtmltopdf puts between the header and
-          the body. Anything above zero leaves a white stripe under a coloured
-          band that is supposed to sit flush against the content.
+          the body. Odoo's default adds a stripe of air that the header does not
+          account for, which pushes the body down inside a fixed top margin.
         * **margin_bottom 20 mm** — room for the contact line and the page
           number (the footer was measured at 9.6 mm). Odoo 17 has no `footer_spacing` field, so the footer's own
           padding is 0 and the whole space is reserved here.
@@ -23,8 +25,8 @@
           table rounds down visibly.
 
         The side margins are 0 and the *content* carries 8 mm of padding: that
-        is what lets the letterhead's coloured band reach the edge of the paper.
-        A margin would stop it 8 mm short and leave two white strips.
+        is what lets the rules of the header and the table reach the edge of the
+        paper. A margin would stop them 8 mm short and leave two white strips.
     -->
     <data>
 

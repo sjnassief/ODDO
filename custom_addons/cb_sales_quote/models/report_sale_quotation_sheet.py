@@ -372,6 +372,7 @@ class ReportSaleQuotationSheet(models.AbstractModel):
             'validity': 'Valid until',
             'salesperson': 'Salesperson',
             'payment_terms': 'Payment terms',
+            'terms': 'Payment terms',
             'customer_ref': 'Customer ref.',
             # --- the columns, in the order they are printed -------------------
             'number': 'Item no.',
@@ -388,6 +389,7 @@ class ReportSaleQuotationSheet(models.AbstractModel):
             'total_after_vat': 'Total After VAT',
             'in_words': 'Amount in words',
             'notes': 'Notes',
+            'terms_heading': 'Payment terms',
             'signature': 'Signature & stamp',
             'customer_signature': 'Customer acceptance',
             'page': 'Page',
