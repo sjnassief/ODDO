@@ -186,6 +186,31 @@ class TestQuotationSheet(TransactionCase):
         # The fallback colours are what keep the band from being white on white.
         self.assertIn('#1F3864', html)
 
+    def test_report_is_bound_to_the_order_so_it_is_in_the_print_menu(self):
+        """A report the user cannot reach is a report that does not exist.
+
+        The Print menu is built from ``binding_model_id``; a report that renders
+        perfectly but is not bound to ``sale.order`` never appears there, which
+        is the most common way a report "does not show up".
+        """
+        report = self.env.ref('cb_sales_quote.action_report_quotation_sheet')
+        self.assertEqual(report.model, 'sale.order')
+        self.assertEqual(report.binding_model_id.model, 'sale.order')
+        self.assertEqual(report.binding_type, 'report')
+        self.assertEqual(report.report_type, 'qweb-pdf')
+
+        bindings = self.env['ir.actions.actions']._get_bindings('sale.order')
+        names = [item.get('name') for item in bindings.get('report', [])]
+        self.assertIn(report.name, names)
+
+    def test_the_form_has_a_print_button(self):
+        """One click from the quotation, without going through the Print menu."""
+        from lxml import etree
+        arch = self.env['sale.order'].get_views([(False, 'form')])['views']['form']['arch']
+        buttons = etree.fromstring(arch).xpath("//button[@string='Quotation Sheet']")
+        self.assertEqual(len(buttons), 1)
+        self.assertEqual(buttons[0].get('type'), 'action')
+
     def test_no_line_still_prints_the_sheet(self):
         order = self.env['sale.order'].create({'partner_id': self.partner.id})
         html = self._render(order)
