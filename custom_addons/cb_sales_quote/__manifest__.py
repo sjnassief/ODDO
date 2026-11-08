@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Sales Quotation Sheet',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.1.0',
     'summary': 'عرض سعر بشكل كتالوج: صورة الصنف والبراند والكمية والسعر والإجمالي — عربي/إنجليزي',
     'description': """
 CareerBook — Sales Quotation Sheet (ورقة عرض السعر)
