@@ -148,14 +148,48 @@ class TestQuotationSheet(TransactionCase):
         self.assertIn('data:image', self._render())
 
     def test_totals_come_from_the_order(self):
-        """The figures on the sheet are the order's own, not a re-computation."""
+        """The figures on the sheet are the order's own, not a re-computation.
+
+        The foot of the sheet states VAT **once**, in three named rows: the
+        untaxed value, the VAT on it, and the total after VAT. The percentage is
+        read from the tax records — a company on 15 % must never print "14 %".
+        """
         html = self._render()
-        self.assertIn('Grand total', html)
+        self.assertIn('Total untaxed Value', html)
+        self.assertIn('Vat Value', html)
+        self.assertIn('Total After VAT', html)
         # 2 × 13,950 = 27,900 · 1 × 13,950 − 5 % = 13,252.50 · total 41,152.50
         self.assertIn('27,900.00', html)
         self.assertIn('13,252.50', html)
         self.assertIn('{:,.2f}'.format(self.order.amount_total), html)
         self.assertIn('{:,.2f}'.format(self.order.amount_untaxed), html)
+
+    def test_columns_are_in_the_agreed_order(self):
+        """Item no · Description · Qty · UoM · Brand · Price · Total · Picture.
+
+        The order was given explicitly by the customer, so it is asserted
+        explicitly — a reordering that looks harmless in a diff is a different
+        document on paper.
+        """
+        import re
+        html = self._render()
+        head = html[html.index('<thead>'):html.index('</thead>')]
+        titles = [re.sub(r'<[^>]+>', '', cell).strip()
+                  for cell in re.findall(r'<th[^>]*>.*?</th>', head, re.S)]
+        self.assertEqual(titles, ['Item no.', 'Item Description', 'Quantity',
+                                  'Unit of measure', 'Brand', 'Price',
+                                  'Total Price', 'Picture'])
+
+    def test_a_line_discount_does_not_get_its_own_column(self):
+        """The discount column was removed; a discount still lowers the price.
+
+        The sheet must neither print a discount column nor hide the fact that
+        the customer is being charged less — the price on the line is already
+        the discounted one.
+        """
+        html = self._render()
+        self.assertNotIn('Discount', html)
+        self.assertNotIn('discount', html)
 
     def test_amounts_words_do_not_break_the_report(self):
         html = self._render()

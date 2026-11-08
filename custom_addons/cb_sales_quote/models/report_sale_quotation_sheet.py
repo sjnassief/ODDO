@@ -13,6 +13,7 @@ cannot disagree with the amounts on the invoice generated from the same order,
 whatever the fiscal position, the currency or the tax grouping.
 """
 
+import re
 from datetime import date, datetime
 
 from num2words import num2words
@@ -26,9 +27,6 @@ DESCRIPTION_LIMIT = 160
 
 #: Unit-of-measure names that are noise on a quotation sheet. Odoo's default
 #: unit is "Units", printing it next to every quantity adds a column of noise.
-UOM_NOISE = {'Units', 'Unit', 'وحدة', 'وحدات'}
-
-
 class ReportSaleQuotationSheet(models.AbstractModel):
     _name = 'report.cb_sales_quote.report_quotation_sheet'
     _description = 'Quotation sheet (catalogue layout)'
@@ -155,11 +153,12 @@ class ReportSaleQuotationSheet(models.AbstractModel):
                 'number': number,
                 'title': product.name if product else (line.name or ''),
                 'reference': product.default_code or '',
-                'uom': '' if uom in UOM_NOISE else uom,
+                'uom': uom,
                 'note': self._description_of(line, product),
                 'brand': line.brand_id.name if line.brand_id else '',
-                'discount': ('-%g%%' % line.discount) if line.discount else '',
                 'quantity': self._quantity(line),
+                # the unit price *before* tax: the VAT is stated once, on the
+                # totals block at the foot of the sheet, not per line
                 'price_unit': self._money(currency, line.price_unit),
                 'subtotal': self._money(currency, line.price_subtotal),
                 'image': line.cb_image_256,
@@ -210,49 +209,75 @@ class ReportSaleQuotationSheet(models.AbstractModel):
     # Totals
     # ------------------------------------------------------------------
     def _totals_of(self, doc):
-        """``tax_totals``, read with Odoo 17's own keys.
+        """The three figures at the foot of the sheet, already formatted.
 
         ``sale.order.tax_totals`` is the same dictionary the standard quotation
-        and the customer invoice render, and its shape is not obvious from the
-        docstring: ``_prepare_tax_totals`` returns ``amount_untaxed``,
-        ``amount_total``, ``subtotals`` and **``groups_by_subtotal``** (singular
-        "subtotal" in the key, while the docstring above it says the plural). The
-        older ``tax_amount_total`` key no longer exists. Reading the dict by the
-        names the template next to it uses — ``account.tax_groups_totals`` — is
-        what keeps this sheet and the invoice in agreement; guessing the names
-        gives a sheet that silently prints "no taxes" and a grand total that is
-        the untaxed amount.
+        and the customer invoice render, so these figures cannot disagree with
+        the invoice raised from the same order. Its shape is not obvious: the
+        amounts live under ``amount_untaxed`` / ``amount_total``, and the tax
+        rows under **``groups_by_subtotal``** (singular "subtotal" in the key,
+        while the docstring above it in Odoo says the plural). The older
+        ``tax_amount_total`` key no longer exists.
 
-        :return: ``{'subtotals': [...], 'taxes': [...], 'total': '...', …}``
-                 with every amount already formatted.
+        The sheet states VAT **once**, on this block — the lines carry the price
+        before tax, and this is where the tax is added on top of them:
+
+        ``untaxed``
+            "Total untaxed Value" — the sum of the lines.
+        ``vat``
+            "Vat Value 14 %" — the tax. The percentage is taken from the tax
+            records, never written into the template: a company on 15 % must not
+            print a sheet that claims 14 %.
+        ``total``
+            "Total After VAT 14 %" — untaxed + VAT, which is the order's own
+            total.
+
+        :return: ``{'untaxed': str, 'vat': str, 'total': str,
+                    'vat_rate': str, 'has_vat': bool}``
         """
         doc.ensure_one()
         currency = doc.currency_id
         totals = doc.tax_totals or {}
-        if not totals:
-            # A database where the taxes were deleted: print the untaxed amount
-            # rather than an empty totals block.
-            return {
-                'subtotals': [{'name': _('Subtotal'),
-                               'amount': self._money(currency, doc.amount_untaxed)}],
-                'taxes': [],
-                'total': self._money(currency, doc.amount_total),
-                'has_taxes': False,
-                'currency': currency,
-            }
-        taxes = self._flatten_taxes(totals, currency)
+        taxes = self._flatten_taxes(totals, currency) if totals else []
+
+        untaxed = totals.get('amount_untaxed', doc.amount_untaxed) if totals \
+            else doc.amount_untaxed
+        total = totals.get('amount_total', doc.amount_total) if totals \
+            else doc.amount_total
+        vat = total - untaxed
         return {
-            'subtotals': [{
-                'name': _('Subtotal'),
-                'amount': self._money(currency, totals.get('amount_untaxed',
-                                                           doc.amount_untaxed)),
-            }],
-            'taxes': taxes,
-            'total': self._money(currency, totals.get('amount_total',
-                                                      doc.amount_total)),
-            'has_taxes': bool(taxes),
-            'currency': currency,
+            'untaxed': self._money(currency, untaxed),
+            'vat': self._money(currency, vat),
+            'total': self._money(currency, total),
+            'vat_rate': self._vat_rate(taxes),
+            'has_vat': bool(taxes),
         }
+
+    @api.model
+    def _vat_rate(self, taxes):
+        """The tax percentage as a string, read from the tax groups.
+
+        A single group ("VAT 15 %") gives ``'15'``. Two groups at different
+        rates give a range (``'14, 15'``) rather than a plausible-looking lie,
+        because the totals row must not claim one rate when the order carries
+        two. With no tax at all it returns ``''`` and the template drops the
+        percentage instead of printing "14 %" over a sheet that has no VAT.
+
+        Odoo formats the group amount but not the rate, so the rate is recovered
+        from the group's own label (``tax_group_name``, e.g. "VAT 15%"), which is
+        the one place the number survives into ``tax_totals``.
+        """
+        rates = []
+        for label in taxes:
+            rates.extend(re.findall(r'(\d+(?:\.\d+)?)\s*%', label.get('name') or ''))
+        if not rates:
+            return ''
+        # de-duplicate, keep the order Odoo gave them in
+        seen = []
+        for rate in rates:
+            if rate not in seen:
+                seen.append(rate)
+        return ', '.join(seen)
 
     @api.model
     def _flatten_taxes(self, totals, currency, lang_code=False):
@@ -347,16 +372,19 @@ class ReportSaleQuotationSheet(models.AbstractModel):
             'salesperson': 'Salesperson',
             'payment_terms': 'Payment terms',
             'customer_ref': 'Customer ref.',
-            'item': 'Item',
+            # --- the columns, in the order they are printed -------------------
+            'number': 'Item no.',
+            'item': 'Item Description',
+            'quantity': 'Quantity',
+            'uom': 'Unit of measure',
             'brand': 'Brand',
-            'quantity': 'Qty',
-            'unit_price': 'Unit price',
-            'total': 'Total',
-            'currency': 'Currency',
+            'unit_price': 'Price',
+            'total': 'Total Price',
             'picture': 'Picture',
-            'number': '#',
-            'subtotal': 'Subtotal',
-            'grand_total': 'Grand total',
+            # --- the foot of the sheet ---------------------------------------
+            'total_untaxed': 'Total untaxed Value',
+            'vat_value': 'Vat Value',
+            'total_after_vat': 'Total After VAT',
             'in_words': 'Amount in words',
             'notes': 'Notes',
             'signature': 'Signature & stamp',
@@ -367,6 +395,7 @@ class ReportSaleQuotationSheet(models.AbstractModel):
             'phone': 'Phone',
             'email': 'E-mail',
             'website': 'Website',
+            'currency': 'Currency',
             'empty': 'No line on this quotation.',
             'thank_you': 'Thank you for your business.',
         }
