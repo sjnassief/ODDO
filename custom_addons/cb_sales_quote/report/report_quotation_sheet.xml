@@ -239,21 +239,39 @@
 
                         <!-- ========== the lines ========== -->
                         <table style="width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 6mm;">
+                            <!-- The percentages have to be re-normalised when an
+                                 optional column is dropped, otherwise the table
+                                 only fills 78 % of the page and stops in mid air:
+                                 the picture column off leaves a 22 % notch on the
+                                 right, and a printer reads that as a broken
+                                 layout rather than as a narrow table.
+
+                                 With everything printed: 9 / 27 / 8 / 8 / 10 / 13
+                                 / 13 / 12. Without the picture column the other
+                                 seven are scaled by 100/88; without the brand the
+                                 remaining seven by 100/90; without both, the six
+                                 by 100/78. Rounded to whole numbers, and the
+                                 description column absorbs the rounding so the
+                                 row always adds up to exactly 100. -->
+                            <t t-set="cols" t-value="[9, 27, 8, 8] + ([10] if with_brand else []) + [13, 13] + ([12] if with_images else [])"/>
+                            <t t-set="col_total" t-value="sum(cols)"/>
+                            <t t-set="col_pct" t-value="[int(round(c * 100.0 / col_total)) for c in cols]"/>
+                            <t t-set="col_fix" t-value="100 - sum(col_pct)"/>
                             <colgroup>
-                                <col style="width: 9%;"/>
-                                <col style="width: 27%;"/>
-                                <col style="width: 8%;"/>
-                                <col style="width: 8%;"/>
-                                <col t-if="with_brand" style="width: 10%;"/>
-                                <col style="width: 13%;"/>
-                                <col style="width: 13%;"/>
-                                <col t-if="with_images" style="width: 12%;"/>
+                                <col t-attf-style="width: {{ col_pct[0] }}%;"/>
+                                <col t-attf-style="width: {{ col_pct[1] + col_fix }}%;"/>
+                                <col t-attf-style="width: {{ col_pct[2] }}%;"/>
+                                <col t-attf-style="width: {{ col_pct[3] }}%;"/>
+                                <col t-if="with_brand" t-attf-style="width: {{ col_pct[4] }}%;"/>
+                                <col t-attf-style="width: {{ col_pct[4 if not with_brand else 5] }}%;"/>
+                                <col t-attf-style="width: {{ col_pct[5 if not with_brand else 6] }}%;"/>
+                                <col t-if="with_images" t-attf-style="width: {{ col_pct[len(col_pct) - 1] }}%;"/>
                             </colgroup>
                             <thead>
                                 <tr>
                                     <th t-attf-style="width: 9%; background-color: #f3f4f6; color: #111827; font-size: 10.5px; font-weight: bold; vertical-align: middle; padding: 2.6mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db;"
                                         t-out="lbl['number']">Item no.</th>
-                                    <th t-attf-style="width: 27%; background-color: #f3f4f6; color: #111827; font-size: 10.5px; font-weight: bold; vertical-align: middle; padding: 2.6mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db;"
+                                    <th t-attf-style="background-color: #f3f4f6; color: #111827; font-size: 10.5px; font-weight: bold; vertical-align: middle; padding: 2.6mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db;"
                                         t-out="lbl['item']">Item Description</th>
                                     <th t-attf-style="width: 8%; background-color: #f3f4f6; color: #111827; font-size: 10.5px; font-weight: bold; vertical-align: middle; padding: 2.6mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db;"
                                         t-out="lbl['quantity']">Quantity</th>

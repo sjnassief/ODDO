@@ -33,6 +33,10 @@ class TestQuotationSheet(TransactionCase):
             'cb_quote_show_images': True,
             'cb_quote_show_brand': True,
             'cb_quote_tagline': 'Welding equipment',
+            # the terms block is conditional on the company having notes, so a
+            # test that asserts the heading is there must not depend on whether
+            # the database it runs on happens to have them filled in
+            'cb_quote_note': '<p>Warranty: 12 months. Delivery: 5 days.</p>',
         })
         cls.partner = cls.env['res.partner'].create({
             'name': 'شركة النيل للحديد',
@@ -198,6 +202,34 @@ class TestQuotationSheet(TransactionCase):
         self.assertEqual(len(widths), 8, "one <col> per printed column")
         self.assertEqual(sum(int(w) for w in widths), 100,
                          "the eight columns must fill exactly one page width")
+
+    def test_the_table_still_fills_the_page_when_a_column_is_dropped(self):
+        """Dropping the brand or the picture must not leave a notch on the right.
+
+        The eight widths are written for the eight column case. With the picture
+        column switched off the table only reached 78 % of the page width and
+        stopped in mid air, which a printer reads as a broken layout rather than
+        as a narrow table. The percentages are re-normalised in the template, so
+        every combination has to add up to 100.
+        """
+        import re
+
+        def widths():
+            html = self._render()
+            group = re.search(r'<colgroup>(.*?)</colgroup>', html, re.S)
+            self.assertIsNotNone(group, "the line table has no colgroup")
+            return [int(w) for w in re.findall(r'width:\s*(\d+)%', group.group(1))]
+
+        for brand in (True, False):
+            for images in (True, False):
+                self.company.write({'cb_quote_show_brand': brand,
+                                    'cb_quote_show_images': images})
+                found = widths()
+                self.assertEqual(len(found), 6 + brand + images,
+                                 "one <col> per printed column")
+                self.assertEqual(sum(found), 100,
+                                 "brand=%s images=%s must still fill the page"
+                                 % (brand, images))
 
     def test_the_sheet_is_plain_not_a_poster(self):
         """The look is Odoo's own detail block: white page, thin rules.

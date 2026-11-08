@@ -204,3 +204,10 @@ with no lines, and a company with no logo, colours or address at all.
   `<th>` holding only a percentage has no preferred width, so all eight columns
   come out equal and "Unit of measure" wraps onto two lines while "Picture"
   floats wide.
+* **The `<col>` percentages are computed, not typed.** They are written for the
+  eight-column case, and dropping the picture column used to leave the table
+  filling only 78 % of the page — a notch on the right that a customer reads as
+  a broken layout, not as a narrow table. The template scales the remaining
+  columns by `100 / sum`, rounds, and lets the description column absorb the
+  rounding, so every combination (8, 7 or 6 columns) adds up to exactly 100.
+  Four combinations are asserted in the tests.
