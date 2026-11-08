@@ -54,18 +54,24 @@ the page is loaded**. After installing or upgrading this module:
 
 | Area | Content |
 | --- | --- |
-| Letterhead | Company logo, name, tagline on a solid colour band; the document title in the centre; quotation number, date and validity on the right — all read from **Settings → Companies** |
+| Letterhead | A white sheet, not a poster: company logo, name and tagline on the left, the document title with the quotation number, date and validity on the right, and one thin rule under the whole line — all read from **Settings → Companies** |
 | Parties | Two ruled columns — **Bill to** (customer name, address, tax ID, phone, e-mail) and **Sale Information** (customer ref., salesperson, payment terms, date, validity, currency) |
 | Lines table | **Item no.**, **Item Description** (name, internal reference, short description), **Quantity**, **Unit of measure**, **Brand**, **Price** (before tax), **Total Price**, **Picture** — in that order |
 | Sections | A `line_section` of the order prints as a full-width band, so the catalogue keeps the grouping the salesperson used |
 | Words | The total spelled out, full width, directly under the lines |
-| Notes | The company's sheet notes on the left, the totals on the right |
-| Totals | Three rows: **Total untaxed Value**, **Vat Value NN %**, **Total After VAT NN %** |
+| Totals | Right aligned under the table, in three rows: **Total untaxed Value**, **Vat Value NN %**, **Total After VAT NN %** |
+| Payment terms | The company's sheet notes, as a plain bold heading with the text under it, spanning the page |
 | Signatures | Two ruled signature boxes, pinned to the foot of the page |
 
-The body type is 10.5–15 px (was 8–9.5 px, which is unreadable in print) and
-data rows carry 5 mm of vertical padding, so a one-line quotation still reads as
-a table rather than a strip of text in a corner.
+The body type is 10.5–15 px (8–9.5 px is unreadable in print) and data rows
+carry 3.2 mm of vertical padding, so a one-line quotation still reads as a table
+rather than a strip of text in a corner.
+
+The layout is deliberately plain, in the style of Odoo's own quotation block:
+white page, one bold section heading with a grey rule under it, a light grey
+table header, hairline row separators, and no boxes, no colour bands and no drop
+shadows. The only heavy rule on the page underlines the total after VAT, because
+that is the number the customer looks for.
 
 ### What adapts by itself
 
@@ -95,6 +101,17 @@ read from **Settings → Companies → *your company***, so a second company pri
 its own letterhead from the same database. When a company has no colour set the
 module falls back to a navy/red pair (`#1F3864` / `#C00000`) that stays legible
 on white.
+
+### Page fit
+
+The sheet is measured, not guessed. A4 is 297 mm, and the paper format takes
+30 mm at the top and 20 mm at the bottom, which leaves 247 mm. Measured in a
+real Chromium print render: a one-line quotation is ~200 mm, every further line
+adds ~13.5 mm, and the signature strip is pushed towards the foot of the page by
+a spacer of `34 - 14 x (lines - 1)` mm, floored at zero. One to three lines
+therefore land at ~238 mm and four lines or more carry no spacer at all, so an
+ordinary quotation prints on **one** page. If you change the type size or the
+row padding, re-measure before trusting those two numbers.
 
 ### Brand
 
@@ -174,6 +191,16 @@ with no lines, and a company with no logo, colours or address at all.
   `div.header` / `div.footer` as separate documents for wkhtmltopdf, so they
   never see the `<style>` block of the body — a class-based letterhead prints as
   unstyled black text. Do not "clean this up" into CSS classes.
-* The paper format (`A4`, top margin 28 mm, sides 0) exists because wkhtmltopdf
-  paints the header **inside** the top margin; the band carries its own 8 mm of
-  padding so the colour reaches the paper edge.
+* The paper format is `A4`, top margin 30 mm, bottom 20 mm, sides 0. wkhtmltopdf
+  paints `div.header` **inside** the top margin, so the header owns that 30 mm:
+  it is 27.7 mm tall as measured, which leaves ~2 mm of slack. Never let the
+  header fill its margin — at exactly 30 mm there is no slack at all, and the
+  last line of the header lands on top of the first row of the table. The side
+  padding is carried by the body instead of by the page, so the rules can reach
+  the paper edge without the text running off it.
+* The line table uses a `<colgroup>`, not a `width` on each `<th>`. Typing the
+  percentage on the header cell and switching on `table-layout: fixed` does
+  nothing: a fixed layout takes its column widths from the *first* row, and a
+  `<th>` holding only a percentage has no preferred width, so all eight columns
+  come out equal and "Unit of measure" wraps onto two lines while "Picture"
+  floats wide.
