@@ -368,6 +368,11 @@ msgid "Quotation Sheet (catalogue)"
 msgstr "عرض سعر (شكل كتالوج)"
 
 #. module: cb_sales_quote
+#: model_terms:ir.ui.view,arch_db:cb_sales_quote.sale_order_form_view_inherit_cb_quote_button
+msgid "Quotation Sheet"
+msgstr "عرض السعر (كتالوج)"
+
+#. module: cb_sales_quote
 #: model_terms:ir.ui.view,arch_db:cb_sales_quote.res_config_settings_view_form_cb_quote
 msgid "Quotation sheet"
 msgstr "ورقة عرض السعر"

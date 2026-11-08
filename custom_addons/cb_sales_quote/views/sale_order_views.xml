@@ -11,6 +11,36 @@
     -->
     <data>
 
+        <!--
+            A button on the quotation itself.
+
+            The report is bound to ``sale.order``, so it is already in the
+            *Print* menu — but the Print menu only re-reads the bindings when
+            the web client is reloaded, and a report the user cannot find is a
+            report that does not exist. The button is one click, it prints the
+            open quotation, and it does not depend on that cache.
+        -->
+        <record id="sale_order_form_view_inherit_cb_quote_button" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.cb.sales.quote.button</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="priority">50</field>
+            <field name="arch" type="xml">
+                <!-- The print button sits next to *Send by Email*, and is
+                     hidden on a new unsaved quotation because a report of
+                     ``New`` is not a document anybody wants. -->
+                <xpath expr="//header/button[@name='action_quotation_send']" position="before">
+                    <button name="%(action_report_quotation_sheet)d"
+                            string="Quotation Sheet"
+                            type="action"
+                            class="btn-secondary"
+                            icon="fa-print"
+                            groups="sales_team.group_sale_salesman"
+                            invisible="id == False"/>
+                </xpath>
+            </field>
+        </record>
+
         <record id="sale_order_form_view_inherit_cb_quote" model="ir.ui.view">
             <field name="name">sale.order.form.inherit.cb.sales.quote</field>
             <field name="model">sale.order</field>

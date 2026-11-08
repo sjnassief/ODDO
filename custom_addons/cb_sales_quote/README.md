@@ -9,12 +9,42 @@ It sits next to Odoo's own **Quotation / Order** report. Both are bound to
 `sale.order`, so both appear in the same Print menu; nothing standard is
 modified or replaced.
 
-```
-Sales → Orders → Quotations → open a quotation → Print → Quotation Sheet (catalogue)
-```
+There are **three** ways to reach it, because the first one is the only one
+people look for and it is the one that is easiest to miss:
 
-The same sheet is available from the quotation's *Print* button in form view and
-from the *Print* action of the list view.
+1. **The button in the quotation form** — open a quotation; *Quotation Sheet*
+   sits in the header, next to *Send by Email*. One click, no menu.
+2. **The ⚙ Action menu** on an open quotation, or the *Print* entry of the
+   *Action* dropdown in the quotations list — the item is called
+   **Quotation Sheet (catalogue)**.
+3. **A plain URL**, which needs no menu at all and proves the module is
+   installed:
+
+   ```
+   http://YOUR-SERVER/report/html/cb_sales_quote.report_quotation_sheet/ORDER_ID
+   ```
+
+   (`/report/pdf/…` gives the PDF; `ORDER_ID` is the number in the quotation's
+   URL, `/odoo/sales/ORDER_ID`.)
+
+### The report is not in the menu / the label did not change
+
+The *Print* menu is built from the bindings Odoo sends to the web client **when
+the page is loaded**. After installing or upgrading this module:
+
+1. **Reload the browser with Ctrl+Shift+R** (not F5). A stale client keeps the
+   old menu — this is the usual cause.
+2. Check the module is really installed: **Apps → search "Sales Quotation
+   Sheet"** must show *Installed*. Installing the *App* from the list and then
+   pressing *Upgrade* (`-u cb_sales_quote`) are not the same thing: an upgrade is
+   what loads new views and a new menu entry.
+3. Confirm the report exists: **Settings → Technical → Reports → Reports**,
+   search `cb_sales_quote`. The record is *Quotation Sheet (catalogue)* bound to
+   *Sale Order*. If it is there, the report is installed and only the client
+   cache is stale.
+4. Still nothing? The report is bound without a group, so a user who can read
+   `sale.order` can print it. If that user cannot, the problem is the module
+   state, not the permissions.
 
 ![Page 1](static/description/sheet-page-1.png)
 
