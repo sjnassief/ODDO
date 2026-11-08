@@ -16,6 +16,8 @@ Sales → Orders → Quotations → open a quotation → Print → Quotation She
 The same sheet is available from the quotation's *Print* button in form view and
 from the *Print* action of the list view.
 
+![Page 1](static/description/sheet-page-1.png)
+
 ---
 
 ## What is on the sheet
