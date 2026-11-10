@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_cb_user_cap" model="ir.ui.view">
+        <field name="name">res.company.form.user.cap</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Users" name="cb_user_cap">
+                    <group>
+                        <group string="Creation limit">
+                            <field name="cb_user_cap"/>
+                            <field name="cb_user_count"/>
+                        </group>
+                    </group>
+                    <div class="text-muted" colspan="2">
+                        Members of <b>Create Users (limited)</b> can create
+                        users until this number is reached, and then are asked
+                        to report to the administration. Administrators
+                        (Access Rights or Settings) are never limited.
+                        Set the limit to 0 to remove it.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
