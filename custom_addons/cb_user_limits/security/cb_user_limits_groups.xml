@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==================================================================
+         Who may create users.
+
+         `base.group_erp_manager` ("Access Rights") is the group Odoo itself
+         requires before it will let anybody create a user. That group is also
+         what lets you edit groups, which is an escalation to administrator.
+         This group therefore does *not* imply it: it carries access rights on
+         a handful of models (see ir.model.access.csv) plus the Users menu, and
+         nothing else.
+
+         They also get the HR and expense groups asked for:
+           * hr.group_hr_user          - open, add and edit employees
+           * hr_expense.group_hr_expense_manager - full expense access:
+             create, edit, approve, post the accounting entries
+         ================================================================== -->
+    <record id="group_user_creator" model="res.groups">
+        <field name="name">Create Users (limited)</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+        <field name="comment">May create users up to the company's user cap. Cannot hand out Settings or Access Rights, and cannot change the cap.</field>
+        <field name="implied_ids" eval="[
+            (4, ref('base.group_user')),
+            (4, ref('hr.group_hr_user')),
+            (4, ref('hr_expense.group_hr_expense_manager')),
+        ]"/>
+    </record>
+</odoo>

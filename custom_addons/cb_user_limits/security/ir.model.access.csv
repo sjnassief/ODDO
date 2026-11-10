@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_res_partner_cb_user_creator,res.partner create for user creators,base.model_res_partner,cb_user_limits.group_user_creator,1,0,1,0
+access_res_users_cb_user_creator,res.users write for user creators,base.model_res_users,cb_user_limits.group_user_creator,1,1,1,0
