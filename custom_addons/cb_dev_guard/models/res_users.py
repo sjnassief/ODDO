@@ -42,6 +42,17 @@ from .cb_tech_admin import (
 
 _logger = logging.getLogger(__name__)
 
+#: The domain that keeps the technical administrator out of a list of users.
+HIDE_TECH_ADMIN_DOMAIN = [('login', 'not ilike', TECH_ADMIN_LOGIN)]
+
+#: Context keys that mean "this is a list of users, hide it". The keys are
+#: Odoo's own (``active_test`` style flags and the ones the web client sets on
+#: a search), not a private convention: a caller reads a user without setting
+#: any of them, and a list always sets one.
+QUIET_CONTEXT_KEYS = (
+    'cb_hide_tech_admin',   # set by the Users action, see views/res_users_views.xml
+)
+
 LOGIN_LOCKED = (
     "CareerBook security\n"
     "The login of the technical administrator cannot be changed from the "
@@ -217,3 +228,73 @@ class ResUsers(models.Model):
         if not self.env.su and self._cb_tech_admin_records():
             raise AccessError(DELETE_LOCKED)
         return super().unlink()
+
+    # ------------------------------------------------------------------
+    # The account is readable, but it is not in anybody's list (17.0.2.1.0)
+    # ------------------------------------------------------------------
+    @api.model
+    def _cb_hide_tech_admin_from_lists(self):
+        """Whether the technical administrator should be left out right now.
+
+        True for every *non-technical* user in a context that asks for a list
+        of users. False inside the code paths that read *a* user: the avatar of
+        an employee, the activity on an expense report, ``create_uid``. Those
+        go through ``browse`` / ``read`` and must keep working — that is what
+        the read bit of the record rule broke.
+        """
+        if self.env.su or is_tech_admin(self.env):
+            return False
+        return any(self.env.context.get(key) for key in QUIET_CONTEXT_KEYS)
+
+    # The decorators below follow ``base`` exactly, and that matters:
+    # ``call_kw`` dispatches an ``@api.model`` method with the recordset as
+    # ``self`` and the arguments as the client sent them, and a *plain* one by
+    # taking ``args[0]`` as ids. Drop the decorator and the web client's
+    # ``domain`` becomes a list of ids, and the call fails with
+    # "missing 1 required positional argument: 'domain'".
+    def search(self, domain, offset=0, limit=None, order=None):
+        """The list itself, for everything that does not go through a read.
+
+        ``web_search_read`` is the web client's path, but a list can also be
+        built from ``search`` — the Settings page's user count, an export, a
+        server action — and the account has to stay out of all of them.
+        ``browse`` and ``read`` are untouched, so a row that *points* at the
+        account still resolves.
+        """
+        if self._cb_hide_tech_admin_from_lists():
+            domain = list(domain or []) + HIDE_TECH_ADMIN_DOMAIN
+        return super().search(domain, offset=offset, limit=limit, order=order)
+
+    @api.model
+    def web_search_read(self, domain, specification, offset=0, limit=None,
+                        order=None, count_limit=None):
+        """Keep the account out of the Settings → Users list, and its count."""
+        if self._cb_hide_tech_admin_from_lists():
+            domain = list(domain or []) + HIDE_TECH_ADMIN_DOMAIN
+        return super().web_search_read(
+            domain, specification, offset=offset, limit=limit, order=order,
+            count_limit=count_limit)
+
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
+        if self._cb_hide_tech_admin_from_lists():
+            args = list(args or []) + HIDE_TECH_ADMIN_DOMAIN
+        return super().name_search(name, args=args, operator=operator, limit=limit)
+
+    @api.model
+    def search_read(self, domain=None, fields=None, offset=0, limit=None,
+                    order=None):
+        """Cover the call that does not go through ``web_search_read``."""
+        if self._cb_hide_tech_admin_from_lists():
+            domain = list(domain or []) + HIDE_TECH_ADMIN_DOMAIN
+        return super().search_read(
+            domain=domain, fields=fields, offset=offset, limit=limit, order=order)
+
+    @api.model
+    def search_count(self, domain, limit=None):
+        # ``domain``, not ``args``: the keyword is used by callers and by
+        # ``_search``'s callers, and a wrong parameter name fails at runtime
+        # rather than at import time.
+        if self._cb_hide_tech_admin_from_lists():
+            domain = list(domain or []) + HIDE_TECH_ADMIN_DOMAIN
+        return super().search_count(domain, limit=limit)

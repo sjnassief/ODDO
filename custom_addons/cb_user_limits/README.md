@@ -21,6 +21,32 @@ The upgrade log says which accounts it found, or the exact next step when it
 found none. Adding somebody else is a tick in **Settings → Users → Access
 Rights**.
 
+### Why the group alone was not enough (17.0.2.1.0)
+
+The group above grants the expense *access rights*, but the screen still opened
+broken for an administrator:
+
+```
+Access Error
+Sorry, Mariam (id=6) doesn't have 'read' access to: - User (res.users)
+```
+
+Two different causes, both in `cb_dev_guard` rather than here:
+
+1. **The menu.** *Expenses → Expense Reports* is declared for
+   `account.group_account_user` and `hr_expense.group_hr_expense_team_approver`.
+   An administrator holds neither, so the section was empty. Fixed by the
+   **Expenses for Administrators** group in `cb_dev_guard`, which implies the
+   three standard groups the section needs; it is granted to `mariam`, `efraim`
+   / `ephraim` at every server start, and to *every* Settings administrator
+   when the parameter `cb_dev_guard.expenses_every_admin` is `1`.
+2. **The user behind the row.** The record rule that hides the technical
+   administrator (`me@shadyjad.com`) was enforcing on **read**, so any list that
+   draws the user of a row — the activity on an expense report, the avatar of a
+   salesperson — failed with the message above, on a screen where that account
+   is not even shown. The rule now only enforces on write/unlink, and the
+   account is kept out of the users list with the flag the *Users* action sets.
+
 ## The limit
 
 **Settings → Companies → *your company* → Users** holds two numbers:

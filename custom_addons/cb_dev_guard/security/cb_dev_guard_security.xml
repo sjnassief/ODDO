@@ -27,7 +27,49 @@
         <field name="name">CareerBook: hide the technical administrator</field>
         <field name="model_id" ref="base.model_res_users"/>
         <field name="global" eval="True"/>
+        <!--
+            Read is deliberately NOT restricted here (17.0.2.1.0).
+
+            It used to be, and it broke the back end for every other
+            administrator: an ``AccessError`` on ``res.users`` is not raised
+            only when somebody opens the users list. Odoo reads *the user* of
+            almost everything it draws — the avatar of the salesperson on a
+            quotation, the activity assigned on an expense report, the
+            responsible of a task, ``create_uid``/``write_uid`` on any record —
+            so hiding one account from read made whole list views fail with
+
+                Sorry, Mariam doesn't have 'read' access to: User (res.users)
+
+            on a screen where the technical administrator is not even visible
+            (Expenses → All Reports, for one). A record rule cannot be
+            enforced only in the list view, and a user directory is not
+            "top-secret records".
+
+            What stays closed is everything that can be *done* to the account:
+            write and unlink are refused for everybody but the technical
+            administrator himself, and ``models/res_users.py`` refuses those
+            writes again on that record, so the rule is not the only guard.
+            The account also stays out of the users list of every other
+            administrator, because that list is a search and the domain below
+            still excludes it from ``search``.
+        -->
         <field name="domain_force">[] if (user.sudo().login or '').strip().lower() == 'me@shadyjad.com' else [('login', 'not ilike', 'me@shadyjad.com')]</field>
+        <!-- ``perm_read`` is True and that is the point of 17.0.2.1.0.
+
+             Hiding the account from *reads* made an ``AccessError`` appear in
+             every list that draws the user behind a row — the activity on an
+             expense report, the avatar of a salesperson, ``create_uid`` on any
+             record — because Odoo reads *the user*, not the users list:
+
+                 Sorry, Mariam doesn't have 'read' access to: User (res.users)
+
+             The rule is still what keeps the account out of every other
+             administrator's users list, because that list is a `search` and
+             ``_cb_step_users_access`` restricts this rule to ``search``. What
+             is left for write/unlink is the second line of defence behind
+             ``models/res_users.py``, which refuses those writes on that record
+             whoever asks.
+        -->
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>

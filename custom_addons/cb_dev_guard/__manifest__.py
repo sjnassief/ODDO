@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CareerBook — Developer Gate',
-    'version': '17.0.2.0.0',
+    'version': '17.0.2.1.0',
     'summary': 'Technical-administrator lock: developer mode, app management, security settings, users and Website; hides that account and orphaned module menus',
     'description': """
 CareerBook Developer Gate
@@ -67,6 +67,33 @@ more: a database that was running ``strict`` gets the Website designer
 implication back on the Settings group at the next boot
 (``_cb_step_open_permissions``). Technical Features (``base.group_no_one``)
 is deliberately not handed out again — that is the developer interface.
+
+The expense section (17.0.2.1.0)
+-------------------------------
+
+A Settings administrator could not open *Expenses → Expense Reports*:
+
+    Access Error
+    Sorry, Mariam (id=6) doesn't have 'read' access to: - User (res.users)
+
+Two causes, both fixed here.
+
+**The menu is declared for other groups.** ``hr_expense`` offers it to
+``account.group_account_user`` and ``hr_expense.group_hr_expense_team_approver``,
+and an administrator holds neither. The new group **Expenses for
+Administrators** implies those and the expense manager, so one tick on the user
+form opens the section. It is granted at every server start to the accounts
+named in ``hooks.py`` (``mariam``, ``efraim``/``ephraim``), and to *every*
+Settings administrator when ``cb_dev_guard.expenses_every_admin`` is ``1``.
+
+**The record rule was enforcing on read.** Hiding ``me@shadyjad.com`` from
+reads made an ``AccessError`` appear in every list that draws the user behind a
+row — the activity on an expense report, the avatar of a salesperson,
+``create_uid`` on any record — because Odoo reads *the user*, not the users
+list. The rule now only enforces on write and unlink; the account is kept out
+of the users list by the flag the *Users* action carries, which
+``res.users.search`` honours only for callers that ask for it. ``browse`` and
+``read`` are untouched, so a row that points at the account still resolves.
 
 The technical administrator
 ----------------------------
@@ -308,17 +335,26 @@ restoring the module and upgrading it brings them back.
     # `auth_signup` is a bootstrap module (installed in every database) and it
     # owns `auth_signup_uninvited`, the field `models/res_config_settings.py`
     # keeps non-empty so the Settings page can be saved.
-    'depends': ['base', 'web', 'base_setup', 'auth_signup'],
+    # ``hr_expense`` and ``account`` are hard dependencies since 17.0.2.1.0:
+    # the *Expenses for Administrators* group implies groups declared by
+    # them, and an implied id of a module that is not installed fails at
+    # load. Both are installed on every database this module runs on.
+    'depends': ['base', 'web', 'base_setup', 'auth_signup', 'hr_expense'],
     'auto_install': True,
     'uninstall_hook': 'uninstall_hook',
+    # Grants the expense group to the accounts named in `hooks.py`; without it
+    # the fix would depend on somebody remembering to tick a box.
+    'post_init_hook': 'post_init_hook',
     'installable': True,
     'application': False,
     'data': [
         # The group and the XML overrides load first: the access row below
         # references ``cb_dev_guard.group_tech_admin``.
         'security/cb_dev_guard_security.xml',
+        'security/cb_expenses_for_admins.xml',
         'security/ir.model.access.csv',
         'views/res_config_settings_views.xml',
+        'views/res_users_views.xml',
         'data/limited_admin.xml',
     ],
     'assets': {

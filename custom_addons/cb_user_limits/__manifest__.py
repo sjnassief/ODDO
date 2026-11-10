@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'User Creation Limit',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.1.0',
     'summary': 'Let named staff create users up to a limit, without giving them Settings',
     'description': """
 User Creation Limit
