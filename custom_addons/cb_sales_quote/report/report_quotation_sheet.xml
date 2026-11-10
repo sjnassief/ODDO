@@ -258,7 +258,7 @@
                                  by 100/78. Rounded to whole numbers, and the
                                  description column absorbs the rounding so the
                                  row always adds up to exactly 100. -->
-                            <t t-set="cols" t-value="[9, 24, 8, 10] + ([10] if with_brand else []) + [13, 14] + ([12] if with_images else [])"/>
+                            <t t-set="cols" t-value="[9, 19, 8, 10] + ([10] if with_brand else []) + [13, 14] + ([17] if with_images else [])"/>
                             <t t-set="col_total" t-value="sum(cols)"/>
                             <t t-set="col_pct" t-value="[int(round(c * 100.0 / col_total)) for c in cols]"/>
                             <t t-set="col_fix" t-value="100 - sum(col_pct)"/>
@@ -274,23 +274,23 @@
                             </colgroup>
                             <thead>
                                 <tr>
-                                    <th t-attf-style="width: 9%; background-color: #f3f4f6; color: #111827; font-size: 11px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
+                                    <th t-attf-style="width: 9%; background-color: #f3f4f6; color: #111827; font-size: 12px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
                                         t-out="lbl['number']">Item no.</th>
-                                    <th t-attf-style="background-color: #f3f4f6; color: #111827; font-size: 11px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: left;"
+                                    <th t-attf-style="background-color: #f3f4f6; color: #111827; font-size: 12px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: left;"
                                         t-out="lbl['item']">Item Description</th>
-                                    <th t-attf-style="width: 8%; background-color: #f3f4f6; color: #111827; font-size: 11px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
+                                    <th t-attf-style="width: 8%; background-color: #f3f4f6; color: #111827; font-size: 12px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
                                         t-out="lbl['quantity']">Quantity</th>
-                                    <th t-attf-style="width: 8%; background-color: #f3f4f6; color: #111827; font-size: 11px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
+                                    <th t-attf-style="width: 8%; background-color: #f3f4f6; color: #111827; font-size: 12px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
                                         t-out="lbl['uom']">Unit of measure</th>
                                     <th t-if="with_brand"
-                                        t-attf-style="width: 10%; background-color: #f3f4f6; color: #111827; font-size: 11px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
+                                        t-attf-style="width: 10%; background-color: #f3f4f6; color: #111827; font-size: 12px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
                                         t-out="lbl['brand']">Brand</th>
-                                    <th t-attf-style="width: 13%; background-color: #f3f4f6; color: #111827; font-size: 11px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: right;"
+                                    <th t-attf-style="width: 13%; background-color: #f3f4f6; color: #111827; font-size: 12px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: right;"
                                         t-out="lbl['unit_price']">Price</th>
-                                    <th t-attf-style="width: 13%; background-color: #f3f4f6; color: #111827; font-size: 11px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: right;"
+                                    <th t-attf-style="width: 13%; background-color: #f3f4f6; color: #111827; font-size: 12px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: right;"
                                         t-out="lbl['total']">Total Price</th>
                                     <th t-if="with_images"
-                                        t-attf-style="width: 12%; background-color: #f3f4f6; color: #111827; font-size: 11px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
+                                        t-attf-style="width: 12%; background-color: #f3f4f6; color: #111827; font-size: 12px; font-weight: bold; vertical-align: middle; padding: 2.8mm 2mm; border: 0; border-bottom: 1.5px solid #d1d5db; text-align: center;"
                                         t-out="lbl['picture']">Picture</th>
                                 </tr>
                             </thead>
@@ -308,32 +308,32 @@
                                             t-out="row['title']"/>
                                     </tr>
                                     <tr t-if="row['kind'] == 'product'">
-                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: center; color: #4b5563; font-size: 11.5px;"
+                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: center; color: #4b5563; font-size: 13px;"
                                             t-out="row['number']"/>
                                         <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle;">
                                             <div t-out="row['title']"
-                                                 style="font-weight: bold; font-size: 13px; line-height: 1.35;"/>
+                                                 style="font-weight: bold; font-size: 15px; line-height: 1.35;"/>
                                             <div t-if="row['reference']" t-out="row['reference']"
-                                                 style="font-size: 10.5px; color: #6b7280; margin-top: 1px;"/>
+                                                 style="font-size: 12px; color: #6b7280; margin-top: 1px;"/>
                                             <div t-if="row['note']" t-out="row['note']"
-                                                 style="font-size: 10.5px; color: #5a6472; line-height: 1.45; margin-top: 1.5px;"/>
+                                                 style="font-size: 12px; color: #5a6472; line-height: 1.45; margin-top: 1.5px;"/>
                                         </td>
-                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: center; font-size: 12px;"
+                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: center; font-size: 14px;"
                                             t-out="row['quantity']"/>
-                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: center; font-size: 11.5px; color: #4b5563;"
+                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: center; font-size: 13px; color: #4b5563;"
                                             t-out="row['uom']"/>
                                         <td t-if="with_brand"
-                                            style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: center; font-size: 11.5px; font-weight: bold;"
+                                            style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: center; font-size: 13px; font-weight: bold;"
                                             t-out="row['brand']"/>
                                         <!-- the price before tax: VAT is stated once, at the foot -->
-                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: right; font-size: 12px; white-space: nowrap;"
+                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: right; font-size: 14px; white-space: nowrap;"
                                             t-out="row['price_unit']"/>
-                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: right; font-size: 12.5px; font-weight: bold; white-space: nowrap;"
+                                        <td style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.9mm 2mm; vertical-align: middle; text-align: right; font-size: 14.5px; font-weight: bold; white-space: nowrap;"
                                             t-out="row['subtotal']"/>
                                         <td t-if="with_images"
-                                            style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2mm 2mm; vertical-align: middle; text-align: center;">
+                                            style="border: 0; border-bottom: 1px solid #e5e7eb; padding: 2.4mm 2mm; vertical-align: middle; text-align: center;">
                                             <img t-if="row['image']" t-att-src="image_data_uri(row['image'])" t-att-alt="row['title']"
-                                                 style="max-width: 18mm; max-height: 18mm; width: auto; height: auto;"/>
+                                                 style="max-width: 30mm; max-height: 30mm; width: auto; height: auto;"/>
                                             <span t-else="" style="color: #c3c9d4; font-size: 8px;">—</span>
                                         </td>
                                     </tr>
@@ -367,23 +367,23 @@
                                 <td style="width: 58%; border: 0; padding: 0; vertical-align: top;">
                                     <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                                         <tr>
-                                            <td style="width: 62%; border: 0; border-top: 1px solid #e5e7eb; padding: 2.6mm 2mm 2.6mm 3mm; font-size: 11.5px; color: #374151; font-weight: bold; text-align: right; vertical-align: middle;"
+                                            <td style="width: 62%; border: 0; border-top: 1px solid #e5e7eb; padding: 2.6mm 2mm 2.6mm 3mm; font-size: 13px; color: #374151; font-weight: bold; text-align: right; vertical-align: middle;"
                                                 t-out="lbl['total_untaxed']">Total untaxed Value</td>
-                                            <td style="width: 38%; border: 0; border-top: 1px solid #e5e7eb; padding: 2.6mm 2mm; font-size: 12.5px; font-weight: bold; color: #111827; text-align: right; vertical-align: middle; white-space: nowrap;"
+                                            <td style="width: 38%; border: 0; border-top: 1px solid #e5e7eb; padding: 2.6mm 2mm; font-size: 14px; font-weight: bold; color: #111827; text-align: right; vertical-align: middle; white-space: nowrap;"
                                                 t-out="totals['untaxed']"/>
                                         </tr>
                                         <tr t-if="totals['has_vat']">
-                                            <td style="width: 62%; border: 0; border-top: 1px solid #e5e7eb; padding: 2.6mm 2mm 2.6mm 3mm; font-size: 11.5px; color: #374151; font-weight: bold; text-align: right; vertical-align: middle;">
+                                            <td style="width: 62%; border: 0; border-top: 1px solid #e5e7eb; padding: 2.6mm 2mm 2.6mm 3mm; font-size: 13px; color: #374151; font-weight: bold; text-align: right; vertical-align: middle;">
                                                 <t t-out="lbl['vat_value']">Vat Value</t>
                                                 <t t-if="totals['vat_rate']"> <t t-out="totals['vat_rate']"/> %</t>
                                             </td>
-                                            <td style="width: 38%; border: 0; border-top: 1px solid #e5e7eb; padding: 2.6mm 2mm; font-size: 12.5px; font-weight: bold; color: #111827; text-align: right; vertical-align: middle; white-space: nowrap;"
+                                            <td style="width: 38%; border: 0; border-top: 1px solid #e5e7eb; padding: 2.6mm 2mm; font-size: 14px; font-weight: bold; color: #111827; text-align: right; vertical-align: middle; white-space: nowrap;"
                                                 t-out="totals['vat']"/>
                                         </tr>
                                         <tr>
                                             <td style="width: 62%; border: 0; border-top: 2px solid #111827; border-bottom: 2px solid #111827; color: #111827; font-size: 14px; font-weight: bold; padding: 3.6mm 2mm 3.6mm 3mm; text-align: right; vertical-align: middle;"
                                                 t-out="lbl['total_after_vat']">Total After VAT</td>
-                                            <td style="width: 38%; border: 0; border-top: 2px solid #111827; border-bottom: 2px solid #111827; color: #111827; font-size: 16px; font-weight: bold; padding: 3.6mm 2mm; text-align: right; vertical-align: middle; white-space: nowrap;">
+                                            <td style="width: 38%; border: 0; border-top: 2px solid #111827; border-bottom: 2px solid #111827; color: #111827; font-size: 18px; font-weight: bold; padding: 3.6mm 2mm; text-align: right; vertical-align: middle; white-space: nowrap;">
                                                 <t t-out="totals['total']"/>
                                                 <t t-out="currency.symbol or currency.name"/>
                                             </td>

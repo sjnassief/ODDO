@@ -226,6 +226,10 @@ class TestPreparedSheet(TransactionCase):
     def test_the_sheet_is_english_only(self):
         """One language, and it is English - checked on the sheet, not on a
         header document that no longer exists."""
+        # the terms block only prints when the company has notes, so it is
+        # set here rather than assumed: this test is about the language of the
+        # labels, not about whether the notes happen to be filled in
+        self.company.cb_quote_note = '<p>Warranty: 12 months.</p>'
         body = self._prepared()[0][0]
         for label in ('Sales Quotation', 'Bill to', 'Sale Information',
                       'Item Description', 'Unit of measure', 'Total After VAT',

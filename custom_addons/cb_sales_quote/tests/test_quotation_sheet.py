@@ -63,15 +63,33 @@ class TestQuotationSheet(TransactionCase):
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8'
             'z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
         cls.product.image_1920 = cls.image
+        # A sale tax of our own: the test database may have no chart of
+        # accounts, and without a tax the VAT row is legitimately absent.
+        # The percentage is asserted below, so it must not come from the
+        # environment - a company on 15 % must never print "14 %".
+        cls.tax = cls.env['account.tax'].create({
+            'name': 'Test VAT 15%',
+            'amount': 15.0,
+            'amount_type': 'percent',
+            'type_tax_use': 'sale',
+            'company_id': cls.env.company.id,
+            'tax_group_id': cls.env['account.tax.group'].create({
+                'name': 'Test VAT',
+                'company_id': cls.env.company.id,
+            }).id,
+            'country_id': cls.env.company.country_id.id,
+        })
         cls.order = cls.env['sale.order'].create({
             'partner_id': cls.partner.id,
             'client_order_ref': 'PO-42',
             'order_line': [
                 (0, 0, {'product_id': cls.product.product_variant_id.id,
-                        'product_uom_qty': 2}),
+                        'product_uom_qty': 2,
+                        'tax_id': [(6, 0, [cls.tax.id])]}),
                 (0, 0, {'display_type': 'line_section', 'name': 'Accessories'}),
                 (0, 0, {'product_id': cls.product.product_variant_id.id,
-                        'product_uom_qty': 1, 'discount': 5.0}),
+                        'product_uom_qty': 1, 'discount': 5.0,
+                        'tax_id': [(6, 0, [cls.tax.id])]}),
             ],
         })
 
@@ -230,6 +248,42 @@ class TestQuotationSheet(TransactionCase):
                 self.assertEqual(sum(found), 100,
                                  "brand=%s images=%s must still fill the page"
                                  % (brand, images))
+
+    def test_the_lines_are_readable_and_the_picture_is_big(self):
+        """The two asks that shaped this revision, asserted on the print HTML.
+
+        * the product name and every figure in the row were raised (the
+          description to 15 px, quantity and price to 14, the line total to
+          14.5) because a 9.5 px sheet is not readable across a desk;
+        * the picture cell is now the widest optional column at 17 %, with a
+          30 mm cap on the thumbnail, because 18 mm was a stamp rather than a
+          picture of a machine.
+        """
+        import re
+        html = self._render()
+
+        body = html[html.index('<tbody>'):html.index('</tbody>')]
+        sizes = {float(s) for s in re.findall(r'font-size:\s*([\d.]+)px', body)}
+        self.assertIn(15.0, sizes, "the product name must be 15 px")
+        self.assertIn(14.0, sizes, "the quantity and price must be 14 px")
+        self.assertIn(14.5, sizes, "the line total must be 14.5 px")
+        self.assertGreaterEqual(min(sizes), 12.0, "nothing in a row may be tiny")
+
+        caps = re.findall(r'max-width:\s*([\d.]+)mm;\s*max-height:\s*([\d.]+)mm',
+                          html)
+        pictures = [c for c in caps if float(c[0]) == float(c[1])]
+        self.assertTrue(pictures, "the picture cap is missing")
+        self.assertGreaterEqual(float(pictures[0][0]), 30.0,
+                                "the thumbnail must be 30 mm to read as a picture")
+
+        group = re.search(r'<colgroup>(.*?)</colgroup>', html, re.S)
+        widths = [int(w) for w in re.findall(r'width:\s*(\d+)%', group.group(1))]
+        # 9 / 19 / 8 / 10 / 10 / 13 / 14 / 17 - the picture is the widest
+        # optional column, the description gives up the five points it gains
+        self.assertEqual(sum(widths), 100)
+        self.assertGreaterEqual(widths[-1], 17, "the picture column must be >= 17%")
+        self.assertLess(widths[-1], widths[1],
+                        "the description stays the widest column on the page")
 
     def test_the_sheet_is_plain_not_a_poster(self):
         """The look is Odoo's own detail block: white page, thin rules.
