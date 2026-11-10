@@ -63,15 +63,33 @@ class TestQuotationSheet(TransactionCase):
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8'
             'z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
         cls.product.image_1920 = cls.image
+        # A sale tax of our own: the test database may have no chart of
+        # accounts, and without a tax the VAT row is legitimately absent.
+        # The percentage is asserted below, so it must not come from the
+        # environment - a company on 15 % must never print "14 %".
+        cls.tax = cls.env['account.tax'].create({
+            'name': 'Test VAT 15%',
+            'amount': 15.0,
+            'amount_type': 'percent',
+            'type_tax_use': 'sale',
+            'company_id': cls.env.company.id,
+            'tax_group_id': cls.env['account.tax.group'].create({
+                'name': 'Test VAT',
+                'company_id': cls.env.company.id,
+            }).id,
+            'country_id': cls.env.company.country_id.id,
+        })
         cls.order = cls.env['sale.order'].create({
             'partner_id': cls.partner.id,
             'client_order_ref': 'PO-42',
             'order_line': [
                 (0, 0, {'product_id': cls.product.product_variant_id.id,
-                        'product_uom_qty': 2}),
+                        'product_uom_qty': 2,
+                        'tax_id': [(6, 0, [cls.tax.id])]}),
                 (0, 0, {'display_type': 'line_section', 'name': 'Accessories'}),
                 (0, 0, {'product_id': cls.product.product_variant_id.id,
-                        'product_uom_qty': 1, 'discount': 5.0}),
+                        'product_uom_qty': 1, 'discount': 5.0,
+                        'tax_id': [(6, 0, [cls.tax.id])]}),
             ],
         })
 
@@ -230,6 +248,42 @@ class TestQuotationSheet(TransactionCase):
                 self.assertEqual(sum(found), 100,
                                  "brand=%s images=%s must still fill the page"
                                  % (brand, images))
+
+    def test_the_lines_are_readable_and_the_picture_is_big(self):
+        """The two asks that shaped this revision, asserted on the print HTML.
+
+        * the product name and every figure in the row were raised (the
+          description to 15 px, quantity and price to 14, the line total to
+          14.5) because a 9.5 px sheet is not readable across a desk;
+        * the picture cell is now the widest optional column at 17 %, with a
+          30 mm cap on the thumbnail, because 18 mm was a stamp rather than a
+          picture of a machine.
+        """
+        import re
+        html = self._render()
+
+        body = html[html.index('<tbody>'):html.index('</tbody>')]
+        sizes = {float(s) for s in re.findall(r'font-size:\s*([\d.]+)px', body)}
+        self.assertIn(15.0, sizes, "the product name must be 15 px")
+        self.assertIn(14.0, sizes, "the quantity and price must be 14 px")
+        self.assertIn(14.5, sizes, "the line total must be 14.5 px")
+        self.assertGreaterEqual(min(sizes), 12.0, "nothing in a row may be tiny")
+
+        caps = re.findall(r'max-width:\s*([\d.]+)mm;\s*max-height:\s*([\d.]+)mm',
+                          html)
+        pictures = [c for c in caps if float(c[0]) == float(c[1])]
+        self.assertTrue(pictures, "the picture cap is missing")
+        self.assertGreaterEqual(float(pictures[0][0]), 30.0,
+                                "the thumbnail must be 30 mm to read as a picture")
+
+        group = re.search(r'<colgroup>(.*?)</colgroup>', html, re.S)
+        widths = [int(w) for w in re.findall(r'width:\s*(\d+)%', group.group(1))]
+        # 9 / 19 / 8 / 10 / 10 / 13 / 14 / 17 - the picture is the widest
+        # optional column, the description gives up the five points it gains
+        self.assertEqual(sum(widths), 100)
+        self.assertGreaterEqual(widths[-1], 17, "the picture column must be >= 17%")
+        self.assertLess(widths[-1], widths[1],
+                        "the description stays the widest column on the page")
 
     def test_the_sheet_is_plain_not_a_poster(self):
         """The look is Odoo's own detail block: white page, thin rules.
@@ -392,13 +446,115 @@ class TestQuotationSheet(TransactionCase):
         names = [item.get('name') for item in bindings.get('report', [])]
         self.assertIn(report.name, names)
 
-    def test_the_form_has_a_print_button(self):
-        """One click from the quotation, without going through the Print menu."""
+    def test_the_form_has_the_two_print_buttons(self):
+        """One click per document, without going through the Print menu.
+
+        Two buttons, and each one *sets the mode* before printing: a button
+        that only printed would leave the order on its previous mode, and the
+        next print would silently produce the other document.
+        """
         from lxml import etree
         arch = self.env['sale.order'].get_views([(False, 'form')])['views']['form']['arch']
-        buttons = etree.fromstring(arch).xpath("//button[@string='Quotation Sheet']")
-        self.assertEqual(len(buttons), 1)
-        self.assertEqual(buttons[0].get('type'), 'action')
+        tree = etree.fromstring(arch)
+        for label, method in (('Priced Offer', 'action_print_priced_offer'),
+                              ('Technical Offer', 'action_print_technical_offer')):
+            buttons = tree.xpath("//button[@string='%s']" % label)
+            self.assertEqual(len(buttons), 1, "%s button missing" % label)
+            self.assertEqual(buttons[0].get('type'), 'object')
+            self.assertEqual(buttons[0].get('name'), method)
+
+    # ------------------------------------------------------- the two documents
+    def test_a_priced_offer_prints_prices_and_totals(self):
+        self.order.cb_print_mode = 'priced'
+        html = self._render()
+        self.assertIn('Price', html)
+        self.assertIn('Total Price', html)
+        self.assertIn('Total untaxed Value', html)
+        self.assertIn('Vat Value', html)
+        self.assertIn('Total After VAT', html)
+        # no annex on a priced offer, even though the products carry specs
+        self.assertNotIn('Technical Data', html)
+
+    def test_a_technical_offer_prints_no_price_anywhere(self):
+        """The whole point: not a column, not a total, not a word of money."""
+        self.product.cb_tech_spec_ids = [(0, 0, {'name': 'Voltage',
+                                                 'value': '220 V'})]
+        self.order.cb_print_mode = 'technical'
+        html = self._render()
+        self.assertNotIn('>Price<', html)
+        self.assertNotIn('>Total Price<', html)
+        self.assertNotIn('Total untaxed Value', html)
+        self.assertNotIn('Vat Value', html)
+        self.assertNotIn('Total After VAT', html)
+        self.assertNotIn('Amount in words', html)
+        # the figures themselves are gone, not just their headings
+        self.assertNotIn('13,950.00', html)
+        # but the document is still a quotation
+        self.assertIn('Technical Offer', html)
+        self.assertIn(self.order.name, html)
+        self.assertIn('Item Description', html)
+        self.assertIn('Quantity', html)
+
+    def test_the_technical_annex_lists_one_block_per_item_with_specs(self):
+        self.product.cb_tech_spec_ids = [
+            (0, 0, {'name': 'Voltage', 'value': '220 V', 'sequence': 10}),
+            (0, 0, {'name': 'Disc diameter', 'value': '125 mm',
+                    'note': 'with 3 m cable', 'sequence': 20}),
+        ]
+        self.order.cb_print_mode = 'technical'
+        html = self._render()
+        self.assertIn('Technical Data', html)
+        self.assertIn('Voltage', html)
+        self.assertIn('220 V', html)
+        self.assertIn('Disc diameter', html)
+        self.assertIn('125 mm', html)
+        self.assertIn('with 3 m cable', html)
+        # the annex starts on a page of its own
+        self.assertIn('page-break-before: always', html)
+
+    def test_an_item_without_specs_is_left_out_of_the_annex(self):
+        """A heading with an empty table under it reads as a broken page."""
+        self.product.cb_tech_spec_ids = [(5, 0, 0)]      # the product under test
+        other = self.env['product.template'].create({
+            'name': 'Item with specs', 'list_price': 10.0,
+            'cb_tech_spec_ids': [(0, 0, {'name': 'Weight',
+                                         'value': '2 kg'})],
+        })
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'cb_print_mode': 'technical',
+            'order_line': [
+                (0, 0, {'product_id': other.product_variant_id.id,
+                        'product_uom_qty': 1}),
+                (0, 0, {'product_id': self.product.product_variant_id.id,
+                        'product_uom_qty': 1}),
+            ],
+        })
+        html = self._render(order)
+        self.assertIn('2 kg', html)
+        # the product with no specifications contributes no block of its own:
+        # its name appears in the table on page one and nowhere in the annex
+        annex = html.split('Technical Data', 1)[1]
+        self.assertNotIn(self.product.name, annex)
+
+    def test_a_technical_offer_with_no_specs_prints_no_annex_page(self):
+        self.product.cb_tech_spec_ids = [(5, 0, 0)]
+        self.order.cb_print_mode = 'technical'
+        html = self._render()
+        self.assertNotIn('Technical Data', html)
+        self.assertNotIn('page-break-before: always', html)
+
+    def test_the_print_mode_is_stored_so_the_next_print_is_the_same_document(self):
+        """The mode is a field on the order, not a parameter of the print.
+
+        A button that printed the technical offer without storing the choice
+        would show the prices again on the next print — the one mistake this
+        feature exists to prevent.
+        """
+        self.order.action_print_technical_offer()
+        self.assertEqual(self.order.cb_print_mode, 'technical')
+        self.order.action_print_priced_offer()
+        self.assertEqual(self.order.cb_print_mode, 'priced')
 
     def test_no_line_still_prints_the_sheet(self):
         order = self.env['sale.order'].create({'partner_id': self.partner.id})

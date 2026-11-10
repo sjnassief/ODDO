@@ -15,13 +15,17 @@
     <data>
 
         <record id="action_report_quotation_sheet" model="ir.actions.report">
-            <field name="name">Quotation Sheet (catalogue)</field>
+            <field name="name">Quotation Sheet / Technical Offer</field>
             <field name="model">sale.order</field>
             <field name="report_type">qweb-pdf</field>
             <field name="report_name">cb_sales_quote.report_quotation_sheet</field>
             <field name="report_file">cb_sales_quote.report_quotation_sheet</field>
             <field name="paperformat_id" ref="paperformat_quotation_sheet"/>
-            <field name="print_report_name">(object.state in ('draft', 'sent') and 'Quotation Sheet - %s' % (object.name)) or 'Order Sheet - %s' % (object.name)</field>
+            <!-- The file name follows the mode: a customer who receives
+                 "Technical Offer - S00002.pdf" and later "Quotation Sheet -
+                 S00002.pdf" has two files he can tell apart, instead of two
+                 files that look like a duplicate. -->
+            <field name="print_report_name">(object.cb_print_mode == 'technical' and 'Technical Offer - %s' % (object.name)) or (object.state in ('draft', 'sent') and 'Quotation Sheet - %s' % (object.name)) or 'Order Sheet - %s' % (object.name)</field>
             <field name="binding_model_id" ref="sale.model_sale_order"/>
             <field name="binding_type">report</field>
             <field name="attachment">False</field>

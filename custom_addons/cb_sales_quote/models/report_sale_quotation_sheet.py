@@ -46,6 +46,9 @@ class ReportSaleQuotationSheet(models.AbstractModel):
             'amount_words_of': self._amount_words_of,
             'show_images': self._show_images,
             'show_brand': self._show_brand,
+            'is_technical': self._is_technical,
+            'annex_of': self._annex_of,
+            'annex_lines_of': self._annex_lines_of,
             'company_info': self._company_info,
             'labels': self._labels,
             'fmt_date': self._fmt_date,
@@ -108,6 +111,79 @@ class ReportSaleQuotationSheet(models.AbstractModel):
             part.strip()
             for part in partner._display_address(without_company=False).split('\n')
             if part.strip())
+
+    # ------------------------------------------------------------------
+    # The two documents
+    # ------------------------------------------------------------------
+    def _is_technical(self, doc):
+        """True when this order prints as a *technical offer*.
+
+        The sheet is built once, in the template, and this flag removes the
+        price columns and the totals block from it. Everything else — the
+        letterhead, the customer, the terms, the signatures, the pictures — is
+        identical in the two documents, which is the point: a customer who asks
+        for the technical offer first and the price later receives the *same*
+        document twice, not two documents that disagree.
+        """
+        doc.ensure_one()
+        return doc.cb_print_mode == 'technical'
+
+    def _annex_lines_of(self, doc):
+        """The item blocks of the *Technical Data* annex.
+
+        Only items that actually carry specifications are listed: a heading
+        with an empty table under it reads as a page that failed to load.
+        """
+        rows = []
+        number = 0
+        for line in self._report_lines(doc):
+            if line.display_type:
+                continue
+            number += 1
+            product = line.product_id
+            specs = product.product_tmpl_id.cb_tech_spec_ids if product else None
+            if not specs:
+                continue
+            rows.append({
+                'number': number,
+                'line': line,
+                'product': product,
+                'title': (product.display_name if product
+                          else (line.name or '')),
+                'brand': line.brand_id.name if line.brand_id else '',
+                'reference': product.default_code or '',
+                'description': self._annex_description_of(line, product),
+                'specs': [{'name': spec.name, 'value': spec.value,
+                           'note': spec.note} for spec in specs],
+                'image': line.cb_image_256,
+            })
+        return rows
+
+    def _annex_description_of(self, line, product):
+        """The long description, for the annex only.
+
+        The table on page one is given a hard 160-character cut so that every
+        row keeps the same height; here there is no such constraint, because
+        each item owns its own block. The full text is printed — that is what
+        *technical data* means — and it is still converted to plain text, since
+        ``description_sale`` is HTML and a ``<p>`` inside a table cell is not a
+        description.
+        """
+        candidates = []
+        if product and product.description_sale:
+            candidates.append(product.description_sale)
+        if line.name and (not product or line.name not in (product.display_name or '')):
+            candidates.append(line.name)
+        for candidate in candidates:
+            text = ' '.join(html2plaintext(candidate).split())
+            if text:
+                return text
+        return ''
+
+    def _annex_of(self, doc):
+        """Whether the annex prints at all, for this order."""
+        doc.ensure_one()
+        return bool(self._annex_lines_of(doc))
 
     # ------------------------------------------------------------------
     # Lines
@@ -365,6 +441,7 @@ class ReportSaleQuotationSheet(models.AbstractModel):
         """
         return {
             'sheet': 'Sales Quotation',
+            'technical_sheet': 'Technical Offer',
             'bill_to': 'Bill to',
             'sale_info': 'Sale Information',
             'quotation_no': 'Quotation No.',
@@ -400,6 +477,16 @@ class ReportSaleQuotationSheet(models.AbstractModel):
             'website': 'Website',
             'currency': 'Currency',
             'empty': 'No line on this quotation.',
+            # --- the technical annex -----------------------------------------
+            'annex': 'Technical Data',
+            'annex_intro': 'The technical data below belongs to the items on '
+                           'the previous page and forms part of this offer.',
+            'spec_specification': 'Specification',
+            'model': 'Model',
+            'spec_value': 'Value',
+            'item_no': 'Item no.',
+            'annex_none': 'No item on this offer has technical data.',
+            'quantity_short': 'Qty',
             'thank_you': 'Thank you for your business.',
         }
 

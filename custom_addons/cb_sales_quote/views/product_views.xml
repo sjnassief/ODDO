@@ -2,9 +2,9 @@
 <odoo>
     <!--
         The brand on the product form, under the barcode, plus a column and a
-        filter on the product list.
+        filter on the product list, and the *Technical Specifications* tab.
 
-        It is an ordinary many2one with the standard «Create and edit…»
+        The brand is an ordinary many2one with the standard «Create and edit…»
         behaviour: the salesperson typing a quotation can create the brand on
         the spot and Odoo brings him back to the line he was on.
 
@@ -30,6 +30,42 @@
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='barcode']" position="after">
                     <field name="brand_id" placeholder="e.g. RILAND"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!--
+            The technical specifications, on their own tab of the product form.
+
+            A tab of their own rather than a field under *Sales*: this is a
+            table the user fills once per product and then reads while typing a
+            quotation, and it is the first thing he opens on the form. The
+            numbering column is the drag handle — the order of the rows is the
+            order they print in, so it has to be editable without a form view
+            per row.
+        -->
+        <record id="product_template_form_view_inherit_cb_tech_spec" model="ir.ui.view">
+            <field name="name">product.template.form.inherit.cb.sales.quote.tech.spec</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page string="Technical Specifications" name="cb_tech_specs">
+                        <field name="cb_tech_spec_ids"
+                               context="{'default_product_tmpl_id': id}">
+                            <tree editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="name" placeholder="Voltage"/>
+                                <field name="value" placeholder="220 V"/>
+                                <field name="note" placeholder="optional"/>
+                            </tree>
+                        </field>
+                        <div class="text-muted mt-2" colspan="2">
+                            Printed, one block per item, in the <b>Technical Data</b>
+                            annex of a technical offer. Order the rows as they should
+                            print: the first row is the first line of the table.
+                        </div>
+                    </page>
                 </xpath>
             </field>
         </record>

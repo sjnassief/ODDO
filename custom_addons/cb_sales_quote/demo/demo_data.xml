@@ -36,5 +36,36 @@
             <field name="sequence">60</field>
         </record>
 
+        <!--
+            Specifications for Odoo's own demo products, so the *Technical
+            Data* annex can be seen without typing a catalogue. Loaded
+            ``noupdate``: the user is expected to rewrite these values, and an
+            upgrade must not put the demo numbers back over his own.
+
+            ``product.product_product_4`` is the Office Chair in the standard
+            demo data; if a database was created without it the records are
+            simply not created either, because the field is required and the
+            XML cannot invent a product.
+        -->
+        <record id="tech_spec_chair_height" model="cb.product.tech.spec">
+            <field name="product_tmpl_id" ref="product.product_product_4_product_template"/>
+            <field name="sequence">10</field>
+            <field name="name">Seat height</field>
+            <field name="value">45 – 55 cm</field>
+        </record>
+        <record id="tech_spec_chair_load" model="cb.product.tech.spec">
+            <field name="product_tmpl_id" ref="product.product_product_4_product_template"/>
+            <field name="sequence">20</field>
+            <field name="name">Maximum load</field>
+            <field name="value">120 kg</field>
+        </record>
+        <record id="tech_spec_chair_material" model="cb.product.tech.spec">
+            <field name="product_tmpl_id" ref="product.product_product_4_product_template"/>
+            <field name="sequence">30</field>
+            <field name="name">Upholstery</field>
+            <field name="value">Mesh back, fabric seat</field>
+            <field name="note">five-year warranty on the mechanism</field>
+        </record>
+
     </data>
 </odoo>
