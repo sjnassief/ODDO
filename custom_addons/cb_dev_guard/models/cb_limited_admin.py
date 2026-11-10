@@ -344,6 +344,10 @@ class CbLimitedAdmin(models.AbstractModel):
             ('admins', self._cb_step_admins),
             ('revoked_groups', lambda: self._cb_step_revoked_groups(tech_ids)),
             ('res_users_access', self._cb_step_users_access),
+            # The expense section: a group that opens it, and the group on the
+            # accounts that run the expense cycle. Idempotent, so a restart
+            # that finds them already ticked changes nothing.
+            ('expense_admins', self._cb_step_expense_admins),
             ('settings_menu', self._cb_step_settings_menu),
             ('menus', lambda: self._cb_step_menus(group)),
             ('settings_visible', lambda: self._cb_verify_settings_visible(tech_ids)),
@@ -861,12 +865,42 @@ class CbLimitedAdmin(models.AbstractModel):
         access rights refuse the operation. Re-applied here because
         ``-u base`` re-imports its own CSV.
         """
+        changed = []
         access = self.env.ref(
             'base.access_res_users_group_erp_manager', raise_if_not_found=False)
-        if not access or not (access.perm_create or access.perm_unlink):
-            return False
-        access.write({'perm_create': False, 'perm_unlink': False})
-        return 'technical administrator only'
+        if access and (access.perm_create or access.perm_unlink):
+            access.write({'perm_create': False, 'perm_unlink': False})
+            changed.append('no create/delete')
+
+        # The record rule's read bit: see the long note in
+        # security/cb_dev_guard_security.xml. It has to be *set* here rather
+        # than only declared in the XML, because a database that was updated
+        # keeps the value it had and the XML alone would not repair it on a
+        # database that already ran the older, read-hiding version.
+        changed += self._cb_repair_hide_rule()
+
+        return ', '.join(changed)
+
+    def _cb_repair_hide_rule(self):
+        """Make the technical-administrator rule hide a *list*, not a read.
+
+        Older databases carry the rule with ``perm_read`` set, which is what
+        raised
+
+            Sorry, Mariam doesn't have 'read' access to: User (res.users)
+
+        in list views that draw the user behind a row. A rule is data, so
+        shipping a corrected XML does not touch the existing row unless the
+        XML's fields are re-applied — which ``-u`` does, but a plain restart
+        does not. This step closes that gap at every start.
+        """
+        rule = self.env.ref(
+            'cb_dev_guard.rule_res_users_hide_tech_admin',
+            raise_if_not_found=False)
+        if not rule or not rule.perm_read:
+            return []
+        rule.write({'perm_read': False})
+        return ['technical administrator readable']
 
     def _cb_step_menus(self, group):
         """Hide the menus only the technical administrator may see.
@@ -897,6 +931,35 @@ class CbLimitedAdmin(models.AbstractModel):
                 menu.write({'groups_id': [Command.set([group.id])]})
                 changed.append(label)
         return changed
+
+    def _cb_step_expense_admins(self):
+        """Give the expense administrators the section, once and for all.
+
+        Why on every boot and not only at install: ``post_init_hook`` runs the
+        first time the module is installed and never again, so an upgrade that
+        added the group would reach the existing databases *without* anybody in
+        it — the customer would upgrade, reopen the screen, and see exactly
+        what he saw before. The reconciliation below already runs at every
+        start and at every upgrade, which is where a "this must be true"
+        invariant belongs.
+
+        Granting only ever adds: an account taken out of the group on purpose
+        stays out until somebody ticks it again, because the step does not
+        remove anybody.
+        """
+        from ..hooks import grant_expenses_to_admins
+        group = self.env.ref(
+            'cb_dev_guard.group_expenses_admin', raise_if_not_found=False)
+        if not group:
+            return None
+        # Import the names here rather than at module level: cb_limited_admin
+        # is imported by hooks.py itself, and a top-level import would be a
+        # cycle.
+        found = grant_expenses_to_admins(self.env)
+        if not found:
+            return None
+        return 'expenses: %s' % ', '.join(
+            u.login for u in found if group in u.groups_id)
 
     def _cb_step_settings_menu(self):
         """Keep the Settings app at the root of the menu tree.

@@ -433,9 +433,90 @@ class TestLimitedAdmin(TransactionCase):
                 self.other.id).write({'login': TECH_LOGIN})
 
     def test_technical_administrator_is_invisible_to_a_limited_administrator(self):
-        found = self.env['res.users'].with_user(self.limited).search(
-            [('login', '=', TECH_LOGIN)])
-        self.assertFalse(found)
+        """Not in his list, and not in the count the Settings page shows."""
+        # The Users action sets this flag; without it the account is readable
+        # but not listed (see `_cb_hide_tech_admin_from_lists`).
+        Users = self.env['res.users'].with_user(self.limited).with_context(
+            cb_hide_tech_admin=True)
+        self.assertFalse(Users.search([('login', '=', TECH_LOGIN)]))
+        self.assertNotIn(self.tech_admin,
+                         Users.search([('id', 'in', [self.tech_admin.id])]))
+        plain = self.env['res.users'].with_user(self.limited)
+        self.assertNotIn(self.tech_admin,
+                         plain.browse(plain.search([], limit=1000)))
+
+    def test_the_users_action_asks_the_model_to_hide_the_account(self):
+        """The flag has to be set *somewhere*, or the list shows him again."""
+        action = self.env.ref('base.action_res_users')
+        self.assertIn('cb_hide_tech_admin', action.context or '')
+        self.assertIn('search_default_filter_no_share', action.context,
+                      "Odoo's own default must survive the override")
+
+    def test_the_technical_administrator_is_readable_so_lists_do_not_break(self):
+        """The bug of 17.0.2.1.0, measured.
+
+        The record rule used to hide the account from *reads*. Every list that
+        draws the user behind a row — the activity on an expense report, the
+        avatar of a salesperson, ``create_uid`` on any record — then failed
+        with
+
+            Sorry, <user> doesn't have 'read' access to: User (res.users)
+
+        on a screen where the account is not even displayed. A fresh
+        environment is used on purpose: within one request the record is
+        already in cache and the failure would not reproduce.
+        """
+        fresh = self.env(user=self.limited.id)
+        self.assertEqual(
+            fresh['res.users'].browse(self.tech_admin.id).name,
+            self.tech_admin.name)
+
+    def test_an_expense_report_of_his_opens_for_a_limited_administrator(self):
+        """The screen the customer reported: Expenses → All Reports.
+
+        The report belongs to the technical administrator and carries an
+        activity assigned to him. Listing it reads his user record for the
+        activity, which is exactly what used to raise the AccessError.
+        """
+        employee = self.env['hr.employee'].create({
+            'name': 'Employee of the technical administrator',
+            'user_id': self.tech_admin.id,
+        })
+        sheet = self.env['hr.expense.sheet'].create({
+            'name': 'car installment',
+            'employee_id': employee.id,
+        })
+        sheet.activity_schedule('mail.mail_activity_data_todo',
+                                user_id=self.tech_admin.id, summary='check')
+
+        # The administrator who was given the section: without the group the
+        # record rules of `hr_expense` hide every report that is not his own,
+        # and the test would be asserting on an empty list for the wrong
+        # reason.
+        self.limited.write({'groups_id': [Command.link(
+            self.env.ref('cb_dev_guard.group_expenses_admin').id)]})
+        fresh = self.env(user=self.limited.id)
+        rows = fresh['hr.expense.sheet'].web_search_read(
+            [], {'name': {}, 'employee_id': {}, 'activity_ids': {},
+                 'total_amount': {}, 'state': {}},
+            limit=40)
+        self.assertIn(sheet.id, [r['id'] for r in rows['records']])
+        # ...and the user behind the row resolves
+        self.assertEqual(
+            fresh['hr.expense.sheet'].browse(sheet.id).activity_ids.user_id.name,
+            self.tech_admin.name)
+
+    def test_the_admin_expense_group_opens_the_section(self):
+        """One tick, not three, and the menu condition is satisfied."""
+        group = self.env.ref('cb_dev_guard.group_expenses_admin')
+        self.assertIn(self.env.ref('hr_expense.group_hr_expense_manager'),
+                      group.implied_ids)
+        self.assertIn(self.env.ref('account.group_account_user'),
+                      group.implied_ids)
+        menu = self.env.ref('hr_expense.menu_hr_expense_report')
+        self.assertIn(group, menu.groups_id)
+        self.assertIn(self.env.ref('account.group_account_user'),
+                      menu.groups_id, "the original groups must survive")
 
     def test_settings_page_count_skips_the_technical_administrator(self):
         settings = self.env['res.config.settings'].new({})

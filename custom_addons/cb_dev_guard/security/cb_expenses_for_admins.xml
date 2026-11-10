@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        ==================================================================
+        Expenses for the administrators
+        ==================================================================
+
+        A Settings administrator has the *Settings* app, and nothing of HR or
+        Expenses: the menu *Expenses → Expense Reports* is declared for
+        ``account.group_account_user`` and ``hr_expense.group_hr_expense_team_approver``,
+        so he gets neither the menu nor the reports behind it. The section he
+        opens shows *My Reports* — his own — and an empty screen.
+
+        Ticking three standard Odoo groups by hand fixes it and is what the
+        customer was doing, one account at a time, in a screen that a limited
+        administrator is not even allowed to save. This group is that tick,
+        once:
+
+          * ``hr_expense.group_hr_expense_manager``: every expense report,
+            with approval and posting;
+          * ``account.group_account_user``: the menu condition, and read on
+            the journal entries an expense is posted to;
+          * ``hr.group_hr_user``: the employee record behind a report.
+
+        Why not give it to every Settings administrator in XML
+        ======================================================
+        Because "administrator" here is a *job*, not a right: `hr_expense`
+        declares its manager group as approving and posting the expenses of
+        the whole company, and an administrator hired for the accounts must
+        not silently acquire it. So the group ships empty, and the
+        administrator who needs the section is put in it — in
+        *Settings → Users → Access Rights → Expenses*, one tick, no developer.
+
+        The record rule that hides the technical administrator no longer
+        raises an ``AccessError`` when a report points at him (see
+        ``cb_dev_guard_security.xml``); without that fix this group would open
+        the menu and the list would still fail on the activity or avatar of a
+        single row.
+    -->
+    <record id="group_expenses_admin" model="res.groups">
+        <field name="name">Expenses for Administrators</field>
+        <field name="category_id" ref="base.module_category_administration_administration"/>
+        <field name="comment">Sees every expense report, approves and posts it,
+            and reads the employee behind it. For the administrators who run
+            the expense cycle — not for every Settings user.</field>
+        <field name="implied_ids" eval="[
+            (4, ref('hr_expense.group_hr_expense_manager')),
+            (4, ref('account.group_account_user')),
+            (4, ref('hr.group_hr_user')),
+        ]"/>
+    </record>
+
+    <!--
+        The menu itself is declared for `account.group_account_user` and
+        `hr_expense.group_hr_expense_team_approver`, and Odoo *replaces* a menu
+        with several groups when it is loaded again. Adding our group to the
+        list keeps the two original ones and makes the group above sufficient
+        on its own.
+    -->
+    <record id="hr_expense.menu_hr_expense_report" model="ir.ui.menu">
+        <field name="groups_id" eval="[
+            (4, ref('account.group_account_user')),
+            (4, ref('hr_expense.group_hr_expense_team_approver')),
+            (4, ref('group_expenses_admin')),
+        ]"/>
+    </record>
+</odoo>

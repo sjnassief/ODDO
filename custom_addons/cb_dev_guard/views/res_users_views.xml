@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Keep the technical administrator out of the Users list.
+
+        The record rule no longer hides the account from *reads*: doing that
+        raised
+
+            Sorry, Mariam doesn't have 'read' access to: User (res.users)
+
+        in every list that draws the user behind a row — the activity on an
+        expense report, the avatar of a salesperson — because Odoo reads *the
+        user*, not the users list. See security/cb_dev_guard_security.xml.
+
+        What the list needs instead is a flag, and this is where it lives: the
+        *Users* action carries it, so opening the list from the menu, from the
+        Settings page or from a bookmark all pass through the same action and
+        all of them ask the model to leave the account out. The model side is
+        ``res.users.web_search_read`` (see models/res_users.py), which adds the
+        domain only when the context asks for it — so a form view of that
+        account, an avatar or an activity still resolves.
+
+        ``search_default_filter_no_share`` is Odoo's own default and is kept:
+        the action is *extended*, not replaced.
+    -->
+    <record id="base.action_res_users" model="ir.actions.act_window">
+        <field name="context">{'search_default_filter_no_share': 1,
+            'show_user_group_warning': True,
+            'cb_hide_tech_admin': True}</field>
+    </record>
+</odoo>
