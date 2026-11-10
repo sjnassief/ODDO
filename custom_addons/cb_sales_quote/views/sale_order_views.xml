@@ -30,13 +30,42 @@
                      hidden on a new unsaved quotation because a report of
                      ``New`` is not a document anybody wants. -->
                 <xpath expr="//header/button[@name='action_quotation_send']" position="before">
-                    <button name="%(action_report_quotation_sheet)d"
-                            string="Quotation Sheet"
-                            type="action"
+                    <!-- Two buttons, one report. The *Print as* field on the
+                         order decides what each one produces; the buttons are
+                         shortcuts that also set it, so that printing a
+                         technical offer is one click and cannot print the
+                         prices by mistake. -->
+                    <button name="action_print_priced_offer"
+                            string="Priced Offer"
+                            type="object"
                             class="btn-secondary"
                             icon="fa-print"
                             groups="sales_team.group_sale_salesman"
                             invisible="id == False"/>
+                    <button name="action_print_technical_offer"
+                            string="Technical Offer"
+                            type="object"
+                            class="btn-secondary"
+                            icon="fa-file-text-o"
+                            groups="sales_team.group_sale_salesman"
+                            invisible="id == False"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- The *Print as* choice, in the *Other Info* tab of the quotation.
+             It is on the form rather than in a wizard because it belongs to
+             the order: a technical offer stays a technical offer when the
+             customer asks for it again next week. -->
+        <record id="sale_order_form_view_inherit_cb_print_mode" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.cb.sales.quote.print.mode</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group[@name='sale_shipping']" position="after">
+                    <group name="cb_print_options" string="Printing">
+                        <field name="cb_print_mode" widget="radio"/>
+                    </group>
                 </xpath>
             </field>
         </record>

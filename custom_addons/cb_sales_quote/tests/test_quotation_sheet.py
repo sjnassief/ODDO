@@ -446,13 +446,115 @@ class TestQuotationSheet(TransactionCase):
         names = [item.get('name') for item in bindings.get('report', [])]
         self.assertIn(report.name, names)
 
-    def test_the_form_has_a_print_button(self):
-        """One click from the quotation, without going through the Print menu."""
+    def test_the_form_has_the_two_print_buttons(self):
+        """One click per document, without going through the Print menu.
+
+        Two buttons, and each one *sets the mode* before printing: a button
+        that only printed would leave the order on its previous mode, and the
+        next print would silently produce the other document.
+        """
         from lxml import etree
         arch = self.env['sale.order'].get_views([(False, 'form')])['views']['form']['arch']
-        buttons = etree.fromstring(arch).xpath("//button[@string='Quotation Sheet']")
-        self.assertEqual(len(buttons), 1)
-        self.assertEqual(buttons[0].get('type'), 'action')
+        tree = etree.fromstring(arch)
+        for label, method in (('Priced Offer', 'action_print_priced_offer'),
+                              ('Technical Offer', 'action_print_technical_offer')):
+            buttons = tree.xpath("//button[@string='%s']" % label)
+            self.assertEqual(len(buttons), 1, "%s button missing" % label)
+            self.assertEqual(buttons[0].get('type'), 'object')
+            self.assertEqual(buttons[0].get('name'), method)
+
+    # ------------------------------------------------------- the two documents
+    def test_a_priced_offer_prints_prices_and_totals(self):
+        self.order.cb_print_mode = 'priced'
+        html = self._render()
+        self.assertIn('Price', html)
+        self.assertIn('Total Price', html)
+        self.assertIn('Total untaxed Value', html)
+        self.assertIn('Vat Value', html)
+        self.assertIn('Total After VAT', html)
+        # no annex on a priced offer, even though the products carry specs
+        self.assertNotIn('Technical Data', html)
+
+    def test_a_technical_offer_prints_no_price_anywhere(self):
+        """The whole point: not a column, not a total, not a word of money."""
+        self.product.cb_tech_spec_ids = [(0, 0, {'name': 'Voltage',
+                                                 'value': '220 V'})]
+        self.order.cb_print_mode = 'technical'
+        html = self._render()
+        self.assertNotIn('>Price<', html)
+        self.assertNotIn('>Total Price<', html)
+        self.assertNotIn('Total untaxed Value', html)
+        self.assertNotIn('Vat Value', html)
+        self.assertNotIn('Total After VAT', html)
+        self.assertNotIn('Amount in words', html)
+        # the figures themselves are gone, not just their headings
+        self.assertNotIn('13,950.00', html)
+        # but the document is still a quotation
+        self.assertIn('Technical Offer', html)
+        self.assertIn(self.order.name, html)
+        self.assertIn('Item Description', html)
+        self.assertIn('Quantity', html)
+
+    def test_the_technical_annex_lists_one_block_per_item_with_specs(self):
+        self.product.cb_tech_spec_ids = [
+            (0, 0, {'name': 'Voltage', 'value': '220 V', 'sequence': 10}),
+            (0, 0, {'name': 'Disc diameter', 'value': '125 mm',
+                    'note': 'with 3 m cable', 'sequence': 20}),
+        ]
+        self.order.cb_print_mode = 'technical'
+        html = self._render()
+        self.assertIn('Technical Data', html)
+        self.assertIn('Voltage', html)
+        self.assertIn('220 V', html)
+        self.assertIn('Disc diameter', html)
+        self.assertIn('125 mm', html)
+        self.assertIn('with 3 m cable', html)
+        # the annex starts on a page of its own
+        self.assertIn('page-break-before: always', html)
+
+    def test_an_item_without_specs_is_left_out_of_the_annex(self):
+        """A heading with an empty table under it reads as a broken page."""
+        self.product.cb_tech_spec_ids = [(5, 0, 0)]      # the product under test
+        other = self.env['product.template'].create({
+            'name': 'Item with specs', 'list_price': 10.0,
+            'cb_tech_spec_ids': [(0, 0, {'name': 'Weight',
+                                         'value': '2 kg'})],
+        })
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'cb_print_mode': 'technical',
+            'order_line': [
+                (0, 0, {'product_id': other.product_variant_id.id,
+                        'product_uom_qty': 1}),
+                (0, 0, {'product_id': self.product.product_variant_id.id,
+                        'product_uom_qty': 1}),
+            ],
+        })
+        html = self._render(order)
+        self.assertIn('2 kg', html)
+        # the product with no specifications contributes no block of its own:
+        # its name appears in the table on page one and nowhere in the annex
+        annex = html.split('Technical Data', 1)[1]
+        self.assertNotIn(self.product.name, annex)
+
+    def test_a_technical_offer_with_no_specs_prints_no_annex_page(self):
+        self.product.cb_tech_spec_ids = [(5, 0, 0)]
+        self.order.cb_print_mode = 'technical'
+        html = self._render()
+        self.assertNotIn('Technical Data', html)
+        self.assertNotIn('page-break-before: always', html)
+
+    def test_the_print_mode_is_stored_so_the_next_print_is_the_same_document(self):
+        """The mode is a field on the order, not a parameter of the print.
+
+        A button that printed the technical offer without storing the choice
+        would show the prices again on the next print — the one mistake this
+        feature exists to prevent.
+        """
+        self.order.action_print_technical_offer()
+        self.assertEqual(self.order.cb_print_mode, 'technical')
+        self.order.action_print_priced_offer()
+        self.assertEqual(self.order.cb_print_mode, 'priced')
 
     def test_no_line_still_prints_the_sheet(self):
         order = self.env['sale.order'].create({'partner_id': self.partner.id})

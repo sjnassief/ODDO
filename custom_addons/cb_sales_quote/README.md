@@ -5,6 +5,11 @@ workshop actually sends a customer — one row per line with the picture, the
 brand, the quantity, the unit price and the line total, in English, branded
 from the company record.
 
+The same order also prints as a **technical offer**: the identical sheet with
+every price, the totals and the VAT removed, followed by a page of technical
+data per item. One report, two documents, chosen per order — see
+[Technical offers](#technical-offers-no-prices).
+
 It sits next to Odoo's own **Quotation / Order** report. Both are bound to
 `sale.order`, so both appear in the same Print menu; nothing standard is
 modified or replaced.
@@ -12,11 +17,13 @@ modified or replaced.
 There are **three** ways to reach it, because the first one is the only one
 people look for and it is the one that is easiest to miss:
 
-1. **The button in the quotation form** — open a quotation; *Quotation Sheet*
-   sits in the header, next to *Send by Email*. One click, no menu.
+1. **The buttons in the quotation form** — open a quotation; *Priced Offer* and
+   *Technical Offer* sit in the header, next to *Send by Email*. One click
+   each, no menu, and each one remembers the choice on the order.
 2. **The ⚙ Action menu** on an open quotation, or the *Print* entry of the
    *Action* dropdown in the quotations list — the item is called
-   **Quotation Sheet (catalogue)**.
+   **Quotation Sheet / Technical Offer** — it prints whichever mode the order
+   is set to.
 3. **A plain URL**, which needs no menu at all and proves the module is
    installed:
 
@@ -56,7 +63,7 @@ the page is loaded**. After installing or upgrading this module:
 | --- | --- |
 | Letterhead | A white sheet, not a poster: company logo, name and tagline on the left, the document title with the quotation number, date and validity on the right, and one thin rule under the whole line — all read from **Settings → Companies** |
 | Parties | Two ruled columns — **Bill to** (customer name, address, tax ID, phone, e-mail) and **Sale Information** (customer ref., salesperson, payment terms, date, validity, currency) |
-| Lines table | **Item no.**, **Item Description** (name, internal reference, short description), **Quantity**, **Unit of measure**, **Brand**, **Price** (before tax), **Total Price**, **Picture** — in that order. The name is 15 px, quantity and price 14 px, the line total 14.5 px; the picture is a 30 mm thumbnail in a 17 % column |
+| Lines table | **Item no.**, **Item Description** (name, internal reference, short description), **Quantity**, **Unit of measure**, **Brand**, **Price** (before tax), **Total Price**, **Picture** — in that order. On a technical offer the two price columns and the totals disappear | The name is 15 px, quantity and price 14 px, the line total 14.5 px; the picture is a 30 mm thumbnail in a 17 % column |
 | Sections | A `line_section` of the order prints as a full-width band, so the catalogue keeps the grouping the salesperson used |
 | Words | The total spelled out, full width, directly under the lines |
 | Totals | Right aligned under the table, in three rows: **Total untaxed Value**, **Vat Value NN %**, **Total After VAT NN %** |
@@ -87,6 +94,79 @@ that is the number the customer looks for.
   stored, never translated, so an item stored in Arabic keeps its Arabic name.
 * **Page count** — the table header repeats on every page, a row never breaks
   across pages, and the totals and the signature block are kept together.
+
+---
+
+## Technical offers (no prices)
+
+A customer often asks for the specifications first and the price later. That is
+the same quotation, so it is the same report: the field **Print as** on the
+order (tab *Other Info*, group *Printing*) selects the document.
+
+| | **Priced offer** | **Technical offer** |
+| --- | --- | --- |
+| Price, Total Price columns | printed | **removed** |
+| Amount in words | printed | **removed** |
+| Totals block (untaxed / VAT / after VAT) | printed | **removed** |
+| Columns | Item no., description, qty, unit, brand, price, total, picture | Item no., description, qty, unit, brand, picture |
+| Description column | 19 % | **46 %** — it absorbs the width of the two price columns |
+| Picture column | 17 % | 17 % — unchanged, so the two documents look like each other |
+| Document title | *Sales Quotation* | *Technical Offer* |
+| Annex | none | **Technical Data**, one block per item |
+
+Nothing else changes. The letterhead, the customer, the sale information, the
+payment terms, the signatures and the contact line are the same on both, so a
+customer who receives the technical offer and later the priced one receives the
+same document with the numbers filled in — not two documents that disagree
+about the same order.
+
+The technical offer removes the **columns**, not merely their values: a table
+with an empty price column tells the customer there is a price he is not being
+shown, which is worse than not mentioning money at all.
+
+### Technical specifications
+
+Specifications live on the **product**, in the *Technical Specifications* tab of
+the product form: a list of rows, each with a label, a value and an optional
+note, in the order they print.
+
+```
+Specification          Value
+Voltage                220 V / 50 Hz
+No-load speed          11,000 rpm
+Disc diameter          125 mm          with 3 m cable
+```
+
+Why a list and not a rich-text field: a block of HTML prints whatever it is
+given, so the alignment depends on how the salesperson pressed Enter and a
+table pasted out of a supplier's PDF carries its own fonts and widths into the
+page. A list of label/value pairs cannot be malformed, and it is the only shape
+that lets every item's block be laid out identically.
+
+They are on the product, not on the order line, because the same pump is quoted
+to ten customers and its specifications do not change between them — correct the
+product once and every quotation still to be sent is corrected. The order
+carries only the *choice* of printing, never a copy of the values.
+
+### The annex
+
+The *Technical Data* annex starts on a page of its own and prints **one block
+per item that has specifications**:
+
+* a short letterhead — logo, company, quotation number, date, customer;
+* the item number as it appears in the table, its name, its brand and its
+  internal reference;
+* its description in full (the table on page one cuts descriptions at 160
+  characters to keep every row the same height; the annex has no such
+  constraint);
+* its picture, at up to 34 mm; and
+* its specification table.
+
+An item **without** specifications is left out of the annex rather than printed
+with an empty table under its heading, and a technical offer whose items all
+have none prints no annex page at all. Each block is kept whole — a
+specification table split across two pages, with no label repeated at the top
+of the second one, is unreadable.
 
 ---
 

@@ -1,3 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_cb_product_brand_user,cb.product.brand user,model_cb_product_brand,sales_team.group_sale_salesman,1,1,1,0
 access_cb_product_brand_manager,cb.product.brand manager,model_cb_product_brand,sales_team.group_sale_manager,1,1,1,1
+access_cb_product_tech_spec_user,cb.product.tech.spec user,model_cb_product_tech_spec,sales_team.group_sale_salesman,1,1,1,1
+access_cb_product_tech_spec_manager,cb.product.tech.spec manager,model_cb_product_tech_spec,sales_team.group_sale_manager,1,1,1,1
